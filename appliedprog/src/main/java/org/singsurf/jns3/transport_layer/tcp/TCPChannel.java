@@ -240,8 +240,8 @@ public class TCPChannel implements TickListener {
 			currentRemoteSeqNum += contents.length;			
 			sendAck();
 			
-			tcpProtocol.receive(new SocketMessage("http",
-					remoteIP, remotePort, localIP, localPort, contents));
+			tcpProtocol.receive(new SocketMessage(remoteIP, 
+					remotePort, localIP, localPort, contents));
 		} else {
 			// out of order segment
 			outOfOrderSegments.add(datagram);

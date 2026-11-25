@@ -131,7 +131,7 @@ public class ValidityChecker extends AbstractVisitor<Boolean> {
 		}
 		if(level == Level.TRANSPORT) return true;
 		
-		SocketMessage msg = new SocketMessage("tcp", 
+		SocketMessage msg = new SocketMessage(
 				segment.getPsudoHeader().sourceIP(), segment.getSourcePort(), 
 				segment.getPsudoHeader().destinationIP(), segment.getDestinationPort(), 
 				segment.getContents());

@@ -14,8 +14,7 @@ public class SocketMessage implements ProtocolContainer {
 	short destPort;
 	byte[] contents;
 
-	public SocketMessage(String protocolName, IPAddress srcIP, short srcPort, IPAddress destIP, short destPort,
-			byte[] contents) {
+	public SocketMessage(IPAddress srcIP, short srcPort, IPAddress destIP, short destPort, byte[] contents) {
 		super();
 		this.srcIP = srcIP;
 		this.destIP = destIP;

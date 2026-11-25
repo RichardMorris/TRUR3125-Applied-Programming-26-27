@@ -146,7 +146,7 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 		if(segment.getContents().length == 0) {
 			return sb.toString();
 		}
-		SocketMessage msg = new SocketMessage("tcp", 
+		SocketMessage msg = new SocketMessage(
 				segment.getPsudoHeader().sourceIP(), segment.getSourcePort(), 
 				segment.getPsudoHeader().destinationIP(), segment.getDestinationPort(), 
 				segment.getContents());
