@@ -362,7 +362,7 @@ class TestHTTPwithSimpleNetwork {
 	}
 
 	@Test
-	void received_large_page_with_large_window() {
+	void received_large_page_with_large_window() throws IOException {
 //		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
 		tcp1.setWindowSize((short) 8296);
@@ -388,7 +388,7 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals(cv.getCurrentSeqNum(), sv.getCurrentRemoteSeqNum());
 		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
 		
-		int expectedSize = 6306;
+		int expectedSize = http2.getPageLoader().loadFile("/table.html").readAllBytes().length;
 		String request = http1.getRequestString("/small.html");
 		String response = http2.get200ReplyHeader(expectedSize);
 
@@ -430,7 +430,7 @@ class TestHTTPwithSimpleNetwork {
 	@Test
 	void test_response_header() {
 		var bytes = http2.getFullResponse("/table.html");
-		System.out.println("Response:\n" + new String(bytes));
+		System.out.println(new String(bytes));
 		var str = new String(bytes);
 		var lines = str.split("\r\n");
 		assertEquals("HTTP/0.1 200 OK", lines[0]);
@@ -447,9 +447,10 @@ class TestHTTPwithSimpleNetwork {
 	void test_response_header_not_found() {
 		var bytes = http2.getFullResponse("/notfound.html");
 		var str = new String(bytes);
-		System.out.println("Response:\n" + str);
+		System.out.println(str);
 		var lines = str.split("\r\n");
 		assertEquals("HTTP/0.1 404 Not Found", lines[0]);
+		assertEquals("Server: JNS-HTTP-Server/0.1", lines[1]);
 		Jns3Logger.clearLog();
 	}
 	
