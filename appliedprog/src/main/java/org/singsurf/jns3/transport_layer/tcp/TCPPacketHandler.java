@@ -18,7 +18,7 @@ public class TCPPacketHandler implements ProtocolHandler<IPPacket> {
 			return HandlerStatus.CONTINUE;
 		}
 		var segment = TCPSegment.fromPacket(type);
-		tcpProtocol.delegator.receive(segment);
+		tcpProtocol.receiver.receive(segment);
 		return HandlerStatus.COMPLETED;
 	}
 }
