@@ -56,24 +56,6 @@ public class SocketMessage implements ProtocolContainer {
 		return toHeaderString() + " "+ str.replace("\n", "\\n").replace("\r", "\\r");
 	}
 
-	public String toMidString() {
-		var str = new String(contents);
-		var sb = new StringBuilder();
-		sb.append(toHeaderString());
-		var lines = str.split("\n");
-		if(lines.length<10) {
-			sb.append(str);
-		} else {
-			for(int i=0;i<9;++i) {
-				sb.append(lines[i]).append("\n");
-			}
-			sb.append("...\n");
-			sb.append(lines[lines.length-2]).append("\n");
-			sb.append(lines[lines.length-1]).append("\n");
-		}
-		return sb.toString();
-	}
-
 	public IPAddress getSrcIP() {
 		return srcIP;
 	}

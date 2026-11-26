@@ -3,9 +3,7 @@ package org.singsurf.jns3.application_layer.http;
 import java.io.InputStream;
 import java.text.MessageFormat;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Messages;
@@ -34,7 +32,6 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	SocketFactory<SocketMessage> socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	PageLoader pageLoader;
-	Map<Integer, String> responseCodes = new HashMap<>();
 	List<String> requests = new ArrayList<>();
 	List<String> responses = new ArrayList<>();
 
