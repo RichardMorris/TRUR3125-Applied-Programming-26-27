@@ -15,8 +15,8 @@ public class TCPSegment implements ProtocolContainer {
 	public static final byte FLAG_ECE = 0x40;
 	public static final byte FLAG_CWR = (byte) 0x80;
 	
-	short sourcePort;
-	short destinationPort;
+	short srcPort;
+	short destPort;
 	int sequenceNumber;
 	int acknowledgementNumber;
 	byte dataOffset = 0x50; // 4 bits data offset, 4 bits reserved
@@ -62,8 +62,8 @@ public class TCPSegment implements ProtocolContainer {
 	public TCPSegment(short srcPort, short destPort, 
 			int seqNum, int ackNum, byte flags, short window, byte[] content,
 			PseudoHeader psudo) {
-		this.sourcePort = srcPort;
-		this.destinationPort = destPort;
+		this.srcPort = srcPort;
+		this.destPort = destPort;
 		this.sequenceNumber = seqNum;
 		this.acknowledgementNumber = ackNum;
 		// 4 bits data offset, 4 bits reserved
@@ -77,8 +77,8 @@ public class TCPSegment implements ProtocolContainer {
 
 	
 	private TCPSegment(byte[] bytes, PseudoHeader psudoHeader) {
-		this.sourcePort = (short) ((bytes[0] << 8) | (bytes[1] & 0xFF));
-		this.destinationPort = (short) ((bytes[2] << 8) | (bytes[3] & 0xFF));
+		this.srcPort = (short) ((bytes[0] << 8) | (bytes[1] & 0xFF));
+		this.destPort = (short) ((bytes[2] << 8) | (bytes[3] & 0xFF));
 		this.sequenceNumber = 
 				((bytes[4] & 0xFF) << 24) | ((bytes[5] & 0xFF) << 16) | ((bytes[6] & 0xFF) << 8) | (bytes[7] & 0xFF);
 		this.acknowledgementNumber = 
@@ -97,10 +97,10 @@ public class TCPSegment implements ProtocolContainer {
 	@Override
 	public byte[] getBytes() {
 		byte[] datagram = new byte[contents.length + 20];
-		datagram[0] = (byte) (sourcePort >> 8);
-		datagram[1] = (byte) (sourcePort & 0xFF);
-		datagram[2] = (byte) (destinationPort >> 8);
-		datagram[3] = (byte) (destinationPort & 0xFF);
+		datagram[0] = (byte) (srcPort >> 8);
+		datagram[1] = (byte) (srcPort & 0xFF);
+		datagram[2] = (byte) (destPort >> 8);
+		datagram[3] = (byte) (destPort & 0xFF);
 		datagram[4] = (byte) (sequenceNumber >> 24);
 		datagram[5] = (byte) ((sequenceNumber >> 16) & 0xFF);
 		datagram[6] = (byte) ((sequenceNumber >> 8) & 0xFF);
@@ -140,8 +140,8 @@ public class TCPSegment implements ProtocolContainer {
         sum = sum.add(psudoHeader.destinationIP.getLowWord());
         sum = sum.add(psudoHeader.protocol, (byte) 0);
         sum = sum.add(psudoHeader.length); 
-        sum = sum.add(sourcePort);
-        sum = sum.add(destinationPort);
+        sum = sum.add(srcPort);
+        sum = sum.add(destPort);
         sum = sum.add(sequenceNumber >> 16);
         sum = sum.add(sequenceNumber & 0xFFFF);
         sum = sum.add(acknowledgementNumber >> 16);
@@ -172,7 +172,7 @@ public class TCPSegment implements ProtocolContainer {
 	
 	@Override
 	public String toString() {
-		return "TCPDatagram[srcPort=" + sourcePort + ", destPort=" + destinationPort
+		return "TCPDatagram[srcPort=" + srcPort + ", destPort=" + destPort
 				+ ", seqNum=" + sequenceNumber + ", ackNum=" + acknowledgementNumber
 				+ ", DO=" + String.format("0x%02X", dataOffset) + ", "
 				+ "flags=" + flagsToString() + ", WS=" + windowSize 
@@ -189,11 +189,11 @@ public class TCPSegment implements ProtocolContainer {
 	// Getters
 	
 	public short getSourcePort() {
-		return sourcePort;
+		return srcPort;
 	}
 	
 	public short getDestinationPort() {
-		return destinationPort;
+		return destPort;
 	}
 	
 	public int getSequenceNumber() {
@@ -208,7 +208,7 @@ public class TCPSegment implements ProtocolContainer {
 		return checksum;
 	}
 
-	public PseudoHeader getPsudoHeader() {
+	public PseudoHeader getPseudoHeader() {
 		return this.psudoHeader;
 	}
 
@@ -280,6 +280,36 @@ public class TCPSegment implements ProtocolContainer {
 	public boolean isPSH() {
 		return (flags & FLAG_PSH) != 0;
 	}
+
+	
+	public short getSrcPort() {
+		return srcPort;
+	}
+
+
+	public short getDestPort() {
+		return destPort;
+	}
+
+	/**
+	 * Returns the data offset in 32-bit words.
+	 * The high order nibble of the data offset field.
+	 * @return the data offset in 32-bit words
+	 */
+	public byte getDataOffset() {
+		return (byte) (dataOffset >> 4);
+	}
+
+
+	public short getWindowSize() {
+		return windowSize;
+	}
+
+
+	public short getUrgentPointer() {
+		return urgentPointer;
+	}
+
 
 	private void recalculateHeaderChecksum() {
 		checksum = 0;
