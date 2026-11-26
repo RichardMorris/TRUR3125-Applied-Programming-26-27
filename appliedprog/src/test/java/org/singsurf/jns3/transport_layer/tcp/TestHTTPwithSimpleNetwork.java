@@ -12,9 +12,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.application_layer.http.FileLoader;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
 import org.singsurf.jns3.application_layer.http.HTTPServer;
+import org.singsurf.jns3.application_layer.http.PageLoader;
 import org.singsurf.jns3.generic_protocol.PolledSocket;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.GlobalWallClock;
@@ -46,7 +46,7 @@ class TestHTTPwithSimpleNetwork {
 		pc2.getIPProtocol().register(tcp2);
 		http2 = new HTTPServer(pc2);
 		tcp2.register(http2);
-		http2.setFileLoader(new FileLoader() {
+		http2.setPageLoader(new PageLoader() {
 			@Override
 			public InputStream loadFile(String path) {
 				if(path.startsWith("/")) {
@@ -64,9 +64,17 @@ class TestHTTPwithSimpleNetwork {
 	}
 
 	@Test
+	void test_request_string() {
+		String path = "/index.html";
+		String request = http1.getRequestString(path);
+		System.out.println("Request:\n" + request);
+		String expected = "GET /index.html HTTP/0.1\r\nUser-Agent: HTTPClient/0.1\r\nAccept: text/html\r\n\r\n";
+		assertEquals(expected, request);
+	}
+	@Test
 	void test_handshake_stage1() {
 		http1.requestPage(pc2.getIPAddress(), "/index.html");
-		
+		System.out.println(http1.getRequestString("/index.html"));
 		assertEquals(1, tcp1.channels.size());
 		
 		var ent = tcp1.channels.entrySet().iterator().next();
@@ -207,7 +215,7 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
 		
 		String request = http1.getRequestString("/small.html");
-		String response = http2.getReplyHeader(170);
+		String response = http2.get200ReplyHeader(170);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -264,7 +272,7 @@ class TestHTTPwithSimpleNetwork {
 		
 		int expectedSize = 6306;
 		String request = http1.getRequestString("/small.html");
-		String response = http2.getReplyHeader(expectedSize);
+		String response = http2.get200ReplyHeader(expectedSize);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -323,7 +331,7 @@ class TestHTTPwithSimpleNetwork {
 		
 		int expectedSize = 6306;
 		String request = http1.getRequestString("/small.html");
-		String response = http2.getReplyHeader(expectedSize);
+		String response = http2.get200ReplyHeader(expectedSize);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -382,7 +390,7 @@ class TestHTTPwithSimpleNetwork {
 		
 		int expectedSize = 6306;
 		String request = http1.getRequestString("/small.html");
-		String response = http2.getReplyHeader(expectedSize);
+		String response = http2.get200ReplyHeader(expectedSize);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -421,27 +429,25 @@ class TestHTTPwithSimpleNetwork {
 	
 	@Test
 	void test_response_header() {
-		var bytes = http2.getFullResponse("/index.html");
+		var bytes = http2.getFullResponse("/table.html");
+		System.out.println("Response:\n" + new String(bytes));
 		var str = new String(bytes);
 		var lines = str.split("\r\n");
 		assertEquals("HTTP/0.1 200 OK", lines[0]);
 		assertEquals("Server: JNS-HTTP-Server/0.1", lines[1]);
-		assertEquals("Transfer-Encoding: chunked", lines[2]);
-		assertEquals("Content-Type: text/html; charset=ASCII", lines[3]);
-		assertEquals("Content-Length: 192", lines[4]);
-		assertEquals("",lines[5]);
-		assertEquals("<html>", lines[6]);
-		assertEquals("<head>", lines[7]);
-		assertEquals("	<title>JNS3 Server</title>", lines[8]);
-		assertEquals("</head>", lines[9]);
-		assertEquals("<body>", lines[10]);
-		assertEquals("<h1>Welcome</h1>", lines[11]);
+		assertEquals("Content-Type: text/html; charset=ASCII", lines[2]);
+		assertEquals("Content-Length: 6306", lines[3]);
+		assertEquals("",lines[4]);
+		assertEquals("<html>", lines[5]);
+		assertEquals("<head>", lines[6]);
+		assertEquals("	<title>Ones Complement Table</title>", lines[7]);
 	}
 	
 	@Test
 	void test_response_header_not_found() {
 		var bytes = http2.getFullResponse("/notfound.html");
 		var str = new String(bytes);
+		System.out.println("Response:\n" + str);
 		var lines = str.split("\r\n");
 		assertEquals("HTTP/0.1 404 Not Found", lines[0]);
 		Jns3Logger.clearLog();

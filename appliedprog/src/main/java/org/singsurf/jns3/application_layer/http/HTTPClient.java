@@ -1,9 +1,11 @@
 package org.singsurf.jns3.application_layer.http;
 
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Messages;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.GlobalWallClock;
@@ -13,14 +15,19 @@ import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 
+/**
+ * A simple HTTP client that can send HTTP GET requests to a server and receive HTTP responses.
+ */
 public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListener {
-	SocketFactory<SocketMessage> socketFactory;
-	ProtocolDevice device;
+	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
+
 	String name;
+	ProtocolDevice device;
+
+	List<String> receivedPages = new ArrayList<>();
+	SocketFactory<SocketMessage> socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	String compiledMessage = "";
-	List<String> receivedPages = new ArrayList<>();
-	
 	
 	public HTTPClient(ProtocolDevice device) {
 		this.device = device;
@@ -33,26 +40,36 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 		this.socketFactory = factory;
 	}
 
+	/**
+	 * Request a page from the given IP address and path.
+	 * This will send an HTTP GET request to the specified server 
+	 * 
+	 * @param address The IP address of the server.
+	 * @param path The path of the page to request (e.g., "/index.html").
+	 */
 	public void requestPage(IPAddress address, String path) {
 		String request = getRequestString(path);
 		
-		var msg = new SocketMessage("http", device.getIPAddress(), 
-				(short) 12345, address, (short) 80, request.getBytes());
+		var msg = new SocketMessage(device.getIPAddress(), (short) 12345, 
+				address, (short) 80, request.getBytes());
 		var socket =  socketFactory.createSocket("http://"+address);
 		socket.bind(address, (short) 80);
 		sockets.add((TCPSocket) socket);
 		socket.send(msg);
 	}
 
+	/**
+	 * Return the request string for an HTTP GET request to the specified path.
+	 * 
+	 * @param path The path of the page to request (e.g., "/index.html").
+	 * @return The HTTP GET request header.
+	 */
 	public String getRequestString(String path) {
-		StringBuilder sb = new StringBuilder();
-		sb.append("GET ").append(path).append(" HTTP/0.1\r\n");
-//		sb.append("Host: ").append(device.getIPAddress()).append("\r\n");
-		sb.append("User-Agent: HTTPClient/0.1\r\n");
-        sb.append("Accept: text/html\r\n");
-		sb.append("Connection: close\r\n");
-		sb.append("\r\n");
-		return sb.toString();
+		var version = Messages.getString("HTTPClient.HTTPVersion"); //$NON-NLS-1$
+		var userAgent = Messages.getString("HTTPClient.UserAgent"); //$NON-NLS-1$
+		var format = Messages.getString("HTTPClient.RequestHeader"); //$NON-NLS-1$
+		var request = MessageFormat.format(format, path, version, userAgent);
+		return request;
 	}
 
 	@Override
@@ -66,6 +83,12 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 		}
 	}
 
+	/**
+	 * Parses the HTTP response message and extracts the body if the response is complete.
+	 * If the response is not complete, it will wait for more data.
+	 * 
+	 * @param message The HTTP response message received from the server.
+	 */
 	void parseResponse(String message) {
 		compiledMessage += message;
 		if(compiledMessage.contains("\r\n\r\n")) {
@@ -120,6 +143,12 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 		}		
 	}
 
+	/**
+	 * Returns the list of all received pages.
+	 * 
+	 * @return A list of strings, each representing 
+	 * a complete HTML page.
+	 */
 	public List<String> getReceivedPages() {
 		return receivedPages;
 	}

@@ -1,6 +1,7 @@
 package org.singsurf.jns3.application_layer.http;
 
 import java.io.InputStream;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,7 +23,7 @@ import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
  */
 public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListener {
 	public static final short PUBLIC_PORT = 80;
-	static String le = Messages.getString("HTTPServer.LineEnd"); //$NON-NLS-1$
+	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
 	String name;
 	ProtocolDevice device;
@@ -72,23 +73,17 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @return The HTTP 200 OK response header as a string.
 	 */
 	public String get200ReplyHeader(int contentLength) {
-		StringBuilder sb = new StringBuilder();
-		sb.append(Messages.getString("HTTPServer.HTTPVersion")); //$NON-NLS-1$ //$NON-NLS-2$
-		sb.append(" ") .append(getHTTPCodeMessage(200)).append(le); //$NON-NLS-1$
-		sb.append("Server: ").append(Messages.getString("HTTPServer.ServerSignature")).append(le); //$NON-NLS-1$ //$NON-NLS-2$
-		sb.append("Content-Type: ").append(Messages.getString("HTTPServer.ContentType")).append(le); //$NON-NLS-1$ //$NON-NLS-2$
-		sb.append("Content-Length: ").append(contentLength).append(le); //$NON-NLS-1$ //$NON-NLS-2$
-		sb.append(le); //$NON-NLS-1$
-		return sb.toString();
+		var version = Messages.getString("HTTPServer.HTTPVersion"); //$NON-NLS-1$
+		var format = Messages.getString("HTTPServer.200Response"); //$NON-NLS-1$
+		var serverSignature = Messages.getString("HTTPServer.ServerSignature"); //$NON-NLS-1$
+		return MessageFormat.format(format, version, serverSignature, String.valueOf(contentLength));
 	}
 
 	public String getErrorHeader(int code) {
-		StringBuilder sb = new StringBuilder();
-		sb.append(Messages.getString("HTTPServer.HTTPVersion")); //$NON-NLS-1$ //$NON-NLS-2$
-		sb.append(" ") .append(getHTTPCodeMessage(code)).append(le); //$NON-NLS-1$
-		sb.append("Server: ").append(Messages.getString("HTTPServer.ServerSignature")).append(le); //$NON-NLS-1$ //$NON-NLS-2$
-		sb.append(le);
-		return sb.toString();
+		var version = Messages.getString("HTTPServer.HTTPVersion"); //$NON-NLS-1$
+		var format = Messages.getString("HTTPServer.ErrorResponse"); //$NON-NLS-1$
+		var serverSignature = Messages.getString("HTTPServer.ServerSignature"); //$NON-NLS-1$
+		return MessageFormat.format(format, version, getHTTPCodeMessage(code), serverSignature);
 	}
 
 	public byte[] getFullResponse(String path) {
