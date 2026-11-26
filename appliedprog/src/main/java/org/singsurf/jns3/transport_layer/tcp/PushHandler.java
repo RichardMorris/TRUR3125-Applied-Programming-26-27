@@ -31,7 +31,7 @@ public class PushHandler implements ProtocolHandler<TCPSegment> {
 	
 	void receivePsh(TCPSegment datagram) {
 		var portAddr = new PortAddr(
-				datagram.getPsudoHeader().sourceIP(), 
+				datagram.getPseudoHeader().sourceIP(), 
 				datagram.getSourcePort());
 		
 		var sv = tcpProtocol.channels.get(portAddr);

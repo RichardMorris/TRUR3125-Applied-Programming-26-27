@@ -32,7 +32,7 @@ public class SynHandler implements ProtocolHandler<TCPSegment> {
 	
 	void receiveSyn(TCPSegment datagram) {
 		var portAddr = new PortAddr(
-				datagram.getPsudoHeader().sourceIP(), 
+				datagram.getPseudoHeader().sourceIP(), 
 				datagram.getSourcePort());
 		
 		var ent = tcpProtocol.channels.get(portAddr);

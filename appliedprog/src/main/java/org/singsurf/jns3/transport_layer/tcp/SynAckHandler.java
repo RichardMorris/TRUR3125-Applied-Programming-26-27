@@ -31,7 +31,7 @@ public class SynAckHandler implements ProtocolHandler<TCPSegment> {
 	
 	void receiveSynAck(TCPSegment segment) {
 		var portAddr = new PortAddr(
-				segment.getPsudoHeader().sourceIP(), 
+				segment.getPseudoHeader().sourceIP(), 
 				segment.getSourcePort());
 		var cv = tcpProtocol.channels.get(portAddr);
 		if(cv == null) {

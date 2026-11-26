@@ -28,7 +28,7 @@ public class ServerAckHandler implements ProtocolHandler<TCPSegment> {
 	
 	void receiveAck(TCPSegment datagram) {
 		var portAddr = new PortAddr(
-				datagram.getPsudoHeader().sourceIP(), 
+				datagram.getPseudoHeader().sourceIP(), 
 				datagram.getSourcePort());
 		
 		var sv = tcpProtocol.channels.get(portAddr);

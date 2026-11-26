@@ -147,8 +147,8 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 			return sb.toString();
 		}
 		SocketMessage msg = new SocketMessage(
-				segment.getPsudoHeader().sourceIP(), segment.getSourcePort(), 
-				segment.getPsudoHeader().destinationIP(), segment.getDestinationPort(), 
+				segment.getPseudoHeader().sourceIP(), segment.getSourcePort(), 
+				segment.getPseudoHeader().destinationIP(), segment.getDestinationPort(), 
 				segment.getContents());
 		for(var child: protocol.getChildProtocols()) {
 			var res = child.accept(this, msg);

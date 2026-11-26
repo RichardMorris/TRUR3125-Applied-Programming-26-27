@@ -123,7 +123,7 @@ public class ValidityChecker extends AbstractVisitor<Boolean> {
 	public Boolean visit(TCPProtocol protocol, TCPSegment segment) {
 		System.out.println(Arrays.toString(segment.getBytes()));
 		System.out.println(segment.toString());
-		System.out.println(segment.getPsudoHeader());
+		System.out.println(segment.getPseudoHeader());
 		System.out.println(segment.calculateHeaderChecksum());
 
 		if(!segment.isValid()) {
@@ -132,8 +132,8 @@ public class ValidityChecker extends AbstractVisitor<Boolean> {
 		if(level == Level.TRANSPORT) return true;
 		
 		SocketMessage msg = new SocketMessage(
-				segment.getPsudoHeader().sourceIP(), segment.getSourcePort(), 
-				segment.getPsudoHeader().destinationIP(), segment.getDestinationPort(), 
+				segment.getPseudoHeader().sourceIP(), segment.getSourcePort(), 
+				segment.getPseudoHeader().destinationIP(), segment.getDestinationPort(), 
 				segment.getContents());
 
 		for(var child: protocol.getChildProtocols()) {
