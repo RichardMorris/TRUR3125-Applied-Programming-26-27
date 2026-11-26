@@ -1,7 +1,5 @@
 package org.singsurf.jns3.transport_layer.tcp;
 
-import java.util.Random;
-
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
@@ -9,7 +7,7 @@ import org.singsurf.jns3.transport_layer.tcp.TCPProtocol.PortAddr;
 
 public class SynHandler implements ProtocolHandler<TCPSegment> {
 	TCPProtocol tcpProtocol;
-	Random random = new Random();
+
 	public SynHandler(TCPProtocol tcpProtocol) {
 		super();
 		this.tcpProtocol = tcpProtocol;
@@ -30,7 +28,7 @@ public class SynHandler implements ProtocolHandler<TCPSegment> {
 		return HandlerStatus.COMPLETED;
 	}
 	
-	void receiveSyn(TCPSegment datagram) {
+	private void receiveSyn(TCPSegment datagram) {
 		var portAddr = new PortAddr(
 				datagram.getPseudoHeader().sourceIP(), 
 				datagram.getSourcePort());

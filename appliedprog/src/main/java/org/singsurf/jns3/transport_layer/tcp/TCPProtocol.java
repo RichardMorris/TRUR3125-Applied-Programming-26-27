@@ -45,7 +45,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		delegator = new ProtocolDelegator<TCPSegment>(name);
 		delegator.addHandler(new SynHandler(this));
 		delegator.addHandler(new SynAckHandler(this));
-		delegator.addHandler(new ServerAckHandler(this));
+		delegator.addHandler(new AckHandler(this));
 		delegator.addHandler(new PushHandler(this));
 		packetHandler = new TCPPacketHandler(this);
 	}

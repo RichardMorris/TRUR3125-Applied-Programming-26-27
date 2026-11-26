@@ -7,10 +7,10 @@ import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol.PortAddr;
 
-public class ServerAckHandler implements ProtocolHandler<TCPSegment> {
+public class AckHandler implements ProtocolHandler<TCPSegment> {
 	TCPProtocol tcpProtocol;
 	Random random = new Random();
-	public ServerAckHandler(TCPProtocol tcpProtocol) {
+	public AckHandler(TCPProtocol tcpProtocol) {
 		super();
 		this.tcpProtocol = tcpProtocol;
 	}
@@ -26,7 +26,7 @@ public class ServerAckHandler implements ProtocolHandler<TCPSegment> {
 		return HandlerStatus.COMPLETED;
 	}
 	
-	void receiveAck(TCPSegment datagram) {
+	private void receiveAck(TCPSegment datagram) {
 		var portAddr = new PortAddr(
 				datagram.getPseudoHeader().sourceIP(), 
 				datagram.getSourcePort());
