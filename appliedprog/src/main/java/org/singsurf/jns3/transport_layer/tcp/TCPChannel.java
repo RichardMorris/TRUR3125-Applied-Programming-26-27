@@ -34,7 +34,7 @@ public class TCPChannel implements TickListener {
 	/**
 	 * The current sequence number acknowledged by server.
 	 */
-	int currentSeqNum;
+	int curRelSeqNum;
 	
 	/**
 	 * Next sequence number used for queued messages.
@@ -42,7 +42,7 @@ public class TCPChannel implements TickListener {
 	int nextSeqNum=1;
 	
 	int initialRemoteSeqNum;
-	int currentRemoteSeqNum;
+	int curRemRelSeqNum;
 	
 
 	State state = State.Closed;
@@ -70,10 +70,10 @@ public class TCPChannel implements TickListener {
 	TCPChannel(TCPProtocol tcpProtocol, SocketMessage message) {
 		this.tcpProtocol = tcpProtocol;
 		this.initialSeqNum = random.nextInt();
-		this.currentSeqNum = initialSeqNum;
+		setCurrentSeqNum(initialSeqNum);
 		this.nextSeqNum = initialSeqNum +1;
 		this.initialRemoteSeqNum = 0;
-		this.currentRemoteSeqNum = 0;
+		setCurrentRemoteSeqNum(0);
 		
 		this.remoteIP = message.getDestIP();
 		this.remotePort = message.getDestPort();
@@ -95,10 +95,10 @@ public class TCPChannel implements TickListener {
 	TCPChannel(TCPProtocol tcpProtocol, TCPSegment datagram) {
 		this.tcpProtocol = tcpProtocol;
 		this.initialSeqNum = random.nextInt();
-		this.currentSeqNum = initialSeqNum;
+		setCurrentSeqNum(initialSeqNum);
 		this.nextSeqNum = initialSeqNum +1;
 		this.initialRemoteSeqNum = datagram.getSequenceNumber();
-		this.currentRemoteSeqNum = initialRemoteSeqNum+1;
+		setCurrentRemoteSeqNum(initialRemoteSeqNum+1);
 		
 		this.remoteIP = datagram.getPseudoHeader().sourceIP();
 		this.remotePort = datagram.getSourcePort();
@@ -129,7 +129,7 @@ public class TCPChannel implements TickListener {
 				localIP, remoteIP, IPPacket.TCP, (short) 20);
 		var snycDatagram = new TCPSegment(
 				localPort, remotePort,
-				initialSeqNum, currentRemoteSeqNum, 
+				initialSeqNum, getCurrentRemoteSeqNum(), 
 				(byte) (TCPSegment.FLAG_SYN | TCPSegment.FLAG_ACK),
 				tcpProtocol.windowSize,
 				new byte[0], 
@@ -143,8 +143,8 @@ public class TCPChannel implements TickListener {
 		int synNo = datagram.getSequenceNumber();
 		int ackNo = datagram.getAcknowledgementNumber();
 		initialRemoteSeqNum = synNo;
-		currentRemoteSeqNum = initialRemoteSeqNum+1;
-		currentSeqNum = ackNo;
+		setCurrentRemoteSeqNum(initialRemoteSeqNum+1);
+		setCurrentSeqNum(ackNo);
 		sendAck();
 		state = State.Established;
 	}
@@ -154,7 +154,7 @@ public class TCPChannel implements TickListener {
 				localIP, remoteIP, IPPacket.TCP, (short) 20);
 		var snycDatagram = new TCPSegment(
 				localPort, remotePort,
-				currentSeqNum, currentRemoteSeqNum, 
+				getCurrentSeqNum(), getCurrentRemoteSeqNum(), 
 				TCPSegment.FLAG_ACK, 
 				tcpProtocol.windowSize,
 				new byte[0], 
@@ -164,8 +164,8 @@ public class TCPChannel implements TickListener {
 	}
 
 	public void receiveAck(TCPSegment datagram) {
-		currentRemoteSeqNum = datagram.getSequenceNumber();
-		currentSeqNum = datagram.getAcknowledgementNumber();
+		setCurrentRemoteSeqNum(datagram.getSequenceNumber());
+		setCurrentSeqNum(datagram.getAcknowledgementNumber());
 	}
 
 	void sendPsh(byte[] contents) {
@@ -173,7 +173,7 @@ public class TCPChannel implements TickListener {
 				localIP, remoteIP, IPPacket.TCP, (short) 20);
 		var snycDatagram = new TCPSegment(
 				localPort, remotePort,
-				currentSeqNum, currentRemoteSeqNum, 
+				getCurrentSeqNum(), getCurrentRemoteSeqNum(), 
 				(byte) (TCPSegment.FLAG_ACK | TCPSegment.FLAG_PSH), 
 				tcpProtocol.windowSize,
 				contents, 
@@ -186,14 +186,14 @@ public class TCPChannel implements TickListener {
 		var seqNo = datagram.getSequenceNumber();
 		var ackNo = datagram.getAcknowledgementNumber();
 		
-		if(ackNo != currentSeqNum) {
+		if(ackNo != getCurrentSeqNum()) {
 			// out of order ack
 			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK received from " + remoteIP + ":" + remotePort);
 			return;
 		}
-		if(seqNo == currentRemoteSeqNum) {
+		if(seqNo == getCurrentRemoteSeqNum()) {
 			var contents = datagram.getContents();
-			currentRemoteSeqNum += contents.length;			
+			addCurrentRemoteSeqNum(contents.length);			
 			sendAck();
 			
 			tcpProtocol.receive(new SocketMessage(remoteIP, 
@@ -223,11 +223,11 @@ public class TCPChannel implements TickListener {
 			if(item != null) {
 				var content = item.content();
 				var length = content.length;
-				var msgRelNo = item.synNum() - initialSeqNum;
-				var curRelNo = currentSeqNum - initialSeqNum;
+				var msgRelNo = getRelSeqNum(item.synNum());
+				var curRelNo = getCurrentRelSeqNum();
 				Jns3Logger.logInfo(tcpProtocol.getName(), 
 						"sending segment "+msgRelNo+" cur "+curRelNo);
-				if(item.synNum() == currentSeqNum) {
+				if(item.synNum() == getCurrentSeqNum()) {
 					if(length > tcpProtocol.windowSize) {
 						byte[] head = new byte[tcpProtocol.windowSize];
 						byte[] tail = new byte[length-tcpProtocol.windowSize];
@@ -239,7 +239,7 @@ public class TCPChannel implements TickListener {
 					}
 					Jns3Logger.logSend(tcpProtocol.getName(), "Sending message to " + remoteIP + ":" + remotePort);
 					sendPsh(content);
-				} else if(before(item.synNum(),currentSeqNum,initialSeqNum)) {
+				} else if(getRelSeqNum(item.synNum()) < getCurrentRelSeqNum()) {
 					Jns3Logger.logError(tcpProtocol.getName(), 
 							"SeqNumber is 'before' current");
 				} else {
@@ -259,7 +259,19 @@ public class TCPChannel implements TickListener {
 	}
 
 	public int getCurrentSeqNum() {
-		return currentSeqNum;
+		return curRelSeqNum+initialSeqNum;
+	}
+
+	public int getCurrentRelSeqNum() {
+		return curRelSeqNum;
+	}
+
+	public int getRelSeqNum(int seqNum) {
+		return seqNum-initialSeqNum;
+	}
+
+	public void setCurrentSeqNum(int csn) {
+		this.curRelSeqNum = csn - initialSeqNum;
 	}
 
 	public int getInitialRemoteSeqNum() {
@@ -267,7 +279,19 @@ public class TCPChannel implements TickListener {
 	}
 
 	public int getCurrentRemoteSeqNum() {
-		return currentRemoteSeqNum;
+		return curRemRelSeqNum+initialRemoteSeqNum;
+	}
+
+	public void setCurrentRemoteSeqNum(int seqNum) {
+		curRemRelSeqNum = seqNum-initialRemoteSeqNum;
+	}
+
+	public void addCurrentRemoteSeqNum(int seqNum) {
+		curRemRelSeqNum += seqNum;
+	}
+
+	public int getCurrentRemoteRelSeqNum() {
+		return curRemRelSeqNum;
 	}
 
 	public IPAddress getRemoteIP() {
@@ -292,19 +316,4 @@ public class TCPChannel implements TickListener {
 		return "TCPChannel [remoteIP=" + remoteIP + ", remotePort=" + remotePort + ", localIP=" + localIP
 				+ ", localPort=" + localPort + ", state=" + state + "]";
 	}
-	
-	/**
-	 * Test if {@code num < current} taking account the cyclic nature 
-	 * of sequence numbers.
-	 * @param num
-	 * @param current
-	 * @param initial
-	 * @return
-	 */
-	private static boolean before(int num, int current, int initial) {
-		return (num - initial) < (current-initial);
-	}
-
-
-
 }
