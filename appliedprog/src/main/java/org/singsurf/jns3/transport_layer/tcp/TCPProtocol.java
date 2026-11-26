@@ -13,7 +13,6 @@ import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.generic_protocol.ProtocolSender;
-import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.hardware.ProtocolDevice;
@@ -29,7 +28,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	TCPSocketFactory socketFactory;
 	List<LowerSocketAdapter<SocketMessage>> childProtocols = new ArrayList<>();
 	PacketSender sender;
-	Map<IPAddress,Map<Short, ProtocolSocket<SocketMessage>>> bindings = new HashMap<>();
+	Map<IPAddress,Map<Short, TCPSocket>> bindings = new HashMap<>();
 	ProtocolDelegator<TCPSegment> delegator;
 	TCPPacketHandler packetHandler;
 	
@@ -51,13 +50,17 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		packetHandler = new TCPPacketHandler(this);
 	}
 
+	public void setWindowSize(short windowSize) {
+		this.windowSize = windowSize;
+	}
+
 	/**
 	 * Sent a message through the TCP protocol.
 	 * If a channel is established then queue the message for sending,
 	 * otherwise 
 	 * @param message
 	 */
-	public void transmitMessage(SocketMessage message) {
+	void transmitMessage(SocketMessage message) {
 		// Start the TCP connection handshake
 		var destIP = message.getDestIP();
 		var destPort = message.getDestPort();
@@ -121,7 +124,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		return name;
 	}
 
-	public void receive(SocketMessage msg) {
+	void receive(SocketMessage msg) {
 		var table = bindings.get(device.getMulticastAddress());
 		if(table != null) {
 			var binding = table.get(msg.getDestPort());
@@ -152,9 +155,5 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		}
 		var tcpSegment = TCPSegment.fromPacket(packet);
 		return visitor.visit(this, tcpSegment);
-	}
-
-	public void setWindowSize(short windowSize) {
-		this.windowSize = windowSize;
 	}
 }
