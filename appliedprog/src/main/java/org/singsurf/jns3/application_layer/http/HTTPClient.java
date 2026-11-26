@@ -65,9 +65,9 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @return The HTTP GET request header.
 	 */
 	public String getRequestString(String path) {
+		var format = Messages.getString("HTTPClient.GetRequestFormat"); //$NON-NLS-1$
 		var version = Messages.getString("HTTPClient.HTTPVersion"); //$NON-NLS-1$
 		var userAgent = Messages.getString("HTTPClient.UserAgent"); //$NON-NLS-1$
-		var format = Messages.getString("HTTPClient.RequestHeader"); //$NON-NLS-1$
 		var request = MessageFormat.format(format, path, version, userAgent);
 		return request;
 	}

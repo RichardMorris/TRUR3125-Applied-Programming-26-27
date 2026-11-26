@@ -64,12 +64,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		var portAddr = new PortAddr(destIP, destPort);
 
 		System.out.println("transmitMessage: " + message);
-		for(var ent : channels.entrySet()) {
-			var key = ent.getKey();
-			var value = ent.getValue();
-			System.out.println("transmitMessage: channel " + key + " " + value);
-		}
-		
 		
 		var ent = channels.get(portAddr);
 		if(ent != null) {

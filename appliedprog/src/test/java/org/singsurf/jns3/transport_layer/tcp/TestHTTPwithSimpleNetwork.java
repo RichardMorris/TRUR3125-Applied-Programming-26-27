@@ -44,17 +44,16 @@ class TestHTTPwithSimpleNetwork {
 		tcp2 = pc2.getTCPProtocol();
 		tcp2.setWindowSize(windowSize);
 		pc2.getIPProtocol().register(tcp2);
-		http2 = new HTTPServer(pc2);
-		tcp2.register(http2);
-		http2.setPageLoader(new PageLoader() {
+		var pl = new PageLoader() {
 			@Override
 			public InputStream loadFile(String path) {
 				if(path.startsWith("/")) {
 					path = path.substring(1);
 				}
 				return getClass().getResourceAsStream(path);
-			}
-		});
+			}};
+		http2 = new HTTPServer(pc2,pl);
+		tcp2.register(http2);
 		
 		var connection = new BufferedConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection);
@@ -169,12 +168,13 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals(cv.getInitialSeqNum()+ 1 + request.length(), cv.getCurrentSeqNum());
 		assertEquals(sv.getInitialSeqNum()+ 1, sv.getCurrentSeqNum());
 		
-		assertEquals(request, http2.lastRequest);
+		var lastRequest = http2.getRequests().getFirst();
+		assertEquals(request, lastRequest);
 		var item = Jns3Logger.getItem(2);
 		assertEquals("PC2-HTTPD", item.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item.level());
 		assertEquals("SocketMessage["+ pc1.getIPAddress() + ":12345->" + pc2.getIPAddress() + ":80]", item.message());
-		System.out.println("Request received by server:\n[" + http2.lastRequest + "]");
+		System.out.println("Request received by server:\n[" + lastRequest + "]");
 		
 	}
 
@@ -215,7 +215,7 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
 		
 		String request = http1.getRequestString("/small.html");
-		String response = http2.get200ReplyHeader(170);
+		String response = http2.getReplyHeader(170,200);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -272,7 +272,7 @@ class TestHTTPwithSimpleNetwork {
 		
 		int expectedSize = 6306;
 		String request = http1.getRequestString("/small.html");
-		String response = http2.get200ReplyHeader(expectedSize);
+		String response = http2.getReplyHeader(expectedSize, 200);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -331,7 +331,7 @@ class TestHTTPwithSimpleNetwork {
 		
 		int expectedSize = 6306;
 		String request = http1.getRequestString("/small.html");
-		String response = http2.get200ReplyHeader(expectedSize);
+		String response = http2.getReplyHeader(expectedSize, 200);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -390,7 +390,7 @@ class TestHTTPwithSimpleNetwork {
 		
 		int expectedSize = http2.getPageLoader().loadFile("/table.html").readAllBytes().length;
 		String request = http1.getRequestString("/small.html");
-		String response = http2.get200ReplyHeader(expectedSize);
+		String response = http2.getReplyHeader(expectedSize, 200);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -422,7 +422,7 @@ class TestHTTPwithSimpleNetwork {
 
 	@Test
 	void can_load_index_html() throws IOException {
-		var stream = http2.loadFile("/index.html");
+		var stream = http2.getPageLoader().loadFile("/index.html");
 		var bytes = stream.readAllBytes();
 		assertEquals(192, bytes.length);
 	}

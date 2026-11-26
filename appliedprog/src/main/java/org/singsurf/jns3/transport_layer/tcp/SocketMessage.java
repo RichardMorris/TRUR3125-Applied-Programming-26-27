@@ -50,10 +50,10 @@ public class SocketMessage implements ProtocolContainer {
 	@Override
 	public String toString() {
 		var str = new String(contents);
-		if(str.length()>20) {
-			str = str.substring(0, 20);
+		if(str.length()>15) {
+			str = str.substring(0, 15);
 		}
-		return toHeaderString() + " "+ str;
+		return toHeaderString() + " "+ str.replace("\n", "\\n").replace("\r", "\\r");
 	}
 
 	public String toMidString() {
