@@ -18,6 +18,12 @@ public class TCPChannel implements TickListener {
 		Closed, SynSent, Established, FinWait1, FinWait2, TimeWait
 	}
 	
+	IPAddress remoteIP;
+	short remotePort;
+	
+	IPAddress localIP;
+	short localPort;
+
 	TCPProtocol tcpProtocol;
 	
 	/**
@@ -38,11 +44,6 @@ public class TCPChannel implements TickListener {
 	int initialRemoteSeqNum;
 	int currentRemoteSeqNum;
 	
-	IPAddress remoteIP;
-	short remotePort;
-	
-	IPAddress localIP;
-	short localPort;
 
 	State state = State.Closed;
 	
@@ -66,7 +67,7 @@ public class TCPChannel implements TickListener {
 	 * @param message initial message, including parameters for transfer.
 	 */
 
-	public TCPChannel(TCPProtocol tcpProtocol, SocketMessage message) {
+	TCPChannel(TCPProtocol tcpProtocol, SocketMessage message) {
 		this.tcpProtocol = tcpProtocol;
 		this.initialSeqNum = random.nextInt();
 		this.currentSeqNum = initialSeqNum;
@@ -91,7 +92,7 @@ public class TCPChannel implements TickListener {
 	 * @param tcpProtocol
 	 * @param datagram initial SYN datagram received from client.
 	 */
-	public TCPChannel(TCPProtocol tcpProtocol, TCPSegment datagram) {
+	TCPChannel(TCPProtocol tcpProtocol, TCPSegment datagram) {
 		this.tcpProtocol = tcpProtocol;
 		this.initialSeqNum = random.nextInt();
 		this.currentSeqNum = initialSeqNum;
@@ -99,9 +100,9 @@ public class TCPChannel implements TickListener {
 		this.initialRemoteSeqNum = datagram.getSequenceNumber();
 		this.currentRemoteSeqNum = initialRemoteSeqNum+1;
 		
-		this.remoteIP = datagram.getPsudoHeader().sourceIP();
+		this.remoteIP = datagram.getPseudoHeader().sourceIP();
 		this.remotePort = datagram.getSourcePort();
-		this.localIP = datagram.getPsudoHeader().destinationIP();
+		this.localIP = datagram.getPseudoHeader().destinationIP();
 		this.localPort = datagram.getDestinationPort();
 		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.INIT+1, this);
 	}
@@ -162,8 +163,54 @@ public class TCPChannel implements TickListener {
 		tcpProtocol.sender.send(packet);
 	}
 
+	public void receiveAck(TCPSegment datagram) {
+		currentRemoteSeqNum = datagram.getSequenceNumber();
+		currentSeqNum = datagram.getAcknowledgementNumber();
+	}
+
+	void sendPsh(byte[] contents) {
+		var pseudoHeader = new TCPSegment.PseudoHeader(
+				localIP, remoteIP, IPPacket.TCP, (short) 20);
+		var snycDatagram = new TCPSegment(
+				localPort, remotePort,
+				currentSeqNum, currentRemoteSeqNum, 
+				(byte) (TCPSegment.FLAG_ACK | TCPSegment.FLAG_PSH), 
+				tcpProtocol.windowSize,
+				contents, 
+				pseudoHeader);
+		var packet = snycDatagram.toPacket();
+		tcpProtocol.sender.send(packet);
+	}
 	
-	
+	public void receivePsh(TCPSegment datagram) {
+		var seqNo = datagram.getSequenceNumber();
+		var ackNo = datagram.getAcknowledgementNumber();
+		
+		if(ackNo != currentSeqNum) {
+			// out of order ack
+			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK received from " + remoteIP + ":" + remotePort);
+			return;
+		}
+		if(seqNo == currentRemoteSeqNum) {
+			var contents = datagram.getContents();
+			currentRemoteSeqNum += contents.length;			
+			sendAck();
+			
+			tcpProtocol.receive(new SocketMessage(remoteIP, 
+					remotePort, localIP, localPort, contents));
+		} else {
+			// out of order segment
+			outOfOrderSegments.add(datagram);
+		}
+	}
+
+	/**
+	 * Queues a message for sending. 
+	 * The message will be sent during {@link #onTick()} 
+	 * when the channel is in the Established state,
+	 * and all previous messages have been acknowledged.
+	 * @param msg The message to be sent.
+	 */
 	void queue(SocketMessage msg) {
 		messageQueue.add(new WaitingMessage(nextSeqNum,msg.contents));
 		nextSeqNum += msg.getContents().length;
@@ -206,47 +253,6 @@ public class TCPChannel implements TickListener {
 		}
 	}
 
-
-	void sendPsh(byte[] contents) {
-		var pseudoHeader = new TCPSegment.PseudoHeader(
-				localIP, remoteIP, IPPacket.TCP, (short) 20);
-		var snycDatagram = new TCPSegment(
-				localPort, remotePort,
-				currentSeqNum, currentRemoteSeqNum, 
-				(byte) (TCPSegment.FLAG_ACK | TCPSegment.FLAG_PSH), 
-				tcpProtocol.windowSize,
-				contents, 
-				pseudoHeader);
-		var packet = snycDatagram.toPacket();
-		tcpProtocol.sender.send(packet);
-	}
-	
-	public void receiveAck(TCPSegment datagram) {
-		currentRemoteSeqNum = datagram.getSequenceNumber();
-		currentSeqNum = datagram.getAcknowledgementNumber();
-	}
-
-	public void receivePsh(TCPSegment datagram) {
-		var seqNo = datagram.getSequenceNumber();
-		var ackNo = datagram.getAcknowledgementNumber();
-		
-		if(ackNo != currentSeqNum) {
-			// out of order ack
-			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK received from " + remoteIP + ":" + remotePort);
-			return;
-		}
-		if(seqNo == currentRemoteSeqNum) {
-			var contents = datagram.getContents();
-			currentRemoteSeqNum += contents.length;			
-			sendAck();
-			
-			tcpProtocol.receive(new SocketMessage(remoteIP, 
-					remotePort, localIP, localPort, contents));
-		} else {
-			// out of order segment
-			outOfOrderSegments.add(datagram);
-		}
-	}
 
 	public int getInitialSeqNum() {
 		return initialSeqNum;
@@ -295,7 +301,7 @@ public class TCPChannel implements TickListener {
 	 * @param initial
 	 * @return
 	 */
-	static boolean before(int num, int current, int initial) {
+	private static boolean before(int num, int current, int initial) {
 		return (num - initial) < (current-initial);
 	}
 
