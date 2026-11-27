@@ -35,7 +35,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	
 	public record PortAddr(IPAddress ip, short port) {}
 	
-	Map<PortAddr, TCPChannel> channels = new HashMap<>();
+	Map<PortAddr, TransmissionControlBlock> channels = new HashMap<>();
 	
 	Random random = new Random();
 		
@@ -70,7 +70,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 			ent.queue(message);
 			return;
 		}
-		var clientView = new TCPChannel(this,message);
+		var clientView = new TransmissionControlBlock(this,message);
 		channels.put(
 				new PortAddr(destIP, destPort), 
 				clientView);	

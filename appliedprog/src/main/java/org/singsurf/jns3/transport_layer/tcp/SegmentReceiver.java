@@ -46,7 +46,7 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 			return;
 		}
 
-		var serverView = new TCPChannel(tcpProtocol, datagram);
+		var serverView = new TransmissionControlBlock(tcpProtocol, datagram);
 		tcpProtocol.channels.put(portAddr, serverView);
 		serverView.sendSynAck();
 	}
