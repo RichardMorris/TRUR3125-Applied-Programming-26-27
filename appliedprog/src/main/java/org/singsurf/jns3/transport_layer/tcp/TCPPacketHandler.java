@@ -5,11 +5,10 @@ import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.IPPacket;
 
 public class TCPPacketHandler implements ProtocolHandler<IPPacket> {
-	TCPProtocol tcpProtocol;
-
+	SegmentReceiver segmentReceiver;
 	public TCPPacketHandler(TCPProtocol tcpProtocol) {
 		super();
-		this.tcpProtocol = tcpProtocol;
+		this.segmentReceiver = new SegmentReceiver(tcpProtocol);
 	}
 
 	@Override
@@ -18,7 +17,7 @@ public class TCPPacketHandler implements ProtocolHandler<IPPacket> {
 			return HandlerStatus.CONTINUE;
 		}
 		var segment = TCPSegment.fromPacket(type);
-		tcpProtocol.receiver.receive(segment);
+		segmentReceiver.receive(segment);
 		return HandlerStatus.COMPLETED;
 	}
 }

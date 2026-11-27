@@ -11,7 +11,6 @@ import org.singsurf.jns3.generic_protocol.LowerAdapter;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
-import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.ProtocolSender;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.generic_protocol.UpperSocketPort;
@@ -32,8 +31,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	List<LowerSocketAdapter<SocketMessage>> childProtocols = new ArrayList<>();
 	PacketSender sender;
 	Map<IPAddress,Map<Short, TCPSocket>> bindings = new HashMap<>();
-//	ProtocolDelegator<TCPSegment> delegator;
-	ProtocolReceiver<TCPSegment> receiver;
 	TCPPacketHandler packetHandler;
 	
 	public record PortAddr(IPAddress ip, short port) {}
@@ -46,7 +43,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		this.device = device;
 		this.name = device.getName() + "-TCP";
 		socketFactory = new TCPSocketFactory(this);
-		receiver = new SegmentReceiver(this);
 		packetHandler = new TCPPacketHandler(this);
 	}
 
