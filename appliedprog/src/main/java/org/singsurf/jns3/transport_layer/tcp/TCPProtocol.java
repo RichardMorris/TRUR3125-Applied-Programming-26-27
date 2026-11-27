@@ -123,26 +123,26 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	}
 
 	void receive(SocketMessage msg) {
-		var table = bindings.get(IPProtocol.ANY_ADDRESS);
+		var table = bindings.get(msg.getSrcIP());
 		if(table != null) {
-			var binding = table.get(msg.getDestPort());
+			var binding = table.get(msg.getSrcPort());
 			if(binding != null) {
 				binding.receive(msg);
 			} else {
 				Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
 			}
-		} else {
-			table = bindings.get(msg.getSrcIP());
-			if(table != null) {
-				var binding = table.get(msg.getSrcPort());
+			return;
+		}
+		table = bindings.get(IPProtocol.ANY_ADDRESS);
+		if(table != null) {
+			var binding = table.get(msg.getDestPort());
 				if(binding != null) {
 					binding.receive(msg);
 				} else {
 					Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
 				}
-			} else {
-				Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
-			}
+		} else {
+			Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
 		}
 	}
 
