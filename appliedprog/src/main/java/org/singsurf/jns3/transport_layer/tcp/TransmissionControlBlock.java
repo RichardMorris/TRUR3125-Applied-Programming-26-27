@@ -13,9 +13,11 @@ import org.singsurf.jns3.network_layer.IPPacket;
 /**
  * A hosts view of a TCP channel between ports on two devices.
  */
-public class TCPChannel implements TickListener {
+public class TransmissionControlBlock implements TickListener {
 	enum State {
-		Closed, SynSent, Established, FinWait1, FinWait2, TimeWait
+		CLOSED,  ESTABLISHED, // common states
+		SYN_SENT, FIN_WAIT1, FIN_WAIT2, TIME_WAIT, // client states
+		SYN_RECEIVED, CLOSE_WAIT, LAST_ACK // server states
 	}
 	
 	IPAddress remoteIP;
@@ -40,12 +42,17 @@ public class TCPChannel implements TickListener {
 	 * Next sequence number used for queued messages.
 	 */
 	int nextSeqNum=1;
-	
+	/**
+	 * The base of the remote sequence numbers.
+	 */
 	int initialRemoteSeqNum;
+	/**
+	 * The current, relative, sequence number acknowledged by client.
+	 */
 	int curRemRelSeqNum;
 	
 
-	State state = State.Closed;
+	State state = State.CLOSED;
 	
 	record WaitingMessage(int synNum, byte[] content) {}
 	
@@ -67,7 +74,7 @@ public class TCPChannel implements TickListener {
 	 * @param message initial message, including parameters for transfer.
 	 */
 
-	TCPChannel(TCPProtocol tcpProtocol, SocketMessage message) {
+	TransmissionControlBlock(TCPProtocol tcpProtocol, SocketMessage message) {
 		this.tcpProtocol = tcpProtocol;
 		this.initialSeqNum = random.nextInt();
 		setCurrentSeqNum(initialSeqNum);
@@ -79,7 +86,7 @@ public class TCPChannel implements TickListener {
 		this.remotePort = message.getDestPort();
 		this.localIP = message.getSrcIP();
 		this.localPort = message.getSrcPort();
-		queue(message);
+		this.state = State.CLOSED;
 		
 		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.INIT+1, this);
 	}
@@ -92,7 +99,7 @@ public class TCPChannel implements TickListener {
 	 * @param tcpProtocol
 	 * @param datagram initial SYN datagram received from client.
 	 */
-	TCPChannel(TCPProtocol tcpProtocol, TCPSegment datagram) {
+	TransmissionControlBlock(TCPProtocol tcpProtocol, TCPSegment datagram) {
 		this.tcpProtocol = tcpProtocol;
 		this.initialSeqNum = random.nextInt();
 		setCurrentSeqNum(initialSeqNum);
@@ -104,6 +111,8 @@ public class TCPChannel implements TickListener {
 		this.remotePort = datagram.getSourcePort();
 		this.localIP = datagram.getPseudoHeader().destinationIP();
 		this.localPort = datagram.getDestinationPort();
+		
+		this.state = State.SYN_RECEIVED;
 		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.INIT+1, this);
 	}
 
@@ -120,7 +129,7 @@ public class TCPChannel implements TickListener {
 				new byte[0],
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
-		state = State.SynSent;
+		state = State.SYN_SENT;
 		tcpProtocol.sender.send(packet);
 	}
 
@@ -136,7 +145,6 @@ public class TCPChannel implements TickListener {
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
 		tcpProtocol.sender.send(packet);
-		state = State.Established;
 	}
 
 	public void receiveSynAck(TCPSegment datagram) {
@@ -146,7 +154,7 @@ public class TCPChannel implements TickListener {
 		setCurrentRemoteSeqNum(initialRemoteSeqNum+1);
 		setCurrentSeqNum(ackNo);
 		sendAck();
-		state = State.Established;
+		state = State.ESTABLISHED;
 	}
 
 	public void sendAck() {
@@ -164,6 +172,9 @@ public class TCPChannel implements TickListener {
 	}
 
 	public void receiveAck(TCPSegment datagram) {
+		if(state == State.SYN_RECEIVED) {
+			state = State.ESTABLISHED;
+		}
 		setCurrentRemoteSeqNum(datagram.getSequenceNumber());
 		setCurrentSeqNum(datagram.getAcknowledgementNumber());
 	}
@@ -218,7 +229,7 @@ public class TCPChannel implements TickListener {
 
 	@Override
 	public void onTick() {
-		if(state == State.Established) {
+		if(state == State.ESTABLISHED) {
 			var item = messageQueue.poll();			
 			if(item != null) {
 				var content = item.content();
