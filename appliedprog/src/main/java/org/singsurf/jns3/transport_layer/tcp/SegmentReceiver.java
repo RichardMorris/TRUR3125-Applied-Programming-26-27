@@ -6,6 +6,10 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol.PortAddr;
 
+/**
+ * Receives TCP segments from the {@link TCPProtocol} and dispatches them to the appropriate
+ * {@link TransmissionControlBlock} for processing.
+ */
 public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 	TCPProtocol tcpProtocol;
 	Random random = new Random();
@@ -16,30 +20,30 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 
 	@Override
 	public void receive(TCPSegment datagram) {
+		var portAddr = new PortAddr(
+				datagram.getPseudoHeader().sourceIP(), 
+				datagram.getSourcePort());
+
 		if(datagram.isSYN()) {
 			if(datagram.isACK()) {
-				receiveSynAck(datagram);
+				receiveSynAck(datagram, portAddr);
 			} else {
-				receiveSyn(datagram);
+				receiveSyn(datagram, portAddr);
 			}
 		} else if(datagram.isPSH()) {
 			if(!datagram.isACK()) {
 				Jns3Logger.logError(tcpProtocol.getName(), "PSH segment without ACK");
 			} else {
-				receivePsh(datagram);
+				receivePsh(datagram, portAddr);
 			}
 		} else if(datagram.getFlags() ==  TCPSegment.FLAG_ACK) {
-			receiveAck(datagram);
+			receiveAck(datagram, portAddr);
 		} else {
 			Jns3Logger.logError(tcpProtocol.getName(), "Unknown TCP segment type: " + datagram);
 		}
 	}
 
-	private void receiveSyn(TCPSegment datagram) {
-		var portAddr = new PortAddr(
-				datagram.getPseudoHeader().sourceIP(), 
-				datagram.getSourcePort());
-		
+	private void receiveSyn(TCPSegment datagram, PortAddr portAddr) {		
 		var ent = tcpProtocol.channels.get(portAddr);
 		if(ent != null) {
 			Jns3Logger.logError(tcpProtocol.getName(), "Dupe SYN received for " + portAddr);
@@ -51,39 +55,28 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 		tcb.receiveSyn(datagram);
 	}
 
-	private void receiveAck(TCPSegment datagram) {
-		var portAddr = new PortAddr(
-				datagram.getPseudoHeader().sourceIP(), 
-				datagram.getSourcePort());
-		
+	private void receiveAck(TCPSegment datagram, PortAddr portAddr) {
 		var sv = tcpProtocol.channels.get(portAddr);
 		if(sv == null) {
-			Jns3Logger.logError(tcpProtocol.getName(), "No client view found for SYN-ACK from " + portAddr);
+			Jns3Logger.logError(tcpProtocol.getName(), "No transmission control block found for SYN-ACK from " + portAddr);
 			return;
 		}
 		sv.receiveAck(datagram);
 	}
 
-	void receivePsh(TCPSegment datagram) {
-		var portAddr = new PortAddr(
-				datagram.getPseudoHeader().sourceIP(), 
-				datagram.getSourcePort());
-		
+	void receivePsh(TCPSegment datagram, PortAddr portAddr) {
 		var sv = tcpProtocol.channels.get(portAddr);
 		if(sv == null) {
-			Jns3Logger.logError(tcpProtocol.getName(), "No client view found for SYN-ACK from " + portAddr);
+			Jns3Logger.logError(tcpProtocol.getName(), "No transmission control block found for SYN-ACK from " + portAddr);
 			return;
 		}
 		sv.receivePsh(datagram);
 	}
 
-	private void receiveSynAck(TCPSegment segment) {
-		var portAddr = new PortAddr(
-				segment.getPseudoHeader().sourceIP(), 
-				segment.getSourcePort());
+	private void receiveSynAck(TCPSegment segment, PortAddr portAddr) {
 		var cv = tcpProtocol.channels.get(portAddr);
 		if(cv == null) {
-			Jns3Logger.logError(tcpProtocol.getName(), "No client view found for SYN-ACK from " + portAddr);
+			Jns3Logger.logError(tcpProtocol.getName(), "No transmission control block found for SYN-ACK from " + portAddr);
 			return;
 		}
 		cv.receiveSynAck(segment);
