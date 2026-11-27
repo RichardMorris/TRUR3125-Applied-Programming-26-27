@@ -46,9 +46,9 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 			return;
 		}
 
-		var serverView = new TransmissionControlBlock(tcpProtocol, datagram);
-		tcpProtocol.channels.put(portAddr, serverView);
-		serverView.sendSynAck();
+		var tcb = new TransmissionControlBlock(tcpProtocol, datagram.getFlippedAddressQuartet());
+		tcpProtocol.channels.put(portAddr, tcb);
+		tcb.receiveSyn(datagram);
 	}
 
 	private void receiveAck(TCPSegment datagram) {

@@ -74,5 +74,9 @@ public class SocketMessage implements ProtocolContainer {
 		return destPort;
 	}
 
+	public AddressQuartet getAddressQuartet() {
+		return new AddressQuartet(srcIP, srcPort, destIP, destPort);
+	}
+
 	
 }

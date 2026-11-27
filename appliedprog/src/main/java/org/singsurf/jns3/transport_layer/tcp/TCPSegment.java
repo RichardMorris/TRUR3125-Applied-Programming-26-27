@@ -332,4 +332,14 @@ public class TCPSegment implements ProtocolContainer {
 	}
 
 
+	public AddressQuartet getAddressQuartet() {
+		return new AddressQuartet(psudoHeader.sourceIP, srcPort, psudoHeader.destinationIP, destPort);
+	}
+
+	public AddressQuartet getFlippedAddressQuartet() {
+		return new AddressQuartet(
+				psudoHeader.destinationIP, destPort,
+				psudoHeader.sourceIP, srcPort);
+	}
+
 }
