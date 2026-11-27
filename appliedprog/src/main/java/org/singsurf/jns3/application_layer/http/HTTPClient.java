@@ -55,6 +55,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 				address, (short) 80, request.getBytes());
 		var socket =  socketFactory.createSocket("http://"+address);
 		socket.bind(address, (short) 80);
+		socket.setLocalAddress(device.getIPAddress(), privatePort);
 		sockets.add(socket);
 		socket.send(msg);
 	}

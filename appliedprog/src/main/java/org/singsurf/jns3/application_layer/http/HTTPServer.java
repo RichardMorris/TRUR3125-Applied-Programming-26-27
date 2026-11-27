@@ -56,6 +56,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		this.socketFactory = (TCPSocketFactory) factory;
 		var socket = socketFactory.createSocket(device.getName() + "-HTTPD"); //$NON-NLS-1$
 		socket.bind(IPProtocol.ANY_ADDRESS, PUBLIC_PORT);
+		socket.setLocalAddress(device.getIPAddress(), PUBLIC_PORT);
 		sockets.add(socket);
 	}
 
