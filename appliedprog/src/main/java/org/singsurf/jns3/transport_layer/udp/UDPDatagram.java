@@ -4,6 +4,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.OnesComplementNumber;
 
 /**
@@ -61,7 +62,7 @@ public class UDPDatagram implements ProtocolContainer {
 		this.length = (short) (contents.length+ 8); // 8 bytes for the UDP header
 		this.checksum = 0;
 		this.contents = contents;
-		this.psudoHeader = new PseudoHeader(IPAddress.ZERO_ADDRESS, IPAddress.ZERO_ADDRESS, 
+		this.psudoHeader = new PseudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, 
 				IPPacket.UDP, length);
 //		this.checksum = calculateHeaderChecksum().getComplement().getValue();
 	}

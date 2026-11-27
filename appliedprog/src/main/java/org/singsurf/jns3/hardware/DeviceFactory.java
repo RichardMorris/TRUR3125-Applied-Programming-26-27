@@ -166,7 +166,7 @@ public class DeviceFactory {
         ethernetProtocol.finalise();
 
 		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
-		pc.setSubnetMask(new SubnetMask(IPAddress.ZERO_ADDRESS));
+		pc.setSubnetMask(new SubnetMask(IPProtocol.ANY_ADDRESS));
         return pc;
     }
 

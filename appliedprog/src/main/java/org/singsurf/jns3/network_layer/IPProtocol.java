@@ -22,7 +22,10 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
  * and handles IP fragmentation, TTL decrementing, and LAN forwarding.
  */	
 public class IPProtocol implements Protocol, LowerAdapter<EthernetFrame>, UpperPort<IPPacket> {
+	public static final IPAddress ANY_ADDRESS = new IPAddress("0.0.0.0");
+	public static final IPAddress LOOPBACK_ADDRESS = new IPAddress("127.0.0.1");
 	public static final IPAddress LIMITED_MULTICAST_ADDRESS = new IPAddress("255.255.255.255");
+
 	public static final short ETHERTYPE = 0x800;
 	String name;
 	ProtocolDevice device;

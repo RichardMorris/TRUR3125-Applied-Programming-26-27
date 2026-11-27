@@ -3,6 +3,7 @@ package org.singsurf.jns3.network_layer.icmp;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.OnesComplementNumber;
 
 /**
@@ -59,7 +60,7 @@ public class ICMPMessage implements ProtocolContainer {
 		this.data = data;
 		this.checksum = 0;
 		this.checksum = calculateChecksum().getComplement().getValue();
-		this.psudoHeader = new PsudoHeader(IPAddress.ZERO_ADDRESS, IPAddress.ZERO_ADDRESS, IPPacket.IMCP, (short) (data.length + 8), BAD_CHECKSUM_CODE);
+		this.psudoHeader = new PsudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, IPPacket.IMCP, (short) (data.length + 8), BAD_CHECKSUM_CODE);
 	}
 
 	public ICMPMessage(byte type, byte code, short id, short seqNo) {

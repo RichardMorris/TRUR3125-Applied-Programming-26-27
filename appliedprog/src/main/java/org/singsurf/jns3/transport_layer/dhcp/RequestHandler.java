@@ -4,7 +4,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.hardware.ProtocolDevice;
-import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 
@@ -27,7 +27,7 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 	@Override
 	public HandlerStatus handle(DHCPMessage message) {
 		if(message.op != DHCPMessage.DHCP_OP_DISCOVER 
-				|| message.siaddr.equals(IPAddress.ZERO_ADDRESS)) {
+				|| message.siaddr.equals(IPProtocol.ANY_ADDRESS)) {
 			return HandlerStatus.CONTINUE;
 		}		
 		if(!device.getIPAddress().equals(message.getSiaddr())) {

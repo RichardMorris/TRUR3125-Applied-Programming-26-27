@@ -11,7 +11,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.MACAddress;
-import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.network_layer.IPProtocol;
 
 class TestPC {
     DeviceFactory deviceFactory = new DeviceFactory();
@@ -20,7 +20,7 @@ class TestPC {
         PC pc = deviceFactory.createPC("TestPC");
         assertNotNull(pc);
         assertArrayEquals(
-        	IPAddress.ZERO_ADDRESS.getBytes(), 
+        	IPProtocol.ANY_ADDRESS.getBytes(), 
         	pc.getSubnetMask().getBytes());
     }
 

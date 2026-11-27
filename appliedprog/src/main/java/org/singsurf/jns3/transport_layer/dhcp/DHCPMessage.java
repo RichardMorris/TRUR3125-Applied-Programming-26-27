@@ -9,6 +9,7 @@ import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 
 /**
@@ -334,10 +335,10 @@ public class DHCPMessage implements ProtocolContainer {
 	}
 
 	public static DHCPMessage createDiscoverMessage(MACAddress mac, IPAddress currentIP) {
-		var ciaddr = IPAddress.ZERO_ADDRESS;
-		var yiaddr = IPAddress.ZERO_ADDRESS;
-		var siaddr = IPAddress.ZERO_ADDRESS;
-		var giaddr = IPAddress.ZERO_ADDRESS;
+		var ciaddr = IPProtocol.ANY_ADDRESS;
+		var yiaddr = IPProtocol.ANY_ADDRESS;
+		var siaddr = IPProtocol.ANY_ADDRESS;
+		var giaddr = IPProtocol.ANY_ADDRESS;
 		var addresses = new DHCPMessage.DHCPAddresses(mac, ciaddr, yiaddr, siaddr, giaddr);
 		byte op = DHCPMessage.DHCP_OP_DISCOVER;		
 		int xid = rand.nextInt(); 
@@ -358,10 +359,10 @@ public class DHCPMessage implements ProtocolContainer {
 		
 		MACAddress clientMac = orig.getMacAddress();
 		
-		var ciaddr = IPAddress.ZERO_ADDRESS;
+		var ciaddr = IPProtocol.ANY_ADDRESS;
 		var yiaddr = offerIP;
 		var siaddr = serverIP;
-		var giaddr = IPAddress.ZERO_ADDRESS;
+		var giaddr = IPProtocol.ANY_ADDRESS;
 		var addr = new DHCPMessage.DHCPAddresses(clientMac, ciaddr, yiaddr, siaddr, giaddr);
 		short secs = 0;
 		short flags = 0;
@@ -388,10 +389,10 @@ public class DHCPMessage implements ProtocolContainer {
 	public static DHCPMessage createRequestMessage(DHCPMessage orig) {
 		
 		MACAddress mac = orig.getMacAddress();
-		var ciaddr = IPAddress.ZERO_ADDRESS;
+		var ciaddr = IPProtocol.ANY_ADDRESS;
 		var yiaddr =  orig.getYiaddr();
 		var siaddr = orig.getSiaddr();
-		var giaddr = IPAddress.ZERO_ADDRESS;
+		var giaddr = IPProtocol.ANY_ADDRESS;
 		var addresses = new DHCPMessage.DHCPAddresses(mac, ciaddr, yiaddr, siaddr, giaddr);
 		byte op = DHCPMessage.DHCP_OP_DISCOVER;
 		int xid = orig.xid;
@@ -409,10 +410,10 @@ public class DHCPMessage implements ProtocolContainer {
 	}
 
 	public static DHCPMessage createAckMessage(MACAddress serverMac, DHCPMessage orig, IPAddress subnetMask) {
-		var ciaddr = IPAddress.ZERO_ADDRESS;
+		var ciaddr = IPProtocol.ANY_ADDRESS;
 		var yiaddr =  orig.getYiaddr();
 		var siaddr = orig.getSiaddr();
-		var giaddr = IPAddress.ZERO_ADDRESS;
+		var giaddr = IPProtocol.ANY_ADDRESS;
 		var addresses = new DHCPMessage.DHCPAddresses(orig.getMacAddress(), ciaddr, yiaddr, siaddr, giaddr);
 		var op = DHCPMessage.DHCP_OP_OFFER;
 		int xid = orig.xid;

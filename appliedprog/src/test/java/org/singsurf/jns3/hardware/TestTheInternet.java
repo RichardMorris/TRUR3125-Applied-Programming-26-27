@@ -16,6 +16,7 @@ import org.singsurf.jns3.network_layer.EthernetPacketSender;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPFrameHandler;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 
@@ -35,13 +36,13 @@ class TestTheInternet {
 		DeviceFactory deviceFactory = DeviceFactory.getInstance();
 		theInternet = deviceFactory.createTheInternet("INT");
 		router1 = deviceFactory.createHomeRouter("HR1");
-		pc1 = deviceFactory.createPC("PC1",IPAddress.ZERO_ADDRESS);
-		pc2 = deviceFactory.createPC("PC2",IPAddress.ZERO_ADDRESS);	
-		pc3 = deviceFactory.createPC("PC3",IPAddress.ZERO_ADDRESS);
-		pc4 = deviceFactory.createPC("PC4",IPAddress.ZERO_ADDRESS);
+		pc1 = deviceFactory.createPC("PC1",IPProtocol.ANY_ADDRESS);
+		pc2 = deviceFactory.createPC("PC2",IPProtocol.ANY_ADDRESS);	
+		pc3 = deviceFactory.createPC("PC3",IPProtocol.ANY_ADDRESS);
+		pc4 = deviceFactory.createPC("PC4",IPProtocol.ANY_ADDRESS);
 
 		router2 = deviceFactory.createHomeRouter("HR2");
-		pc5 = deviceFactory.createPC("PC5",IPAddress.ZERO_ADDRESS);
+		pc5 = deviceFactory.createPC("PC5",IPProtocol.ANY_ADDRESS);
 		
 		var connection1 = new SimpleConnection(router1.getEndPoint(0), pc1.getEndPoint());
 		var connection2 = new SimpleConnection(router1.getEndPoint(1), pc2.getEndPoint());

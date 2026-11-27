@@ -186,7 +186,7 @@ public abstract class ProtocolDevice implements AddressableDevice {
 				|| ip.equals(getIPAddress())
 				|| ip.equals(getMulticastAddress())
 				|| ip.equals(IPProtocol.LIMITED_MULTICAST_ADDRESS)
-				|| ip.equals(IPAddress.ZERO_ADDRESS);
+				|| ip.equals(IPProtocol.ANY_ADDRESS);
 	}
 
 	public int getNumInternalPorts() {

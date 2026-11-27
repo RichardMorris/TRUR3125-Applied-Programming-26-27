@@ -13,6 +13,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.FILOBufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
@@ -322,10 +323,10 @@ class TestHomeRouter {
 	@Test
 	void all_pcs_discover_across_simple_network() {
 		DeviceFactory.getInstance().resetSequentialLocalIPAddress();
-		pc1.setIPAddress(IPAddress.ZERO_ADDRESS);
-		pc2.setIPAddress(IPAddress.ZERO_ADDRESS);
-		pc3.setIPAddress(IPAddress.ZERO_ADDRESS);
-		pc4.setIPAddress(IPAddress.ZERO_ADDRESS);
+		pc1.setIPAddress(IPProtocol.ANY_ADDRESS);
+		pc2.setIPAddress(IPProtocol.ANY_ADDRESS);
+		pc3.setIPAddress(IPProtocol.ANY_ADDRESS);
+		pc4.setIPAddress(IPProtocol.ANY_ADDRESS);
 		System.out.println(router);
 		System.out.println(pc1);
 		System.out.println(pc2);
