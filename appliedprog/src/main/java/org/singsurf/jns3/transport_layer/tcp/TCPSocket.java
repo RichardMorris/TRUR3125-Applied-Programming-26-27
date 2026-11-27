@@ -48,6 +48,18 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		tcpProtocol.transmitMessage(message);
 	}
 
+	public void send(String message) {
+
+		if(tcpProtocol == null) {
+			Jns3Logger.logError("DatagramSocket", "Socket is not bound to a controller");
+		}
+		if(address == null) {
+			Jns3Logger.logError("DatagramSocket", "Socket is not bound to an address");
+		}
+		var msg = new SocketMessage(localAddress, localPort, address, port, message.getBytes());
+		Jns3Logger.logSend(name, msg.toHeaderString());
+		tcpProtocol.transmitMessage(msg);
+	}
 	
 	/**
 	 * Closes the socket and unbinds it from the {@link TCPProtocol}.
@@ -67,6 +79,10 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		port = boundPort;
 		address = ip;
 		tcpProtocol.bind(ip, boundPort, this);
+	}
+
+	public AddressQuartet getAddressQuartet() {
+		return new AddressQuartet(localAddress, localPort, address, port);
 	}
 	
 }

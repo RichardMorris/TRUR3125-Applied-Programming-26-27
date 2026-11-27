@@ -78,5 +78,9 @@ public class SocketMessage implements ProtocolContainer {
 		return new AddressQuartet(srcIP, srcPort, destIP, destPort);
 	}
 
+	public AddressQuartet geFlippedAddressQuartet() {
+		return new AddressQuartet(destIP, destPort, srcIP, srcPort);
+	}
+
 	
 }

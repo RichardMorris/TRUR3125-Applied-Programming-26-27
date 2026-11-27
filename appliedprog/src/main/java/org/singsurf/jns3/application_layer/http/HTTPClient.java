@@ -51,13 +51,11 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	public void requestPage(IPAddress address, String path) {
 		String request = getRequestString(path);
 		var privatePort = device.getNewPrivatePort();
-		var msg = new SocketMessage(device.getIPAddress(), privatePort, 
-				address, (short) 80, request.getBytes());
 		var socket =  socketFactory.createSocket("http://"+address);
 		socket.bind(address, (short) 80);
 		socket.setLocalAddress(device.getIPAddress(), privatePort);
 		sockets.add(socket);
-		socket.send(msg);
+		socket.send(request);
 	}
 
 	/**

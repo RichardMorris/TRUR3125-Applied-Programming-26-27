@@ -13,6 +13,7 @@ import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.transport_layer.tcp.AddressQuartet;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
@@ -115,12 +116,12 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * 
 	 * @return The full response or a 404 response if path not found
 	 */
-	public byte[] getFullResponse(String path) {
+	public String getFullResponse(String path) {
 		var stream = loadFile(path);
 		if(stream == null) {
 			Jns3Logger.logError(name, "File not found: " + path); //$NON-NLS-1$
 			var header = getErrorHeader(404);
-			return header.getBytes();
+			return header;
 		}
 		try {
 			var bytes = stream.readAllBytes();
@@ -128,11 +129,11 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 			byte[] res = new byte[header.length() + bytes.length];
 			System.arraycopy(header.getBytes(), 0, res, 0, header.length());
 			System.arraycopy(bytes, 0, res, header.length(), bytes.length);
-			return res;
+			return new String(res);
 		} catch (Exception e) {
 			Jns3Logger.logError(name, "Error reading file: " + path); //$NON-NLS-1$
 			var header = getErrorHeader(500);
-			return header.getBytes();
+			return header;
 		}
 	}
 
@@ -146,25 +147,37 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 
 	@Override
 	public void onTick() {
+		List<SocketMessage> incoming = new ArrayList<>();
 		for(var socket : sockets) {
 			SocketMessage datagram;
 			while((datagram = socket.poll()) != null) {
 				Jns3Logger.logRec(name, datagram.toHeaderString());
-				var lastRequest = new String(datagram.getContents());
-				requests.add(lastRequest);
-				var responseBytes = parseRequest(lastRequest);
-				var response = new SocketMessage(
-						datagram.getDestIP(),
-						datagram.getDestPort(), 
-						datagram.getSrcIP(),	
-						datagram.getSrcPort(), 
-						responseBytes);
-				responses.add(new String(responseBytes));
-				Jns3Logger.logSend(name, response.toHeaderString());
-				socket.send(response);
+				incoming.add(datagram);
 			}
 		}
+		for(var datagram : incoming) {
+			var lastRequest = new String(datagram.getContents());
+			requests.add(lastRequest);
+			var responseStr = parseRequest(lastRequest);
+			var privateSocket = getSocket(datagram.geFlippedAddressQuartet());
+			responses.add(new String(responseStr));
+			privateSocket.send(responseStr);
+		}
 	}
+
+	private TCPSocket getSocket(AddressQuartet quartet) {
+		for(var socket : sockets) {
+			if(socket.getAddressQuartet().equals(quartet)) {
+				return socket;
+			}
+		}
+		var socket =  socketFactory.createSocket("http://"+quartet.remoteIP());
+		socket.bind(quartet.remoteIP(), quartet.remotePort());
+		socket.setLocalAddress(device.getIPAddress(), PUBLIC_PORT);
+		sockets.add(socket);
+		return socket;
+	}
+
 
 	/**
 	 * Parses the HTTP request and generates the appropriate response.
@@ -173,7 +186,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param request The HTTP request string.
 	 * @return The byte array of the HTTP 200 response or an error response if the request is not a GET request or if the requested file is not found.	
 	 */
-	public byte[] parseRequest(String request) {
+	public String parseRequest(String request) {
 		var lines = request.split("\r\n"); //$NON-NLS-1$
 		if(lines[0].startsWith("GET")) { //$NON-NLS-1$
 			var parts = lines[0].split(" "); //$NON-NLS-1$
@@ -181,10 +194,10 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 				return getFullResponse(parts[1]);
 			}
 			Jns3Logger.logError(name, "Malformed GET request: " + lines[0]); //$NON-NLS-1$
-			return getErrorHeader(400).getBytes();
+			return getErrorHeader(400);
 		} else {
 			Jns3Logger.logError(name, "Unknown request type: "+lines[0]); //$NON-NLS-1$
-			return getErrorHeader(405).getBytes();
+			return getErrorHeader(405);
 		}
 	}
 
