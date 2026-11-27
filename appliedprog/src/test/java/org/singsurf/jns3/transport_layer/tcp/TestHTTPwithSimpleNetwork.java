@@ -89,7 +89,7 @@ class TestHTTPwithSimpleNetwork {
 
 		var ent2 = tcp2.channels.entrySet().iterator().next();
 		assertEquals(pc1.getIPAddress(), ent2.getKey().ip());
-		assertEquals(12345, ent2.getKey().port());
+		assertEquals((short) 49152, ent2.getKey().port());
 		var sv = ent2.getValue();
 		
 		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());		
@@ -172,7 +172,7 @@ class TestHTTPwithSimpleNetwork {
 		var item = Jns3Logger.getItem(2);
 		assertEquals("PC2-HTTPD", item.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item.level());
-		assertEquals("SocketMessage["+ pc1.getIPAddress() + ":12345->" + pc2.getIPAddress() + ":80]", item.message());
+		assertEquals("SocketMessage["+ pc1.getIPAddress() + ":49152->" + pc2.getIPAddress() + ":80]", item.message());
 		System.out.println("Request received by server:\n[" + lastRequest + "]");
 		
 	}

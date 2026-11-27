@@ -44,7 +44,9 @@ public class SocketMessage implements ProtocolContainer {
 
 	@Override
 	public String toHeaderString() {
-		return "SocketMessage[" + srcIP + ":" + srcPort + "->"+ destIP + ":" + destPort +"]";
+		return String.format("SocketMessage[%s:%d->%s:%d]",
+				srcIP,Short.toUnsignedInt(srcPort),
+				destIP,Short.toUnsignedInt(destPort));
 	}
 
 	@Override
