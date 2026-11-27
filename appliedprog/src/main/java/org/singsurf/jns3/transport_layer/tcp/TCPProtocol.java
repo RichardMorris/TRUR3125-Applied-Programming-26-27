@@ -65,16 +65,16 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 		System.out.println("transmitMessage: " + message);
 		
-		var ent = channels.get(portAddr);
-		if(ent != null) {
-			ent.queue(message);
-			return;
+		var tcb = channels.get(portAddr);
+		if(tcb == null) {
+			tcb = new TransmissionControlBlock(this,message);
+			channels.put(
+					new PortAddr(destIP, destPort), 
+					tcb);	
+			tcb.sendSyn();
 		}
-		var clientView = new TransmissionControlBlock(this,message);
-		channels.put(
-				new PortAddr(destIP, destPort), 
-				clientView);	
-		clientView.sendSyn();
+		tcb.queue(message);
+
 	}
 
 	// Socket binding methods
