@@ -14,6 +14,7 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
+import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
 
 /**
  * A simple HTTP client that can send HTTP GET requests to a server and receive HTTP responses.
@@ -25,7 +26,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	ProtocolDevice device;
 
 	List<String> receivedPages = new ArrayList<>();
-	SocketFactory<SocketMessage> socketFactory;
+	TCPSocketFactory socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	String compiledMessage = "";
 	
@@ -37,7 +38,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 
 	@Override
 	public void setSocketFactory(SocketFactory<SocketMessage> factory) {
-		this.socketFactory = factory;
+		this.socketFactory = (TCPSocketFactory) factory;
 	}
 
 	/**
@@ -54,7 +55,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 				address, (short) 80, request.getBytes());
 		var socket =  socketFactory.createSocket("http://"+address);
 		socket.bind(address, (short) 80);
-		sockets.add((TCPSocket) socket);
+		sockets.add(socket);
 		socket.send(msg);
 	}
 

@@ -18,6 +18,7 @@ import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketSender;
 
 public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
@@ -122,7 +123,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	}
 
 	void receive(SocketMessage msg) {
-		var table = bindings.get(device.getMulticastAddress());
+		var table = bindings.get(IPProtocol.ANY_ADDRESS);
 		if(table != null) {
 			var binding = table.get(msg.getDestPort());
 			if(binding != null) {

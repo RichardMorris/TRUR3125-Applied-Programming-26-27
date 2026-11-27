@@ -15,7 +15,8 @@ import org.singsurf.jns3.network_layer.IPAddress;
  */
 public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevice {
 	TCPProtocol tcpProtocol;
-	
+	IPAddress localAddress;
+	short localPort;
 	
 	TCPSocket(String name, TCPProtocol protocol) {
 		super(name);
@@ -27,6 +28,11 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		this.tcpProtocol = tcpProtocol2;
 	}
 
+	public void setLocalAddress(IPAddress address, short port) {
+		this.localAddress = address;
+		this.localPort = port;
+	}
+	
 	@Override 
 	public String toString() {
 		return "DatagramSocket["+name+" " + getAddress() + ":" + port + "]";
@@ -42,6 +48,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		tcpProtocol.transmitMessage(message);
 	}
 
+	
 	/**
 	 * Closes the socket and unbinds it from the {@link TCPProtocol}.
 	 */

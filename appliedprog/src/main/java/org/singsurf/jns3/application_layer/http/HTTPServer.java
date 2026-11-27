@@ -12,8 +12,10 @@ import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 import org.singsurf.jns3.hardware.ProtocolDevice;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
+import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
 
 /**
  * A simple HTTP server that listens for incoming HTTP requests and responds
@@ -29,7 +31,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	String name;
 	ProtocolDevice device;
 
-	SocketFactory<SocketMessage> socketFactory;
+	TCPSocketFactory socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	PageLoader pageLoader;
 	List<String> requests = new ArrayList<>();
@@ -51,11 +53,10 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	
 	@Override
 	public void setSocketFactory(SocketFactory<SocketMessage> factory) {
-		this.socketFactory = factory;
+		this.socketFactory = (TCPSocketFactory) factory;
 		var socket = socketFactory.createSocket(device.getName() + "-HTTPD"); //$NON-NLS-1$
-		var multicastAddress = device.getMulticastAddress();
-		socket.bind(multicastAddress, PUBLIC_PORT);
-		sockets.add((TCPSocket) socket);
+		socket.bind(IPProtocol.ANY_ADDRESS, PUBLIC_PORT);
+		sockets.add(socket);
 	}
 
 	/**

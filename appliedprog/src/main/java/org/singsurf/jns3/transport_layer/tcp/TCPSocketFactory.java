@@ -1,7 +1,6 @@
 package org.singsurf.jns3.transport_layer.tcp;
 
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
-import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 
 public class TCPSocketFactory implements SocketFactory<SocketMessage> {
@@ -12,12 +11,12 @@ public class TCPSocketFactory implements SocketFactory<SocketMessage> {
 	}
 
 	@Override
-	public ProtocolSocket<SocketMessage> createSocket(String name) {
+	public TCPSocket createSocket(String name) {
 		return new TCPSocket(name, tcpProtocol);
 	}
 
 	@Override
-	public ProtocolSocket<SocketMessage> createSocket(String name, ProtocolReceiver<SocketMessage> receiver) {
+	public TCPSocket createSocket(String name, ProtocolReceiver<SocketMessage> receiver) {
 		return new TCPSocket(name, tcpProtocol, receiver);
 	}
 
