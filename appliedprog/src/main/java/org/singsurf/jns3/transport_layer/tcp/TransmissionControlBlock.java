@@ -8,7 +8,6 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 import org.singsurf.jns3.network_layer.IPAddress;
-import org.singsurf.jns3.network_layer.IPPacket;
 
 /**
  * A hosts view of a TCP channel between ports on two devices.
@@ -120,7 +119,7 @@ public class TransmissionControlBlock implements TickListener {
 
 	void sendSyn() {
 		var pseudoHeader = new TCPSegment.PseudoHeader(
-				localIP, remoteIP, IPPacket.TCP, (short) 20);
+				localIP, remoteIP, TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				localPort, remotePort,
 				initialSeqNum, initialRemoteSeqNum, 
@@ -135,7 +134,7 @@ public class TransmissionControlBlock implements TickListener {
 
 	void sendSynAck() {
 		var pseudoHeader = new TCPSegment.PseudoHeader(
-				localIP, remoteIP, IPPacket.TCP, (short) 20);
+				localIP, remoteIP, TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				localPort, remotePort,
 				initialSeqNum, getCurrentRemoteSeqNum(), 
@@ -159,7 +158,7 @@ public class TransmissionControlBlock implements TickListener {
 
 	public void sendAck() {
 		var pseudoHeader = new TCPSegment.PseudoHeader(
-				localIP, remoteIP, IPPacket.TCP, (short) 20);
+				localIP, remoteIP, TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				localPort, remotePort,
 				getCurrentSeqNum(), getCurrentRemoteSeqNum(), 
@@ -181,7 +180,7 @@ public class TransmissionControlBlock implements TickListener {
 
 	void sendPsh(byte[] contents) {
 		var pseudoHeader = new TCPSegment.PseudoHeader(
-				localIP, remoteIP, IPPacket.TCP, (short) 20);
+				localIP, remoteIP, TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				localPort, remotePort,
 				getCurrentSeqNum(), getCurrentRemoteSeqNum(), 

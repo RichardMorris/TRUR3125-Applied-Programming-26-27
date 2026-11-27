@@ -47,7 +47,7 @@ public class PingRequestHandler implements ICMPMessageHandler {
 			ICMPMessage replyMessage = new ICMPMessage(ICMPMessage.PING_REPLY_TYPE, (byte) 0, 
 					(short) message.getIdentifier(),  (short) message.getSequenceNumber());
 			IPPacket replyPacket = new IPPacket(
-					IPPacket.IMCP, 64, 
+					ICMPProtocol.IMCP_PROTOCOL, 64, 
 					device.getIPAddress(), sourceAddress,
 					replyMessage.getBytes());
 			sender.send(replyPacket);

@@ -58,7 +58,7 @@ class TestICMPPackage {
 		var senderIP = deviceFactory.createLocalIPAddress();
 		var destinationIP = deviceFactory.createLocalIPAddress();
 
-		var packet = new IPPacket(IPPacket.IMCP, 64, senderIP, destinationIP, data);
+		var packet = new IPPacket(ICMPProtocol.IMCP_PROTOCOL, 64, senderIP, destinationIP, data);
 		var msg = ICMPMessage.parsePacket(packet);
 		assertEquals((byte) 12, msg.getType());
 		assertEquals((byte) 0, msg.getCode());
@@ -73,7 +73,7 @@ class TestICMPPackage {
 		var senderIP = deviceFactory.createLocalIPAddress();
 		var destinationIP = deviceFactory.createLocalIPAddress();
 
-		var packet = new IPPacket(IPPacket.IMCP, 64, senderIP, destinationIP, data);
+		var packet = new IPPacket(ICMPProtocol.IMCP_PROTOCOL, 64, senderIP, destinationIP, data);
 		var msg = ICMPMessage.parsePacket(packet);
 		assertEquals((byte) 12, msg.getType());
 		assertEquals((byte) 2, msg.getCode());
@@ -93,7 +93,7 @@ class TestICMPPackage {
 		var ttl = 64;
 		
 		IPPacket packet = new IPPacket(
-				IPPacket.IMCP,ttl,
+				ICMPProtocol.IMCP_PROTOCOL,ttl,
 				senderIP, destinationIP, msg.getBytes());
 		var reply = ICMPMessage.parsePacket(packet);
 		

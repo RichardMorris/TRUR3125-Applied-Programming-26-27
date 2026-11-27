@@ -14,7 +14,7 @@ public class TCPPacketHandler implements ProtocolHandler<IPPacket> {
 
 	@Override
 	public HandlerStatus handle(IPPacket type) {
-		if(type.getProtocol() != IPPacket.TCP) {
+		if(type.getProtocol() != TCPProtocol.TCP_PROTOCOL) {
 			return HandlerStatus.CONTINUE;
 		}
 		var segment = TCPSegment.fromPacket(type);

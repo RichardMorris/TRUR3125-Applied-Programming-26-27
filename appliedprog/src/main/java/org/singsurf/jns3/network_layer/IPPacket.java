@@ -28,10 +28,7 @@ import org.singsurf.jns3.generic_protocol.ProtocolContainer;
  * Big-endian byte order is used for multi-byte fields.
  */
 public class IPPacket implements ProtocolContainer {
-    public static final byte IMCP = 0x01;
-    public static final byte TCP = 0x06;
-    public static final byte UDP = 0x11;
-	public static final int IPV4_ID = 0x45;
+    public static final int IPV4_ID = 0x45;
 
     byte version = 0x4; // 4 bits
     byte headerLength = 0x5; // 4 bits

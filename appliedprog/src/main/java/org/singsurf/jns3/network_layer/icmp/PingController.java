@@ -73,7 +73,7 @@ public class PingController implements  ICMPMessageHandler {
 				(byte) 0, (short) id, (short) seqNo);
 		// Create an IP packet with the ping request as payload
 		IPPacket packet = new IPPacket(
-				IPPacket.IMCP,ttl,
+				ICMPProtocol.IMCP_PROTOCOL,ttl,
 				pc.getIPAddress(), destinationIP, pingRequest.getBytes());
 		// Send the packet using the provided PacketSender
 		sentPings.put((short) seqNo,
@@ -89,7 +89,7 @@ public class PingController implements  ICMPMessageHandler {
 		} else if(msg.isTTLExpired()) {
 			// only handle TTL expired messages for our sent pings
 			var pkt = IPPacket.fromBytes(msg.getContents());
-			if(pkt.getProtocol() != IPPacket.IMCP) {
+			if(pkt.getProtocol() != ICMPProtocol.IMCP_PROTOCOL) {
 				Jns3Logger.logInfo(pc.getName(), "Received TTL expired message not for ICMP: " + msg);
 				return HandlerStatus.CONTINUE;
 			}

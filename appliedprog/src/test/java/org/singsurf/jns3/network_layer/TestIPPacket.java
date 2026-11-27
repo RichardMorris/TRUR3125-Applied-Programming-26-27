@@ -11,6 +11,7 @@ import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestIPPacket {
 
@@ -19,7 +20,7 @@ class TestIPPacket {
         IPAddress source = new IPAddress(new byte[] {127, 0, 0, 1});
         IPAddress destination = new IPAddress(new int[] {192, 168, 0, 1});
         byte[] data = new byte[] {1, 2, 3, 4};
-        IPPacket packet = new IPPacket(IPPacket.TCP, 64,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64,
             source, destination, data); 
         assertEquals(4, packet.getVersion());
         assertEquals(5, packet.getHeaderLength());
@@ -44,7 +45,7 @@ class TestIPPacket {
         IPAddress destination = new IPAddress(new int[] {192, 168, 0, 1});
         byte[] data = new byte[] {1, 2, 3, 4};
         var frag = new IPPacket.FragmentInfo(3,false,true, 13);
-        IPPacket packet = new IPPacket(IPPacket.TCP, frag, (byte)64,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, frag, (byte)64,
             source, destination, data);  
         assertEquals(4, packet.getVersion());
         assertEquals(5, packet.getHeaderLength());
@@ -69,7 +70,7 @@ class TestIPPacket {
         IPAddress destination = new IPAddress(new int[] {192, 168, 0, 1});
         byte[] data = new byte[] {1, 2, 3, 4};
             IPPacket packet = new IPPacket(
-            IPPacket.TCP, 64,
+            TCPProtocol.TCP_PROTOCOL, 64,
             source, destination, data);
         short headerChecksum = packet.getChecksum();
         assertEquals((short) 0xB9B5, headerChecksum);
@@ -84,7 +85,7 @@ class TestIPPacket {
         IPAddress source = new IPAddress(new byte[] {127, 0, 0, 1});
         IPAddress destination = new IPAddress(new int[] {192, 168, 0, 1});
         byte[] data = new byte[] {1, 2, 3, 4};
-        IPPacket packet = new IPPacket(IPPacket.TCP, 64,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64,
             source, destination, data);
         var frame = new EthernetFrame(new MACAddress(new byte[] {0, 1, 2, 3, 4, 5}),
 				new MACAddress(new byte[] {5, 4, 3, 2, 1, 0}),
@@ -130,7 +131,7 @@ class TestIPPacket {
         assertEquals(Jns3Logger.getLogItems().size(), 0);
         
         byte[] data = new byte[] {1, 2, 3, 4};
-        IPPacket packet = new IPPacket(IPPacket.TCP, 64,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64,
             pc1.getIPAddress(), pc2.getIPAddress(), data);
 		byte[] payload = packet.getBytes();
         var frame = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), (short) payload.length, payload);

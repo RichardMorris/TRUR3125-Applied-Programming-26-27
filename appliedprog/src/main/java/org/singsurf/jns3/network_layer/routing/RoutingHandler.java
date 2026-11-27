@@ -7,6 +7,7 @@ import org.singsurf.jns3.hardware.RoutingDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 
 /**
  * A handler for routing in-bound IP packets from the internet.
@@ -42,7 +43,7 @@ public class RoutingHandler implements ProtocolHandler<IPPacket> {
 					
 					var errorMsg = ICMPMessage.createDestUnreachable(packet, ICMPMessage.HOST_UNREACHABLE_CODE);
 					var errorPacket = new IPPacket(
-						IPPacket.IMCP, 64,
+						ICMPProtocol.IMCP_PROTOCOL, 64,
 						device.getIPAddress(), packet.getSourceAddress(), 
 						errorMsg.getBytes());
 					Jns3Logger.logWarn(device.getName(), "Host unreachable "+packet);

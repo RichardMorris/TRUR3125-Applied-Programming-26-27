@@ -114,7 +114,7 @@ class TestTCPDatagram {
 		assertFalse(datagram.isRST());
 		assertTrue(datagram.isPSH());
 		
-		var packet  = new IPPacket(IPPacket.TCP, 64, srcIP, destIP, datagram.getBytes());
+		var packet  = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64, srcIP, destIP, datagram.getBytes());
 		
 		var receivedDatagram = TCPSegment.fromPacket(packet);
 		assertEquals(expectedHeader, receivedDatagram.toHeaderString());

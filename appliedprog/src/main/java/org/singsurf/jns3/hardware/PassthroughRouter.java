@@ -12,6 +12,7 @@ import org.singsurf.jns3.network_layer.IPPacketExtractor;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.network_layer.icmp.PingRequestHandler;
 
 /**
@@ -119,7 +120,7 @@ public class PassthroughRouter extends MultiPortDevice implements AddressableDev
 		var icmp = ICMPMessage.parsePacket(packet);
 		if(icmp.isParemeterProblem()) {
 			var errorPacket = new IPPacket(
-				IPPacket.IMCP, 64,
+				ICMPProtocol.IMCP_PROTOCOL, 64,
 				ipAddress, packet.getSourceAddress(), 
 				icmp.getBytes());
 			byte[] payload1 = errorPacket.getBytes();
@@ -142,7 +143,7 @@ public class PassthroughRouter extends MultiPortDevice implements AddressableDev
 			}
 			var errorMsg = ICMPMessage.createTTLExpired(packet);
 			var errorPacket = new IPPacket(
-				IPPacket.IMCP, 64,
+				ICMPProtocol.IMCP_PROTOCOL, 64,
 				ipAddress, packet.getSourceAddress(), 
 				errorMsg.getBytes());
 			byte[] payload1 = errorPacket.getBytes();

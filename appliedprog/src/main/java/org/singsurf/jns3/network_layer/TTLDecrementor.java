@@ -3,6 +3,7 @@ package org.singsurf.jns3.network_layer;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 
 /**
  * Decrements the TTL of received IP packets 
@@ -27,7 +28,7 @@ public class TTLDecrementor implements PacketReceiver {
 		}
 		var errorMsg = ICMPMessage.createTTLExpired(packet);
 		var errorPacket = new IPPacket(
-			IPPacket.IMCP, 64,
+			ICMPProtocol.IMCP_PROTOCOL, 64,
 			protocol.device.getIPAddress(), packet.getSourceAddress(), 
 			errorMsg.getBytes());
 		Jns3Logger.logInfo(protocol.getName(), "Expired TTL "+packet);

@@ -19,6 +19,8 @@ import org.singsurf.jns3.network_layer.PacketSender;
  * ping requests, and delegation to handlers.
  */
 public class ICMPProtocol implements Protocol, LowerAdapter<IPPacket> {
+	public static final byte IMCP_PROTOCOL = 0x01;
+	
 	ProtocolDevice device;
 	String name;
 	ICMPPacketReceiver icmpPacketReceiver;

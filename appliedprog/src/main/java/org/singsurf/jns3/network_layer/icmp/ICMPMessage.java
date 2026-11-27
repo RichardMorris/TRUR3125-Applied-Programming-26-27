@@ -60,7 +60,7 @@ public class ICMPMessage implements ProtocolContainer {
 		this.data = data;
 		this.checksum = 0;
 		this.checksum = calculateChecksum().getComplement().getValue();
-		this.psudoHeader = new PsudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, IPPacket.IMCP, (short) (data.length + 8), BAD_CHECKSUM_CODE);
+		this.psudoHeader = new PsudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, ICMPProtocol.IMCP_PROTOCOL, (short) (data.length + 8), BAD_CHECKSUM_CODE);
 	}
 
 	public ICMPMessage(byte type, byte code, short id, short seqNo) {
@@ -220,7 +220,7 @@ public class ICMPMessage implements ProtocolContainer {
 		System.arraycopy(data, 8, icmpData, 0, icmpData.length);
 		var psudo = new PsudoHeader(
 				packet.getSourceAddress(), 
-				packet.getDestinationAddress(), IPPacket.IMCP, 
+				packet.getDestinationAddress(), ICMPProtocol.IMCP_PROTOCOL, 
 				(short) packet.getTotalLength(), packet.getTimeToLive());
 		
 		var res = new ICMPMessage(type, code, checksum, restLow, restHigh, icmpData, psudo);

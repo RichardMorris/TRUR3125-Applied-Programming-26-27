@@ -18,6 +18,7 @@ import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.FILOBufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHomeRouter {
 	PC pc1;
@@ -158,7 +159,7 @@ class TestHomeRouter {
 		Jns3Logger.clearLog();
 		byte[] payload = "Hello from PC1".getBytes();
 		
-        IPPacket packet = new IPPacket(IPPacket.TCP, 1,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 1,
             pc1.getIPAddress(), pc2.getIPAddress(), payload);
 		
 		var fs1 = pc1.getIPProtocol().getPacketSender();

@@ -19,6 +19,7 @@ import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestTheInternet {
 
@@ -139,7 +140,7 @@ class TestTheInternet {
 		Jns3Logger.clearLog();
 		byte[] payload = "Hello from PC1".getBytes();
 		
-        IPPacket packet = new IPPacket(IPPacket.TCP, 64,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64,
             pc1.getIPAddress(), theInternet.getIPAddress(), payload);
 		
 		var fs1 = pc1.getIPProtocol().getPacketSender();

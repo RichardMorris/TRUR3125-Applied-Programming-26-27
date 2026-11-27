@@ -317,7 +317,7 @@ public class TCPSegment implements ProtocolContainer {
 	}
 
 	public IPPacket toPacket() {
-		var packet  = new IPPacket(IPPacket.TCP, 64, 
+		var packet  = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64, 
 				psudoHeader.sourceIP, psudoHeader.destinationIP, 
 				getBytes());
 		return packet;
@@ -325,7 +325,7 @@ public class TCPSegment implements ProtocolContainer {
 	
 	public static TCPSegment fromPacket(IPPacket packet) {
 		var psudo = new PseudoHeader(packet.getSourceAddress(), 
-				packet.getDestinationAddress(), IPPacket.TCP,
+				packet.getDestinationAddress(), TCPProtocol.TCP_PROTOCOL,
 				(short) packet.getContents().length);
 		var bytes = packet.getContents();
 		return new TCPSegment(bytes, psudo);

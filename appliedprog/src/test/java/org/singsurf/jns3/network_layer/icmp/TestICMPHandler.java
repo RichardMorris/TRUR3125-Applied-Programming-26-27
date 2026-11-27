@@ -12,6 +12,7 @@ import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestICMPHandler {
 	DeviceFactory deviceFactory = new DeviceFactory();
@@ -29,7 +30,7 @@ class TestICMPHandler {
 		
 		byte[] data = new byte[] { (byte) 0x01, (byte) 0x02, (byte) 0x03, (byte) 0x04,
 				(byte) 0x34, (byte) 0x12, (byte) 0x78, (byte) 0x56 };
-		var packet = new IPPacket(IPPacket.IMCP, 64, senderIP, destinationIP, data);
+		var packet = new IPPacket(ICMPProtocol.IMCP_PROTOCOL, 64, senderIP, destinationIP, data);
 		byte[] payload = packet.getBytes();
 		var frame = new EthernetFrame(senderMAC, pc.getMACAddress(), (short) payload.length, payload);
 
@@ -39,7 +40,7 @@ class TestICMPHandler {
 		assertEquals("PC1", Jns3Logger.getItem(0).deviceName());
 		
 		// arrange for a TCP packet to be received and logged by the packetLogger
-		var tcpPacket = new IPPacket(IPPacket.TCP, 64, senderIP, destinationIP, data);
+		var tcpPacket = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64, senderIP, destinationIP, data);
 		byte[] payload1 = tcpPacket.getBytes();
 		var frame2 = new EthernetFrame(senderMAC, pc.getMACAddress(), (short) payload1.length, payload1);
 

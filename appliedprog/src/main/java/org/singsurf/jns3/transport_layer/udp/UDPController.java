@@ -16,6 +16,7 @@ import org.singsurf.jns3.network_layer.OnesComplementNumber;
 import org.singsurf.jns3.network_layer.PacketHandler;
 import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
 
 /**
@@ -41,7 +42,7 @@ public class UDPController implements PacketHandler, NamedDevice {
 	private void receive(IPPacket packet) {
 		var psudo = new PseudoHeader(packet.getSourceAddress(), 
 				packet.getDestinationAddress(), 
-				IPPacket.UDP, (short) packet.getContents().length);
+				UDPProtocol.UDP_PROTOCOL, (short) packet.getContents().length);
 		var datagram = UDPDatagram.fromBytes(packet.getContents(),psudo);
 		var lookupAddress = 
 				packet.getDestinationAddress().equals(device.getMulticastAddress())
@@ -74,7 +75,7 @@ public class UDPController implements PacketHandler, NamedDevice {
 			} else {
 				var errorMsg = ICMPMessage.createDestUnreachable(packet, ICMPMessage.PORT_UNREACHABLE_CODE);
 				var errorPacket = new IPPacket(
-					IPPacket.IMCP, 64,
+					ICMPProtocol.IMCP_PROTOCOL, 64,
 					device.getIPAddress(), packet.getSourceAddress(), 
 					errorMsg.getBytes());
 				Jns3Logger.logWarn(device.getName(), "Host unreachable "+packet);
@@ -134,7 +135,7 @@ public class UDPController implements PacketHandler, NamedDevice {
 
 	@Override
 	public HandlerStatus handle(IPPacket packet) {
-		if(packet.getProtocol() != IPPacket.UDP) {
+		if(packet.getProtocol() != UDPProtocol.UDP_PROTOCOL) {
 			return HandlerStatus.CONTINUE;
 		}
 		receive(packet);

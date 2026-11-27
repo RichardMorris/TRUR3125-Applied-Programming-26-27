@@ -63,7 +63,7 @@ public class UDPDatagram implements ProtocolContainer {
 		this.checksum = 0;
 		this.contents = contents;
 		this.psudoHeader = new PseudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, 
-				IPPacket.UDP, length);
+				UDPProtocol.UDP_PROTOCOL, length);
 //		this.checksum = calculateHeaderChecksum().getComplement().getValue();
 	}
 
@@ -192,10 +192,10 @@ public class UDPDatagram implements ProtocolContainer {
 	 * @return an IPPacket containing this UDP datagram
 	 */
 	public IPPacket toIPPacket(IPAddress srcIP, IPAddress destIP, int ttl) {
-		this.psudoHeader = new PseudoHeader(srcIP, destIP, IPPacket.UDP, length);
+		this.psudoHeader = new PseudoHeader(srcIP, destIP, UDPProtocol.UDP_PROTOCOL, length);
 		this.checksum = 0;
 		this.checksum = calculateHeaderChecksum().getComplement().getValue();
-		return new IPPacket(IPPacket.UDP, ttl, srcIP, destIP, this.getBytes());
+		return new IPPacket(UDPProtocol.UDP_PROTOCOL, ttl, srcIP, destIP, this.getBytes());
 	}
 	
 

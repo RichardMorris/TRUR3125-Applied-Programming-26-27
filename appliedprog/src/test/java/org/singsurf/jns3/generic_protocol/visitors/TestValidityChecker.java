@@ -19,10 +19,13 @@ import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketFragmentor;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPProtocol;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPSegment;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
+import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 
 class TestValidityChecker {
 
@@ -127,12 +130,12 @@ class TestValidityChecker {
 	void ttl_exceeded_for_icmp_ping_in_packet() {
 		var pingRequest = new ICMPMessage(ICMPMessage.PING_REQUEST_TYPE, 
 				(byte) 0, (short) 0x1234, (short) 0x5678);
-        IPPacket packet = new IPPacket(IPPacket.IMCP, 64,
+        IPPacket packet = new IPPacket(ICMPProtocol.IMCP_PROTOCOL, 64,
                 pc1.getIPAddress(), pc2.getIPAddress(), pingRequest.getBytes()); 
 		
 		var errorMsg = ICMPMessage.createTTLExpired(packet);
 		var errorPacket = new IPPacket(
-			IPPacket.IMCP, 64,
+			ICMPProtocol.IMCP_PROTOCOL, 64,
 			pc2.getIPAddress(), packet.getSourceAddress(), 
 			errorMsg.getBytes());
 
@@ -154,12 +157,12 @@ class TestValidityChecker {
 		var datagram = new UDPDatagram(DHCPProtocol.DHCP_CLIENT_PORT, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				dhcpDiscover.getBytes());
-        IPPacket packet = new IPPacket(IPPacket.UDP, 64,
+        IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64,
                 pc1.getIPAddress(), pc2.getIPAddress(), datagram.getBytes()); 
 		
 		var errorMsg = ICMPMessage.createTTLExpired(packet);
 		var errorPacket = new IPPacket(
-			IPPacket.IMCP, 64,
+			ICMPProtocol.IMCP_PROTOCOL, 64,
 			pc2.getIPAddress(), packet.getSourceAddress(), 
 			errorMsg.getBytes());
 
@@ -179,7 +182,7 @@ class TestValidityChecker {
 	void packet_with_icmp_ping() {
 		var pingRequest = new ICMPMessage(ICMPMessage.PING_REQUEST_TYPE, 
 				(byte) 0, (short) 0x1234, (short) 0x5678);
-        IPPacket packet = new IPPacket(IPPacket.IMCP, 64,
+        IPPacket packet = new IPPacket(ICMPProtocol.IMCP_PROTOCOL, 64,
                 pc1.getIPAddress(), pc2.getIPAddress(), pingRequest.getBytes()); 
 
         // act
@@ -193,7 +196,7 @@ class TestValidityChecker {
 	void frame_with_icmp_ping() {
 		var pingRequest = new ICMPMessage(ICMPMessage.PING_REQUEST_TYPE, 
 				(byte) 0, (short) 0x1234, (short) 0x5678);
-        IPPacket packet = new IPPacket(IPPacket.IMCP, 64,
+        IPPacket packet = new IPPacket(ICMPProtocol.IMCP_PROTOCOL, 64,
                 pc1.getIPAddress(), pc2.getIPAddress(), pingRequest.getBytes()); 
         EthernetFrame frame = new EthernetFrame(
         		pc2.getMACAddress(), pc1.getMACAddress(),
@@ -214,7 +217,7 @@ class TestValidityChecker {
 		String content = "Hello UDP";
         byte[] data = content.getBytes();
         var psuedo = new UDPDatagram.PseudoHeader(pc1.getIPAddress(), pc2.getIPAddress(), 
-        		IPPacket.UDP, (short) (data.length + 8));
+        		UDPProtocol.UDP_PROTOCOL, (short) (data.length + 8));
 		var datagram = new UDPDatagram(srcPort, destPort, data, psuedo);
 
         // act
@@ -275,7 +278,7 @@ class TestValidityChecker {
 		var dhcpDiscover = DHCPMessage.createDiscoverMessage(
 				pc1.getMACAddress(), pc1.getIPAddress());
         var psuedo = new UDPDatagram.PseudoHeader(pc1.getIPAddress(), pc2.getIPAddress(), 
-        		IPPacket.UDP, (short) (dhcpDiscover.getBytes().length + 8));
+        		UDPProtocol.UDP_PROTOCOL, (short) (dhcpDiscover.getBytes().length + 8));
 		var datagram = new UDPDatagram(DHCPProtocol.DHCP_CLIENT_PORT, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				dhcpDiscover.getBytes(), psuedo);
@@ -362,7 +365,7 @@ class TestValidityChecker {
 	void chat_massage_in_udp_datagram() {
 		String content = "Chat hello";
         var psuedo = new UDPDatagram.PseudoHeader(pc1.getIPAddress(), pc2.getIPAddress(),
-        		IPPacket.UDP, (short) (content.length() + 8));
+        		UDPProtocol.UDP_PROTOCOL, (short) (content.length() + 8));
 		var datagram = new UDPDatagram(ChatApplication.PRIVATE_PORT, 
 				ChatApplication.PUBLIC_PORT, content.getBytes(), psuedo);
 
@@ -377,7 +380,7 @@ class TestValidityChecker {
 	void large_chat_massage_in_packet() {
 		var largeMessage = Jns3Logger.generateOnesComplementTable();
         var psuedo = new UDPDatagram.PseudoHeader(pc1.getIPAddress(), pc2.getIPAddress(), 
-        		IPPacket.UDP, (short) (largeMessage.length() + 8));
+        		UDPProtocol.UDP_PROTOCOL, (short) (largeMessage.length() + 8));
 		var datagram = new UDPDatagram(ChatApplication.PRIVATE_PORT, 
 				ChatApplication.PUBLIC_PORT, largeMessage.getBytes(), psuedo);
 		var packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
@@ -392,7 +395,7 @@ class TestValidityChecker {
 	void for_large_chat_massage_in_fragments_first_fragment_is_valid_udp_remaininder_not() {
 		var largeMessage = Jns3Logger.generateOnesComplementTable();
         var psuedo = new UDPDatagram.PseudoHeader(pc1.getIPAddress(), pc2.getIPAddress(), 
-        		IPPacket.UDP, (short) (largeMessage.length() + 8));
+        		UDPProtocol.UDP_PROTOCOL, (short) (largeMessage.length() + 8));
 		var datagram = new UDPDatagram(ChatApplication.PRIVATE_PORT, 
 				ChatApplication.PUBLIC_PORT, largeMessage.getBytes(), psuedo);
 		var packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
@@ -422,7 +425,7 @@ class TestValidityChecker {
 		int initialRemoteSeqNum=0;
 		
 		var pseudoHeader = new TCPSegment.PseudoHeader(
-				pc1.getIPAddress(), pc2.getIPAddress(), IPPacket.TCP, (short) 20);
+				pc1.getIPAddress(), pc2.getIPAddress(), TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				srcPort, destPort,
 				initialSeqNum, initialRemoteSeqNum, 
@@ -444,7 +447,7 @@ class TestValidityChecker {
 		int initialRemoteSeqNum=0;
 		
 		var pseudoHeader = new TCPSegment.PseudoHeader(
-				pc1.getIPAddress(), pc2.getIPAddress(), IPPacket.TCP, (short) 20);
+				pc1.getIPAddress(), pc2.getIPAddress(), TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				srcPort, destPort,
 				initialSeqNum, initialRemoteSeqNum, 
@@ -468,7 +471,7 @@ class TestValidityChecker {
 		int initialRemoteSeqNum=0;
 		
 		var pseudoHeader = new TCPSegment.PseudoHeader(
-				pc1.getIPAddress(), pc2.getIPAddress(), IPPacket.TCP, (short) (20 + request.length()));
+				pc1.getIPAddress(), pc2.getIPAddress(), TCPProtocol.TCP_PROTOCOL, (short) (20 + request.length()));
 		var snycDatagram = new TCPSegment(
 				srcPort, destPort,
 				initialSeqNum, initialRemoteSeqNum, 

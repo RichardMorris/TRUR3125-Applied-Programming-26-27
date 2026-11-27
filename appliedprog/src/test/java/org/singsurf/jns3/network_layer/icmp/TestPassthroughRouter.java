@@ -16,6 +16,7 @@ import org.singsurf.jns3.hardware.PassthroughRouter;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestPassthroughRouter {
 	DeviceFactory deviceFactory = new DeviceFactory();
@@ -214,7 +215,7 @@ class TestPassthroughRouter {
 		GlobalWallClock.advanceBy(4);
 		// Act
 		Jns3Logger.clearLog();
-		IPPacket packet1 = new IPPacket((int) IPPacket.TCP, 64,
+		IPPacket packet1 = new IPPacket((int) TCPProtocol.TCP_PROTOCOL, 64,
 		pc1.getIPAddress(), pc2.getIPAddress(), new byte[] {1,2,3,4,5,6,7,8,9,10});
 		
 		var packet = packet1;

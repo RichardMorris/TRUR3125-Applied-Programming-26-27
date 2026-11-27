@@ -22,6 +22,8 @@ import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketSender;
 
 public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
+	public static final byte TCP_PROTOCOL = 0x06;
+
 	String name;
 	ProtocolDevice device;
 	short windowSize = 2048;
@@ -148,7 +150,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	@Override
 	public <R> R accept(ProtocolVisitor<R> visitor, IPPacket packet) {
-		if(packet.getProtocol() != IPPacket.TCP) {
+		if(packet.getProtocol() != TCPProtocol.TCP_PROTOCOL) {
 			return null;
 		}
 		var tcpSegment = TCPSegment.fromPacket(packet);

@@ -15,6 +15,7 @@ import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 
 /**
  * Sends IP packets over Ethernet. 
@@ -123,7 +124,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 				
 				var errorMsg = ICMPMessage.createDestUnreachable(packet,ICMPMessage.HOST_UNREACHABLE_CODE);
 				var errorPacket = new IPPacket(
-					IPPacket.IMCP, 64,
+					ICMPProtocol.IMCP_PROTOCOL, 64,
 					device.getIPAddress(), packet.getSourceAddress(), 
 					errorMsg.getBytes());
 				Jns3Logger.logWarn(device.getName(), "Host unreachable "+packet);

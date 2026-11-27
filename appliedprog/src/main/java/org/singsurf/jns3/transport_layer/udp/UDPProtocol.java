@@ -22,6 +22,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
  * directed them to the appropriate socket.
  */
 public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<UDPDatagram> {
+	public static final byte UDP_PROTOCOL = 0x11;
 
 	UDPController udpController;
 	ProtocolDevice device;
@@ -63,9 +64,9 @@ public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	@Override
 	public <R> R accept(ProtocolVisitor<R> visitor, IPPacket packet) {
-		if(packet.getProtocol() != IPPacket.UDP) return null;
+		if(packet.getProtocol() != UDPProtocol.UDP_PROTOCOL) return null;
 		var psudo = new PseudoHeader(packet.getSourceAddress(), 
-				packet.getDestinationAddress(), IPPacket.UDP,
+				packet.getDestinationAddress(), UDPProtocol.UDP_PROTOCOL,
 				(short) packet.getContents().length);
 		if(!UDPDatagram.isExtractable(packet.getContents()))
 			return null;

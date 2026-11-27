@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestPacketFragmentor {
 	PacketFragmentor fragmentor = new PacketFragmentor();
@@ -20,7 +21,7 @@ class TestPacketFragmentor {
         IPAddress source = new IPAddress(new byte[] {127, 0, 0, 1});
         IPAddress destination = new IPAddress(new int[] {192, 168, 0, 1});
         byte[] data = new byte[] {1, 2, 3, 4};
-        IPPacket packet = new IPPacket(IPPacket.TCP, 64,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64,
             source, destination, data);
         var fragments = fragmentor.getFragments(packet);
         assertEquals(1, fragments.size());
@@ -38,7 +39,7 @@ class TestPacketFragmentor {
         
         byte[] data = new byte[150];
         for(int i=0;i<data.length;i++) data[i] = (byte) i;
-        IPPacket packet = new IPPacket(IPPacket.TCP, 64,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64,
             source, destination, data);
         var fragments = fragmentor.getFragments(packet);
         assertEquals(2, fragments.size());
@@ -73,7 +74,7 @@ class TestPacketFragmentor {
         
         byte[] data = new byte[200];
         for(int i=0;i<data.length;i++) data[i] = (byte) (i & 0xFF);
-        IPPacket packet = new IPPacket(IPPacket.TCP, 64,
+        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64,
             source, destination, data);
         var fragments = fragmentor.getFragments(packet);
         assertEquals(3, fragments.size());
