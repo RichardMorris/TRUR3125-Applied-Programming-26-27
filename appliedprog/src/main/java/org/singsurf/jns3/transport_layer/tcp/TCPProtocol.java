@@ -17,7 +17,6 @@ import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
-import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketSender;
 
 public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
@@ -30,7 +29,9 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	TCPSocketFactory socketFactory;
 	List<LowerSocketAdapter<SocketMessage>> childProtocols = new ArrayList<>();
 	PacketSender sender;
-	Map<IPAddress,Map<Short, TCPSocket>> bindings = new HashMap<>();
+	Map<PortAddr, TCPSocket> bindings = new HashMap<>();
+	Map<PortAddr, TCPSocket> listeners = new HashMap<>();
+	//Map<IPAddress,Map<Short, TCPSocket>> bindings = new HashMap<>();
 	TCPPacketHandler packetHandler;
 	
 	public record PortAddr(IPAddress ip, short port) {}
@@ -76,17 +77,19 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param tcpSocket
 	 */
 	public void open(TCPSocket tcpSocket) {
-		var port = tcpSocket.getPort();
-		var ip = tcpSocket.getAddress();
-		var table = bindings.computeIfAbsent(ip, k -> new HashMap<>());
-		table.put(port, tcpSocket);
+		var portAddr = tcpSocket.getRemotePortAddr();
+		bindings.put(portAddr, tcpSocket);
 	}
 	
+	public void listen(TCPSocket tcpSocket) {
+		var portAddr = tcpSocket.getLocalPortAddr();
+		listeners.put(portAddr, tcpSocket);
+	}
+
 	void unbind(TCPSocket tcpSocket) {
-		var table = bindings.get(tcpSocket.getAddress());
-		if(table != null) {
-			table.remove(tcpSocket.getPort());
-		} else {
+		var portAddr = tcpSocket.getRemotePortAddr();
+		var sock = bindings.remove(portAddr);
+		if(sock != null) {
 			Jns3Logger.logError("TCPProtocol", "Unbind failed for " + tcpSocket);
 		}	
 	}
@@ -119,28 +122,30 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		return name;
 	}
 
+	/**
+	 * Called by {@link TransmissionControlBlock#receivePsh(TCPSegment)}
+	 * dispatches a received message to the appropriate socket.
+	 * First checks the bindings table for 
+	 * sender port and address.
+	 * If no socket is found, checks the listeners table for
+	 * the destination port and address.
+	 * If a socket is found, calls its receive method with the message.
+	 * If no socket is found an error is logged.
+	 * 
+	 * @param msg The SocketMessage to be received and dispatched.
+	 */
 	void receive(SocketMessage msg) {
-		var table = bindings.get(msg.getSrcIP());
-		if(table != null) {
-			var binding = table.get(msg.getSrcPort());
-			if(binding != null) {
-				binding.receive(msg);
-			} else {
-				Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
-			}
+		var sock = bindings.get(msg.getSrcPortAddr());
+		if(sock != null) {
+			sock.receive(msg);
 			return;
 		}
-		table = bindings.get(IPProtocol.ANY_ADDRESS);
-		if(table != null) {
-			var binding = table.get(msg.getDestPort());
-				if(binding != null) {
-					binding.receive(msg);
-				} else {
-					Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
-				}
-		} else {
-			Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
+		sock = listeners.get(msg.getDestPortAddr());
+		if(sock != null) {
+			sock.receive(msg);
+			return;
 		}
+		Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
 	}
 
 	@Override
@@ -155,5 +160,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	public void setWindowSize(short windowSize) {
 		this.windowSize = windowSize;
 	}
+
 
 }

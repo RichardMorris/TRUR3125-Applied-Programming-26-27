@@ -167,6 +167,7 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals(cv.getInitialSeqNum()+ 1 + request.length(), cv.getCurrentSeqNum());
 		assertEquals(sv.getInitialSeqNum()+ 1, sv.getCurrentSeqNum());
 		
+		assertEquals(1, http2.getRequests().size());
 		var lastRequest = http2.getRequests().getFirst();
 		assertEquals(request, lastRequest);
 		var item = Jns3Logger.getItem(3);

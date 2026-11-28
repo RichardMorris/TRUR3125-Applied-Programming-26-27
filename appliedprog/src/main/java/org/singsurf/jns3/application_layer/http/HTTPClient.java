@@ -56,6 +56,17 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 		socket.send(request);
 	}
 
+	@Override
+	public void onTick() {
+		for(var socket : sockets) {
+			SocketMessage datagram;
+			while((datagram = socket.poll()) != null) {
+				String message = new String(datagram.getContents());
+				parseResponse(message);
+			}
+		}
+	}
+	
 	/**
 	 * Return the request string for an HTTP GET request to the specified path.
 	 * 
@@ -70,16 +81,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 		return request;
 	}
 
-	@Override
-	public void onTick() {
-		for(var socket : sockets) {
-			SocketMessage datagram;
-			while((datagram = socket.poll()) != null) {
-				String message = new String(datagram.getContents());
-				parseResponse(message);
-			}
-		}
-	}
+
 
 	/**
 	 * Parses the HTTP response message and extracts the body if the response is complete.
@@ -136,7 +138,6 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 				} else {
 					Jns3Logger.logInfo(name, "Content-Length header not found.");
 				}
-				
 			}
 		}		
 	}

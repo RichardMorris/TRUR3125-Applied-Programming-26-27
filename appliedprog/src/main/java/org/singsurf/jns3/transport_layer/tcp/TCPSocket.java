@@ -7,6 +7,7 @@ import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol.PortAddr;
 
 /**
  * A socket that can be used by applications
@@ -69,9 +70,9 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * via the {@link TCPProtocol#open(TCPSocket)} method.
 	 */
 	public void listen() {
-		port = localPort;
+		port = 0;
 		address = IPProtocol.ANY_ADDRESS;
-		tcpProtocol.open(this);
+		tcpProtocol.listen(this);
 	}
 
 	/**
@@ -122,8 +123,15 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		tcpProtocol.unbind(this);
 	}
 
-
 	public AddressQuartet getAddressQuartet() {
 		return new AddressQuartet(localAddress, localPort, address, port);
+	}
+
+	public PortAddr getRemotePortAddr() {
+		return new PortAddr(address, port);
+	}
+
+	public PortAddr getLocalPortAddr() {
+		return new PortAddr(localAddress, localPort);
 	}
 }

@@ -3,6 +3,7 @@ package org.singsurf.jns3.transport_layer.tcp;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol.PortAddr;
 
 /**
  * A message that can be sent or received through a TCPSocket.
@@ -82,5 +83,12 @@ public class SocketMessage implements ProtocolContainer {
 		return new AddressQuartet(destIP, destPort, srcIP, srcPort);
 	}
 
+	public PortAddr getSrcPortAddr() {
+		return new PortAddr(srcIP, srcPort);
+	}
+
+	public PortAddr getDestPortAddr() {
+		return new PortAddr(destIP, destPort);
+	}
 	
 }
