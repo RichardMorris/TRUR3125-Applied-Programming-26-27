@@ -74,6 +74,38 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	}
 
 	/**
+	 * Checks for incoming HTTP requests on all sockets and processes them.
+	 * Currently only supports HTTP GET requests on the listening socket.
+	 * 
+	 */
+	@Override
+	public void onTick() {
+		List<TCPSocket> socketsToProcess = new ArrayList<>();
+		for(var socket : sockets) {
+			if(!IPProtocol.ANY_ADDRESS.equals(socket.getAddress())) {
+				if(!socket.isEmpty()) {
+					Jns3Logger.logError(name, "Incoming messages on non listerning sockets not yet implemented: " + socket);
+				}
+				continue; // Skip sockets that are not listening
+			}
+			socketsToProcess.add(socket);
+		}
+		for(var socket : socketsToProcess) {
+			// now we have a listening socket, check for incoming messages
+			SocketMessage datagram;
+			while((datagram = socket.poll()) != null) {
+				Jns3Logger.logRec(name, datagram.toHeaderString());
+				var lastRequest = new String(datagram.getContents());
+				requests.add(lastRequest);
+				var responseStr = parseRequest(lastRequest);
+				responses.add(new String(responseStr));
+				var privateSocket = socket.accept(datagram.getSrcIP(),datagram.getSrcPort());
+				privateSocket.send(responseStr);
+			}
+		}
+	}
+
+	/**
 	 * Returns the HTTP status message corresponding to the given status code.
 	 * If the code is not recognised, it returns a default message indicating that
 	 * the code is unknown.
@@ -81,7 +113,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param code The HTTP status code.
 	 * @return The corresponding HTTP status message, like "200 OK" or "404 Not Found".
 	 */
-	String getHTTPCodeMessage(int code) {
+	public String getHTTPCodeMessage(int code) {
 		var res = Messages.getString("HTTPServer.Code"+code); //$NON-NLS-1$
 		if(res.startsWith("!")) { //$NON-NLS-1$
 			Jns3Logger.logError(name, "Unknown HTTP code: " + code); //$NON-NLS-1$
@@ -168,38 +200,6 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		} else {
 			Jns3Logger.logError(name, "Unknown request type: "+lines[0]); //$NON-NLS-1$
 			return getErrorHeader(405);
-		}
-	}
-
-	/**
-	 * Checks for incoming HTTP requests on all sockets and processes them.
-	 * Currently only supports HTTP GET requests on the listening socket.
-	 * 
-	 */
-	@Override
-	public void onTick() {
-		List<TCPSocket> socketsToProcess = new ArrayList<>();
-		for(var socket : sockets) {
-			if(!IPProtocol.ANY_ADDRESS.equals(socket.getAddress())) {
-				if(!socket.isEmpty()) {
-					Jns3Logger.logError(name, "Incoming messages on non listerning sockets not yet implemented: " + socket);
-				}
-				continue; // Skip sockets that are not listening
-			}
-			socketsToProcess.add(socket);
-		}
-		for(var socket : socketsToProcess) {
-			// now we have a listening socket, check for incoming messages
-			SocketMessage datagram;
-			while((datagram = socket.poll()) != null) {
-				Jns3Logger.logRec(name, datagram.toHeaderString());
-				var lastRequest = new String(datagram.getContents());
-				requests.add(lastRequest);
-				var responseStr = parseRequest(lastRequest);
-				responses.add(new String(responseStr));
-				var privateSocket = socket.accept(datagram.getSrcIP(),datagram.getSrcPort());
-				privateSocket.send(responseStr);
-			}
 		}
 	}
 
