@@ -100,10 +100,10 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 		System.out.println("transmitMessage: " + message);
 		
-		var tcb = channels.get(portAddr);
+		var tcb = getChannels().get(portAddr);
 		if(tcb == null) {
 			tcb = new TransmissionControlBlock(this,message.getAddressQuartet());
-			channels.put(
+			getChannels().put(
 					new PortAddr(destIP, destPort), 
 					tcb);	
 			tcb.sendSyn();
@@ -191,6 +191,10 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	public void releasePrivatePort(short port) {
 		usedPrivatePorts.remove((Short) port);
+	}
+
+	public Map<PortAddr, TransmissionControlBlock> getChannels() {
+		return channels;
 	}
 
 

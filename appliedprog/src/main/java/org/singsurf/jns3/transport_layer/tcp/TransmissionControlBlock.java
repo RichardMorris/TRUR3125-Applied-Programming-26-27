@@ -20,12 +20,6 @@ public class TransmissionControlBlock implements TickListener {
 	}
 	AddressQuartet quartet;
 	
-//	IPAddress remoteIP;
-//	short remotePort;
-//	
-//	IPAddress localIP;
-//	short localPort;
-
 	TCPProtocol tcpProtocol;
 	
 	/**
@@ -36,7 +30,7 @@ public class TransmissionControlBlock implements TickListener {
 	/**
 	 * The current sequence number acknowledged by server.
 	 */
-	int curRelSeqNum;
+	int relSeqNum;
 	
 	/**
 	 * Next sequence number used for queued messages.
@@ -45,11 +39,11 @@ public class TransmissionControlBlock implements TickListener {
 	/**
 	 * The base of the remote sequence numbers.
 	 */
-	int initialRemoteSeqNum;
+	int remoteInitialSeqNum=0;
 	/**
 	 * The current, relative, sequence number acknowledged by client.
 	 */
-	int curRemRelSeqNum;
+	int remoteRelSeqNum=0;
 	
 
 	State state = State.CLOSED;
@@ -68,38 +62,22 @@ public class TransmissionControlBlock implements TickListener {
 	 */
 	TransmissionControlBlock(TCPProtocol tcpProtocol, AddressQuartet quartet) {
 		this.tcpProtocol = tcpProtocol;
-		this.initialSeqNum = random.nextInt();
-		setCurrentSeqNum(initialSeqNum);
+		setInitialSeqNum(random.nextInt());
+		setRelSeqNum(0);
 		this.nextSeqNum = initialSeqNum+1;
-		this.initialRemoteSeqNum = 0; 
-		setCurrentRemoteSeqNum(0);
-		this.quartet = quartet;
-		
-//		this.remoteIP = quartet.remoteIP();
-//		this.remotePort = quartet.remotePort();
-//		this.localIP = quartet.localIP();
-//		this.localPort = quartet.localPort();
-		
+		this.quartet = quartet;		
 		this.state = State.CLOSED;
 		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.INIT+1, this);
 	}
 
 	// Handshake methods
 
-	void receiveSyn(TCPSegment datagram) {
-		this.initialRemoteSeqNum = datagram.getSequenceNumber();
-		setCurrentRemoteSeqNum(initialRemoteSeqNum+1);
-//		addCurrentRelSeqNum(1);
-		this.state = State.SYN_RECEIVED;
-		sendSynAck();
-	}
-	
 	void sendSyn() {
 		var pseudoHeader = new TCPSegment.PseudoHeader(
 				getLocalIP(), getRemoteIP(), TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				getLocalPort(), getRemotePort(),
-				initialSeqNum, initialRemoteSeqNum, 
+				initialSeqNum, remoteInitialSeqNum, 
 				TCPSegment.FLAG_SYN, 
 				tcpProtocol.windowSize,
 				new byte[0],
@@ -109,12 +87,20 @@ public class TransmissionControlBlock implements TickListener {
 		tcpProtocol.sender.send(packet);
 	}
 
+	void receiveSyn(TCPSegment datagram) {
+		setRemoteInitialSeqNum(datagram.getSequenceNumber());
+		setRemoteRelSeqNum(1);
+		this.state = State.SYN_RECEIVED;
+		sendSynAck();
+	}
+	
+
 	void sendSynAck() {
 		var pseudoHeader = new TCPSegment.PseudoHeader(
 				getLocalIP(), getRemoteIP(), TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				getLocalPort(), getRemotePort(),
-				initialSeqNum, getCurrentRemoteSeqNum(), 
+				initialSeqNum, getRemoteSeqNum(), 
 				(byte) (TCPSegment.FLAG_SYN | TCPSegment.FLAG_ACK),
 				tcpProtocol.windowSize,
 				new byte[0], 
@@ -123,22 +109,27 @@ public class TransmissionControlBlock implements TickListener {
 		tcpProtocol.sender.send(packet);
 	}
 
-	public void receiveSynAck(TCPSegment datagram) {
+	void receiveSynAck(TCPSegment datagram) {
+		setRelSeqNum(1);
 		int synNo = datagram.getSequenceNumber();
 		int ackNo = datagram.getAcknowledgementNumber();
-		initialRemoteSeqNum = synNo;
-		setCurrentRemoteSeqNum(initialRemoteSeqNum+1);
+		if(ackNo != getCurrentSeqNum()) {
+			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK received from " + getRemoteIP() + ":" + getRemotePort());
+			return;
+		}
+		remoteInitialSeqNum = synNo;
+		setCurrentRemoteSeqNum(remoteInitialSeqNum+1);
 		setCurrentSeqNum(ackNo);
 		sendAck();
 		state = State.ESTABLISHED;
 	}
 
-	public void sendAck() {
+	void sendAck() {
 		var pseudoHeader = new TCPSegment.PseudoHeader(
 				getLocalIP(), getRemoteIP(), TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				getLocalPort(), getRemotePort(),
-				getCurrentSeqNum(), getCurrentRemoteSeqNum(), 
+				getCurrentSeqNum(), getRemoteSeqNum(), 
 				TCPSegment.FLAG_ACK, 
 				tcpProtocol.windowSize,
 				new byte[0], 
@@ -147,7 +138,7 @@ public class TransmissionControlBlock implements TickListener {
 		tcpProtocol.sender.send(packet);
 	}
 
-	public void receiveAck(TCPSegment datagram) {
+	void receiveAck(TCPSegment datagram) {
 		if(state == State.SYN_RECEIVED) {
 			state = State.ESTABLISHED;
 		}
@@ -160,7 +151,7 @@ public class TransmissionControlBlock implements TickListener {
 				getLocalIP(), getRemoteIP(), TCPProtocol.TCP_PROTOCOL, (short) 20);
 		var snycDatagram = new TCPSegment(
 				getLocalPort(), getRemotePort(),
-				getCurrentSeqNum(), getCurrentRemoteSeqNum(), 
+				getCurrentSeqNum(), getRemoteSeqNum(), 
 				(byte) (TCPSegment.FLAG_ACK | TCPSegment.FLAG_PSH), 
 				tcpProtocol.windowSize,
 				contents, 
@@ -169,7 +160,7 @@ public class TransmissionControlBlock implements TickListener {
 		tcpProtocol.sender.send(packet);
 	}
 	
-	public void receivePsh(TCPSegment datagram) {
+	void receivePsh(TCPSegment datagram) {
 		var seqNo = datagram.getSequenceNumber();
 		var ackNo = datagram.getAcknowledgementNumber();
 		
@@ -178,7 +169,7 @@ public class TransmissionControlBlock implements TickListener {
 			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK received from " + getRemoteIP() + ":" + getRemotePort());
 			return;
 		}
-		if(seqNo == getCurrentRemoteSeqNum()) {
+		if(seqNo == getRemoteSeqNum()) {
 			var contents = datagram.getContents();
 			addCurrentRemoteSeqNum(contents.length);			
 			sendAck();
@@ -240,49 +231,64 @@ public class TransmissionControlBlock implements TickListener {
 		}
 	}
 
+	void setInitialSeqNum(int initialSeqNum) {
+		this.initialSeqNum = initialSeqNum;
+	}
 
 	public int getInitialSeqNum() {
 		return initialSeqNum;
 	}
 
 	public int getCurrentSeqNum() {
-		return curRelSeqNum+initialSeqNum;
+		return relSeqNum+initialSeqNum;
 	}
 
-	public int getCurrentRelSeqNum() {
-		return curRelSeqNum;
+	int getCurrentRelSeqNum() {
+		return relSeqNum;
+	}
+	
+	void setRelSeqNum(int seqNum) {
+		this.relSeqNum = seqNum;
 	}
 
-	public int getRelSeqNum(int seqNum) {
+	int getRelSeqNum(int seqNum) {
 		return seqNum-initialSeqNum;
 	}
 
-	public void setCurrentSeqNum(int csn) {
-		this.curRelSeqNum = csn - initialSeqNum;
+	void setCurrentSeqNum(int csn) {
+		this.relSeqNum = csn - initialSeqNum;
 	}
 
-	public void addCurrentRelSeqNum(int seqNum) {
-		curRelSeqNum += seqNum;
+	void addCurrentRelSeqNum(int seqNum) {
+		relSeqNum += seqNum;
+	}
+	
+	void setRemoteInitialSeqNum(int seqNum) {
+		this.remoteInitialSeqNum = seqNum;
 	}
 
-	public int getInitialRemoteSeqNum() {
-		return initialRemoteSeqNum;
+	public int getRemoteInitialSeqNum() {
+		return remoteInitialSeqNum;
 	}
 
-	public int getCurrentRemoteSeqNum() {
-		return curRemRelSeqNum+initialRemoteSeqNum;
+	public int getRemoteSeqNum() {
+		return remoteRelSeqNum+remoteInitialSeqNum;
 	}
 
-	public void setCurrentRemoteSeqNum(int seqNum) {
-		curRemRelSeqNum = seqNum-initialRemoteSeqNum;
+	void setCurrentRemoteSeqNum(int seqNum) {
+		remoteRelSeqNum = seqNum-remoteInitialSeqNum;
 	}
 
-	public void addCurrentRemoteSeqNum(int seqNum) {
-		curRemRelSeqNum += seqNum;
+	void setRemoteRelSeqNum(int seqNum) {
+		remoteRelSeqNum = seqNum;
 	}
 
-	public int getCurrentRemoteRelSeqNum() {
-		return curRemRelSeqNum;
+	void addCurrentRemoteSeqNum(int seqNum) {
+		remoteRelSeqNum += seqNum;
+	}
+
+	public int getRemoteRelSeqNum() {
+		return remoteRelSeqNum;
 	}
 
 	public IPAddress getRemoteIP() {
