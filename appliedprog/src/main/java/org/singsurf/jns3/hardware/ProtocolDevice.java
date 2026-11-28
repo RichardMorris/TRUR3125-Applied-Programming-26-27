@@ -43,7 +43,6 @@ public abstract class ProtocolDevice implements AddressableDevice {
 	UDPProtocol udpProtocol;
 	DHCPProtocol dhcpProtocol;
 	TCPProtocol tcpProtocol;
-	List<Short> usedPrivatePorts = new ArrayList<>();
 
 	public ProtocolDevice(String name, 
 			MACAddress macAddress, IPAddress ipAddress,
@@ -201,19 +200,4 @@ public abstract class ProtocolDevice implements AddressableDevice {
 		return numInternalPorts + numExternalPorts;
 	}
 	
-	public short getNewPrivatePort() {
-		for(short port = (short) 49152; port <= 65535; port++) {
-			if(!usedPrivatePorts.contains(port)) {
-				usedPrivatePorts.add(port);
-				return port;
-			}
-		}
-		Jns3Logger.logError(name, "No available private ports for device " + name);
-		return -1;
-	}
-
-	public void releasePrivatePort(short port) {
-		usedPrivatePorts.remove((Short) port);
-	}
-
 }

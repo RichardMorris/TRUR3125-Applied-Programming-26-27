@@ -40,6 +40,8 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	Map<PortAddr, TransmissionControlBlock> channels = new HashMap<>();
 	
 	Random random = new Random();
+
+	List<Short> usedPrivatePorts = new ArrayList<>();
 		
 	public TCPProtocol(ProtocolDevice device) {
 		this.device = device;
@@ -87,11 +89,11 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * Sent a message through the TCP protocol.
 	 * Called by {@link TCPSocket#send(SocketMessage)}.
 	 * If a channel is established then queue the message for sending,
-	 * otherwise 
+	 * otherwise create a new {@link TransmissionControlBlock}
+	 * and send a SYN message to establish a channel and then queue the message for sending.
 	 * @param message
 	 */
 	void send(SocketMessage message) {
-		// Start the TCP connection handshake
 		var destIP = message.getDestIP();
 		var destPort = message.getDestPort();
 		var portAddr = new PortAddr(destIP, destPort);
@@ -175,6 +177,22 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	public void setWindowSize(short windowSize) {
 		this.windowSize = windowSize;
 	}
+
+	public short getNewPrivatePort() {
+		for(short port = (short) 49152; port <= 65535; port++) {
+			if(!usedPrivatePorts.contains(port)) {
+				usedPrivatePorts.add(port);
+				return port;
+			}
+		}
+		Jns3Logger.logError(name, "No available private ports for device " + name);
+		return -1;
+	}
+
+	public void releasePrivatePort(short port) {
+		usedPrivatePorts.remove((Short) port);
+	}
+
 
 
 }
