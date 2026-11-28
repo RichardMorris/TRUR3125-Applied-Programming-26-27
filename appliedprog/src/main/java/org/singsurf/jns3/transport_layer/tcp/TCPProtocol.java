@@ -17,6 +17,7 @@ import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketSender;
 
 public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
@@ -48,12 +49,48 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	}
 
 	/**
+	 * Opens the socket, adding it to the bindings table.
+	 * @param tcpSocket
+	 */
+	void open(TCPSocket tcpSocket) {
+		var portAddr = tcpSocket.getRemotePortAddr();
+		bindings.put(portAddr, tcpSocket);
+	}
+	
+	/**
+	 * Opens a socket for listening.
+	 * Adds the socket to the listeners table.
+	 * @param tcpSocket
+	 */
+	void listen(TCPSocket tcpSocket) {
+		var portAddr = tcpSocket.getLocalPortAddr();
+		listeners.put(portAddr, tcpSocket);
+	}
+
+	void close(TCPSocket tcpSocket) {
+		var portAddr = tcpSocket.getRemotePortAddr();
+		if(portAddr.ip().equals(IPProtocol.ANY_ADDRESS)) {
+			portAddr = tcpSocket.getLocalPortAddr();
+			var sock = listeners.remove(portAddr);
+			if(sock != null) {
+				Jns3Logger.logError("TCPProtocol", "Unlisten failed for " + tcpSocket);
+			}
+		} else {
+			var sock = bindings.remove(portAddr);
+			if(sock != null) {
+				Jns3Logger.logError("TCPProtocol", "Unbind failed for " + tcpSocket);
+			}	
+		}
+	}
+
+	/**
 	 * Sent a message through the TCP protocol.
+	 * Called by {@link TCPSocket#send(SocketMessage)}.
 	 * If a channel is established then queue the message for sending,
 	 * otherwise 
 	 * @param message
 	 */
-	void transmitMessage(SocketMessage message) {
+	void send(SocketMessage message) {
 		// Start the TCP connection handshake
 		var destIP = message.getDestIP();
 		var destPort = message.getDestPort();
@@ -73,25 +110,29 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	}
 
 	/**
-	 * Opens the socket, adding it to the bindings table.
-	 * @param tcpSocket
+	 * Called by {@link TransmissionControlBlock#receivePsh(TCPSegment)}
+	 * dispatches a received message to the appropriate socket.
+	 * First checks the bindings table for 
+	 * sender port and address.
+	 * If no socket is found, checks the listeners table for
+	 * the destination port and address.
+	 * If a socket is found, calls its receive method with the message.
+	 * If no socket is found an error is logged.
+	 * 
+	 * @param msg The SocketMessage to be received and dispatched.
 	 */
-	public void open(TCPSocket tcpSocket) {
-		var portAddr = tcpSocket.getRemotePortAddr();
-		bindings.put(portAddr, tcpSocket);
-	}
-	
-	public void listen(TCPSocket tcpSocket) {
-		var portAddr = tcpSocket.getLocalPortAddr();
-		listeners.put(portAddr, tcpSocket);
-	}
-
-	void unbind(TCPSocket tcpSocket) {
-		var portAddr = tcpSocket.getRemotePortAddr();
-		var sock = bindings.remove(portAddr);
+	void receive(SocketMessage msg) {
+		var sock = bindings.get(msg.getSrcPortAddr());
 		if(sock != null) {
-			Jns3Logger.logError("TCPProtocol", "Unbind failed for " + tcpSocket);
-		}	
+			sock.receive(msg);
+			return;
+		}
+		sock = listeners.get(msg.getDestPortAddr());
+		if(sock != null) {
+			sock.receive(msg);
+			return;
+		}
+		Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
 	}
 
 	
@@ -120,32 +161,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	public String getName() {
 		return name;
-	}
-
-	/**
-	 * Called by {@link TransmissionControlBlock#receivePsh(TCPSegment)}
-	 * dispatches a received message to the appropriate socket.
-	 * First checks the bindings table for 
-	 * sender port and address.
-	 * If no socket is found, checks the listeners table for
-	 * the destination port and address.
-	 * If a socket is found, calls its receive method with the message.
-	 * If no socket is found an error is logged.
-	 * 
-	 * @param msg The SocketMessage to be received and dispatched.
-	 */
-	void receive(SocketMessage msg) {
-		var sock = bindings.get(msg.getSrcPortAddr());
-		if(sock != null) {
-			sock.receive(msg);
-			return;
-		}
-		sock = listeners.get(msg.getDestPortAddr());
-		if(sock != null) {
-			sock.receive(msg);
-			return;
-		}
-		Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
 	}
 
 	@Override

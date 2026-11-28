@@ -112,7 +112,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		}
 		var msg = new SocketMessage(localAddress, localPort, address, port, message.getBytes());
 		Jns3Logger.logSend(name, msg.toHeaderString());
-		tcpProtocol.transmitMessage(msg);
+		tcpProtocol.send(msg);
 	}
 	
 	/**
@@ -120,7 +120,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 */
 	@Override
 	public void close() {
-		tcpProtocol.unbind(this);
+		tcpProtocol.close(this);
 	}
 
 	public AddressQuartet getAddressQuartet() {
