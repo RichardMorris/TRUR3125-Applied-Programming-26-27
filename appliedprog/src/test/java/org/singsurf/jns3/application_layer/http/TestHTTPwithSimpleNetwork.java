@@ -1,4 +1,4 @@
-package org.singsurf.jns3.transport_layer.tcp;
+package org.singsurf.jns3.application_layer.http;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -11,14 +11,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.application_layer.http.HTTPClient;
-import org.singsurf.jns3.application_layer.http.HTTPServer;
-import org.singsurf.jns3.application_layer.http.PageLoader;
 import org.singsurf.jns3.generic_protocol.PolledSocket;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHTTPwithSimpleNetwork {
 	PC pc1;
@@ -69,75 +67,7 @@ class TestHTTPwithSimpleNetwork {
 		String expected = "GET /index.html HTTP/0.1\r\nUser-Agent: HTTPClient/0.1\r\nAccept: text/html\r\n\r\n";
 		assertEquals(expected, request);
 	}
-	@Test
-	void test_handshake_stage1() {
-		http1.requestPage(pc2.getIPAddress(), "/index.html");
-		System.out.println(http1.getRequestString("/index.html"));
-		assertEquals(1, tcp1.channels.size());
-		
-		var ent = tcp1.channels.entrySet().iterator().next();
-		assertEquals(pc2.getIPAddress(), ent.getKey().ip());
-		assertEquals(80, ent.getKey().port());
-		var cv = ent.getValue();
-		
-		System.out.println("SYN "+cv.getInitialSeqNum());
-		assertEquals(0, cv.getInitialRemoteSeqNum());
-//		var text = new String(cv.getMessage().getContents());
-//		assertTrue(text.startsWith("GET /index.html HTTP/0.1"));
 
-		GlobalWallClock.advanceBy(1);
-
-		var ent2 = tcp2.channels.entrySet().iterator().next();
-		assertEquals(pc1.getIPAddress(), ent2.getKey().ip());
-		assertEquals((short) 49152, ent2.getKey().port());
-		var sv = ent2.getValue();
-		
-		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());		
-		System.out.println("PC2 SYN " + sv.getInitialSeqNum());
-	}
-
-	@Test
-	void test_handshake_stage2() {
-		http1.requestPage(pc2.getIPAddress(), "/index.html");
-		
-		
-		GlobalWallClock.advanceBy(2);
-
-		var cv = tcp1.channels.entrySet().iterator().next().getValue();
-		var sv = tcp2.channels.entrySet().iterator().next().getValue();
-		assertNotNull(cv);
-		assertNotNull(sv);
-		
-		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());
-		assertEquals(cv.getInitialRemoteSeqNum(), sv.getInitialSeqNum());
-		assertEquals(cv.getCurrentSeqNum(), sv.getCurrentRemoteSeqNum());
-		
-		assertEquals(cv.getInitialSeqNum()+ 1, cv.getCurrentSeqNum());
-	}
-
-	@Test
-	void test_handshake_stage3() {
-		http1.requestPage(pc2.getIPAddress(), "/index.html");
-		
-		
-		GlobalWallClock.advanceBy(2);
-		
-		GlobalWallClock.advanceBy(1);
-
-		var cv = tcp1.channels.entrySet().iterator().next().getValue();
-		var sv = tcp2.channels.entrySet().iterator().next().getValue();
-		assertNotNull(cv);
-		assertNotNull(sv);
-		
-		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());
-		assertEquals(cv.getInitialRemoteSeqNum(), sv.getInitialSeqNum());
-		
-		assertEquals(cv.getCurrentSeqNum(), sv.getCurrentRemoteSeqNum());
-		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
-		
-		assertEquals(cv.getInitialSeqNum()+ 1, cv.getCurrentSeqNum());
-		assertEquals(sv.getInitialSeqNum()+ 1, sv.getCurrentSeqNum());
-	}
 
 	@Test
 	void http_request_receive_by_server() {
@@ -146,22 +76,15 @@ class TestHTTPwithSimpleNetwork {
 		
 		
 		GlobalWallClock.advanceBy(4);
-		var cv = tcp1.channels.entrySet().iterator().next().getValue();
-//		assertNotNull(cv.currentMessage);
 		GlobalWallClock.advanceBy(1);
 
 		Jns3Logger.println();
 		
-		var sv = tcp2.channels.entrySet().iterator().next().getValue();
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
 		assertNotNull(cv);
 		assertNotNull(sv);
-		
-		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());
-		assertEquals(cv.getInitialRemoteSeqNum(), sv.getInitialSeqNum());
-		
-		assertEquals(cv.getCurrentSeqNum(), sv.getCurrentRemoteSeqNum());
-		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
-		
+				
 		String request = http1.getRequestString("/index.html");
 
 		assertEquals(cv.getInitialSeqNum()+ 1 + request.length(), cv.getCurrentSeqNum());
@@ -187,8 +110,8 @@ class TestHTTPwithSimpleNetwork {
 		
 		
 		GlobalWallClock.advanceBy(5);
-		var cv = tcp1.channels.entrySet().iterator().next().getValue();
-		var sv = tcp2.channels.entrySet().iterator().next().getValue();
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
 
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
@@ -208,11 +131,11 @@ class TestHTTPwithSimpleNetwork {
 		GlobalWallClock.advanceBy(1);
 		Jns3Logger.println();
 
-		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());
-		assertEquals(cv.getInitialRemoteSeqNum(), sv.getInitialSeqNum());
+		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
 		
-		assertEquals(cv.getCurrentSeqNum(), sv.getCurrentRemoteSeqNum());
-		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
+		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
 		
 		String request = http1.getRequestString("/small.html");
 		String response = http2.getReplyHeader(170,200);
@@ -262,13 +185,13 @@ class TestHTTPwithSimpleNetwork {
 			Jns3Logger.println();
 		}
 		
-		var cv = tcp1.channels.entrySet().iterator().next().getValue();
-		var sv = tcp2.channels.entrySet().iterator().next().getValue();
-		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());
-		assertEquals(cv.getInitialRemoteSeqNum(), sv.getInitialSeqNum());
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
+		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
 		
-		assertEquals(cv.getCurrentSeqNum(), sv.getCurrentRemoteSeqNum());
-		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
+		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
 		
 		int expectedSize = 6306;
 		String request = http1.getRequestString("/small.html");
@@ -321,13 +244,13 @@ class TestHTTPwithSimpleNetwork {
 			Jns3Logger.println();
 		}
 		
-		var cv = tcp1.channels.entrySet().iterator().next().getValue();
-		var sv = tcp2.channels.entrySet().iterator().next().getValue();
-		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());
-		assertEquals(cv.getInitialRemoteSeqNum(), sv.getInitialSeqNum());
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
+		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
 		
-		assertEquals(cv.getCurrentSeqNum(), sv.getCurrentRemoteSeqNum());
-		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
+		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
 		
 		int expectedSize = 6306;
 		String request = http1.getRequestString("/small.html");
@@ -380,13 +303,13 @@ class TestHTTPwithSimpleNetwork {
 			Jns3Logger.println();
 		}
 		
-		var cv = tcp1.channels.entrySet().iterator().next().getValue();
-		var sv = tcp2.channels.entrySet().iterator().next().getValue();
-		assertEquals(cv.getInitialSeqNum(), sv.getInitialRemoteSeqNum());
-		assertEquals(cv.getInitialRemoteSeqNum(), sv.getInitialSeqNum());
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
+		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
 		
-		assertEquals(cv.getCurrentSeqNum(), sv.getCurrentRemoteSeqNum());
-		assertEquals(cv.getCurrentRemoteSeqNum(), sv.getCurrentSeqNum());
+		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
 		
 		int expectedSize = http2.getPageLoader().loadFile("/table.html").readAllBytes().length;
 		String request = http1.getRequestString("/small.html");

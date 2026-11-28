@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
+import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
@@ -33,6 +34,8 @@ class TestValidityChecker {
 	ToStringVisitor dumper;
 	PC pc1;
 	PC pc2;
+	HTTPVisibilityHelper helper = new HTTPVisibilityHelper();
+
 	
 	@BeforeEach
 	void setUp() throws Exception {
@@ -463,7 +466,7 @@ class TestValidityChecker {
 	@Test
 	void http_req_syn_in_packet() {
 		var http1 = new HTTPClient(pc1); 
-		String request = http1.getRequestString("/index.html");
+		String request = helper.getRequestString(http1,"/index.html");
 		
 		short srcPort = 1234;
 		short destPort = 80;

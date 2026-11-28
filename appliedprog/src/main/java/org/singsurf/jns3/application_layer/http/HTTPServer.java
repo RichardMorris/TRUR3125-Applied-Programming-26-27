@@ -76,7 +76,6 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	/**
 	 * Checks for incoming HTTP requests on all sockets and processes them.
 	 * Currently only supports HTTP GET requests on the listening socket.
-	 * 
 	 */
 	@Override
 	public void onTick() {
@@ -113,7 +112,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param code The HTTP status code.
 	 * @return The corresponding HTTP status message, like "200 OK" or "404 Not Found".
 	 */
-	public String getHTTPCodeMessage(int code) {
+	String getHTTPCodeMessage(int code) {
 		var res = Messages.getString("HTTPServer.Code"+code); //$NON-NLS-1$
 		if(res.startsWith("!")) { //$NON-NLS-1$
 			Jns3Logger.logError(name, "Unknown HTTP code: " + code); //$NON-NLS-1$
@@ -130,7 +129,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param code The HTTP status code (e.g., 200 for OK).
 	 * @return The HTTP 200 OK response header as a string.
 	 */
-	public String getReplyHeader(int contentLength, int code) {
+	String getReplyHeader(int contentLength, int code) {
 		var format = Messages.getString("HTTPServer.ResponseFormat"); //$NON-NLS-1$
 		var version = Messages.getString("HTTPServer.HTTPVersion"); //$NON-NLS-1$
 		var httpCodeMessage = getHTTPCodeMessage(code);		
@@ -144,7 +143,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param code The HTTP status code (e.g., 404, 500).
 	 * @return The HTTP error response header as a string.
 	 */
-	public String getErrorHeader(int code) {
+	String getErrorHeader(int code) {
 		var format = Messages.getString("HTTPServer.ErrorResponse"); //$NON-NLS-1$
 		var httpCodeMessage = getHTTPCodeMessage(code);
 		var version = Messages.getString("HTTPServer.HTTPVersion"); //$NON-NLS-1$
@@ -160,7 +159,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * 
 	 * @return The full response or a 404 response if path not found
 	 */
-	public String getFullResponse(String path) {
+	String getFullResponse(String path) {
 		var stream = loadFile(path);
 		if(stream == null) {
 			Jns3Logger.logError(name, "File not found: " + path); //$NON-NLS-1$
@@ -188,7 +187,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param request The HTTP request string.
 	 * @return The HTTP 200 response with contents or an error response if the request is not a GET request or if the requested file is not found.	
 	 */
-	public String parseRequest(String request) {
+	String parseRequest(String request) {
 		var lines = request.split("\r\n"); //$NON-NLS-1$
 		if(lines[0].startsWith("GET")) { //$NON-NLS-1$
 			var parts = lines[0].split(" "); //$NON-NLS-1$

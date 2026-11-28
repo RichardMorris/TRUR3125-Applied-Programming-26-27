@@ -72,7 +72,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param path The path of the page to request (e.g., "/index.html").
 	 * @return The HTTP GET request header.
 	 */
-	public String getRequestString(String path) {
+	String getRequestString(String path) {
 		var format = Messages.getString("HTTPClient.GetRequestFormat"); //$NON-NLS-1$
 		var version = Messages.getString("HTTPClient.HTTPVersion"); //$NON-NLS-1$
 		var userAgent = Messages.getString("HTTPClient.UserAgent"); //$NON-NLS-1$
