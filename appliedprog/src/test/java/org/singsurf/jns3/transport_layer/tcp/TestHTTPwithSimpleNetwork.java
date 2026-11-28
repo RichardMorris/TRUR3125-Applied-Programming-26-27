@@ -169,7 +169,7 @@ class TestHTTPwithSimpleNetwork {
 		
 		var lastRequest = http2.getRequests().getFirst();
 		assertEquals(request, lastRequest);
-		var item = Jns3Logger.getItem(2);
+		var item = Jns3Logger.getItem(3);
 		assertEquals("PC2-HTTPD", item.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item.level());
 		assertEquals("SocketMessage["+ pc1.getIPAddress() + ":49152->" + pc2.getIPAddress() + ":80]", item.message());

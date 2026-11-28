@@ -81,6 +81,10 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	}
 
 
+	public boolean isEmpty() {
+		return queue.isEmpty();
+	}
+
 	/**
 	 * Closes the socket and unbinds it from the {@link UDPController}.
 	 */

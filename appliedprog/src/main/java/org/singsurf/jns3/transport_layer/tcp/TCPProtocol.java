@@ -46,10 +46,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		packetHandler = new TCPPacketHandler(this);
 	}
 
-	public void setWindowSize(short windowSize) {
-		this.windowSize = windowSize;
-	}
-
 	/**
 	 * Sent a message through the TCP protocol.
 	 * If a channel is established then queue the message for sending,
@@ -75,13 +71,17 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		tcb.queue(message);
 	}
 
-	// Socket binding methods
-	
-	void bind(IPAddress ip, short port, TCPSocket tcpSocket) {
+	/**
+	 * Opens the socket, adding it to the bindings table.
+	 * @param tcpSocket
+	 */
+	public void open(TCPSocket tcpSocket) {
+		var port = tcpSocket.getPort();
+		var ip = tcpSocket.getAddress();
 		var table = bindings.computeIfAbsent(ip, k -> new HashMap<>());
 		table.put(port, tcpSocket);
 	}
-
+	
 	void unbind(TCPSocket tcpSocket) {
 		var table = bindings.get(tcpSocket.getAddress());
 		if(table != null) {
@@ -151,4 +151,9 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		var tcpSegment = TCPSegment.fromPacket(packet);
 		return visitor.visit(this, tcpSegment);
 	}
+
+	public void setWindowSize(short windowSize) {
+		this.windowSize = windowSize;
+	}
+
 }

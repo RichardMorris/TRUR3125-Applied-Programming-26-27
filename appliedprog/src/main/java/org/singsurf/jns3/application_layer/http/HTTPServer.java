@@ -13,7 +13,6 @@ import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
-import org.singsurf.jns3.transport_layer.tcp.AddressQuartet;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
@@ -51,13 +50,26 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		GlobalWallClock.getInstance().addTickListener(this);
 	}
 
-	
+	/**
+	 * Sets the SocketFactory for this server, which is used to create sockets for
+	 * incoming connections.
+	 * 
+	 * @param factory The SocketFactory to set.
+	 */
 	@Override
 	public void setSocketFactory(SocketFactory<SocketMessage> factory) {
-		this.socketFactory = (TCPSocketFactory) factory;
+		socketFactory = (TCPSocketFactory) factory;
+		createServerSocket();
+	}
+
+	/**
+	 * Creates a server socket that listens on the public HTTP port (80).
+	 * This socket will accept incoming connections and handle HTTP requests.
+	 */
+	void createServerSocket() {
 		var socket = socketFactory.createSocket(device.getName() + "-HTTPD"); //$NON-NLS-1$
-		socket.bind(IPProtocol.ANY_ADDRESS, PUBLIC_PORT);
-		socket.setLocalAddress(device.getIPAddress(), PUBLIC_PORT);
+		socket.bind(device.getIPAddress(), PUBLIC_PORT);
+		socket.listen();
 		sockets.add(socket);
 	}
 
@@ -136,55 +148,13 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 			return header;
 		}
 	}
-
-	public PageLoader getPageLoader() {
-		return pageLoader;
-	}
-
-	InputStream loadFile(String path) {
-		return pageLoader.loadFile(path);
-	}
-
-	@Override
-	public void onTick() {
-		List<SocketMessage> incoming = new ArrayList<>();
-		for(var socket : sockets) {
-			SocketMessage datagram;
-			while((datagram = socket.poll()) != null) {
-				Jns3Logger.logRec(name, datagram.toHeaderString());
-				incoming.add(datagram);
-			}
-		}
-		for(var datagram : incoming) {
-			var lastRequest = new String(datagram.getContents());
-			requests.add(lastRequest);
-			var responseStr = parseRequest(lastRequest);
-			var privateSocket = getSocket(datagram.geFlippedAddressQuartet());
-			responses.add(new String(responseStr));
-			privateSocket.send(responseStr);
-		}
-	}
-
-	private TCPSocket getSocket(AddressQuartet quartet) {
-		for(var socket : sockets) {
-			if(socket.getAddressQuartet().equals(quartet)) {
-				return socket;
-			}
-		}
-		var socket =  socketFactory.createSocket("http://"+quartet.remoteIP());
-		socket.bind(quartet.remoteIP(), quartet.remotePort());
-		socket.setLocalAddress(device.getIPAddress(), PUBLIC_PORT);
-		sockets.add(socket);
-		return socket;
-	}
-
-
+	
 	/**
 	 * Parses the HTTP request and generates the appropriate response.
 	 * Currently, it only supports HTTP GET requests.
 	 * 
 	 * @param request The HTTP request string.
-	 * @return The byte array of the HTTP 200 response or an error response if the request is not a GET request or if the requested file is not found.	
+	 * @return The HTTP 200 response with contents or an error response if the request is not a GET request or if the requested file is not found.	
 	 */
 	public String parseRequest(String request) {
 		var lines = request.split("\r\n"); //$NON-NLS-1$
@@ -198,6 +168,38 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		} else {
 			Jns3Logger.logError(name, "Unknown request type: "+lines[0]); //$NON-NLS-1$
 			return getErrorHeader(405);
+		}
+	}
+
+	/**
+	 * Checks for incoming HTTP requests on all sockets and processes them.
+	 * Currently only supports HTTP GET requests on the listening socket.
+	 * 
+	 */
+	@Override
+	public void onTick() {
+		List<TCPSocket> socketsToProcess = new ArrayList<>();
+		for(var socket : sockets) {
+			if(!IPProtocol.ANY_ADDRESS.equals(socket.getAddress())) {
+				if(!socket.isEmpty()) {
+					Jns3Logger.logError(name, "Incoming messages on non listerning sockets not yet implemented: " + socket);
+				}
+				continue; // Skip sockets that are not listening
+			}
+			socketsToProcess.add(socket);
+		}
+		for(var socket : socketsToProcess) {
+			// now we have a listening socket, check for incoming messages
+			SocketMessage datagram;
+			while((datagram = socket.poll()) != null) {
+				Jns3Logger.logRec(name, datagram.toHeaderString());
+				var lastRequest = new String(datagram.getContents());
+				requests.add(lastRequest);
+				var responseStr = parseRequest(lastRequest);
+				responses.add(new String(responseStr));
+				var privateSocket = socket.accept(datagram.getSrcIP(),datagram.getSrcPort());
+				privateSocket.send(responseStr);
+			}
 		}
 	}
 
@@ -219,6 +221,14 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		return responses;
 	}
 	
-	
+	public PageLoader getPageLoader() {
+		return pageLoader;
+	}
+
+	InputStream loadFile(String path) {
+		return pageLoader.loadFile(path);
+	}
+
+
 	
 }
