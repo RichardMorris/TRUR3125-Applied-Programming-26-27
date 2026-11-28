@@ -59,9 +59,8 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	@Override
 	public void onTick() {
 		for(var socket : sockets) {
-			SocketMessage datagram;
-			while((datagram = socket.poll()) != null) {
-				String message = new String(datagram.getContents());
+			String message; 
+			while((message = socket.pollString()) != null) {
 				parseResponse(message);
 			}
 		}

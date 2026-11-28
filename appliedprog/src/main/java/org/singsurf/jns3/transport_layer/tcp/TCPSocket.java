@@ -43,7 +43,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * @param remotePort The port number of the remote host to connect to.
 	 */
 	public void connect(IPAddress remoteAddress, short remotePort) {
-		var privatePort = tcpProtocol.device.getNewPrivatePort();
+		var privatePort = tcpProtocol.getNewPrivatePort();
 		localPort = privatePort;
 		localAddress = tcpProtocol.device.getIPAddress();
 		port = remotePort;
@@ -92,39 +92,67 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		return socket;
 	}
 
-	
 	@Override 
 	public String toString() {
 		return "DatagramSocket["+name+" " + getAddress() + ":" + port + "]";
 	}
 
+	/**
+	 * Not implemented for TCP sockets. Use {@link #send(String)} instead.
+	 * @param message the message to send
+	 */
 	public void send(SocketMessage message) {
 		Jns3Logger.logError(tcpProtocol.getName(), "send(SocketMessage) Not implented fot TCP");
 	}
 
 	public void send(String message) {
-
 		if(tcpProtocol == null) {
-			Jns3Logger.logError(tcpProtocol.getName(), "Socket is not bound to a controller");
+			Jns3Logger.logError(name, "Socket is not bound to a controller");
 		}
 		if(address == null) {
-			Jns3Logger.logError(tcpProtocol.getName(), "Socket is not bound to an address");
+			Jns3Logger.logError(name, "Socket is not bound to an address");
 		}
 		var msg = new SocketMessage(localAddress, localPort, address, port, message.getBytes());
 		Jns3Logger.logSend(name, msg.toHeaderString());
 		tcpProtocol.send(msg);
 	}
+
+	public void send(byte[] message) {
+		if(tcpProtocol == null) {
+			Jns3Logger.logError(name, "Socket is not bound to a controller");
+		}
+		if(address == null) {
+			Jns3Logger.logError(name, "Socket is not bound to an address");
+		}
+		var msg = new SocketMessage(localAddress, localPort, address, port, message);
+		Jns3Logger.logSend(name, msg.toHeaderString());
+		tcpProtocol.send(msg);
+	}
 	
+	public String pollString() {
+		var msg = poll();
+		if(msg == null) {
+			return null;
+		}
+		Jns3Logger.logRec(name, msg.toHeaderString());
+		return new String(msg.getContents());
+	}
+
+	public byte[] pollBytes() {
+		var msg = poll();
+		if(msg == null) {
+			return null;
+		}
+		Jns3Logger.logRec(name, msg.toHeaderString());
+		return msg.getContents();
+	}
+
 	/**
 	 * Closes the socket and unbinds it from the {@link TCPProtocol}.
 	 */
 	@Override
 	public void close() {
 		tcpProtocol.close(this);
-	}
-
-	public AddressQuartet getAddressQuartet() {
-		return new AddressQuartet(localAddress, localPort, address, port);
 	}
 
 	public PortAddr getRemotePortAddr() {
