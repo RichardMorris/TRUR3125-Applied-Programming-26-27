@@ -71,6 +71,16 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	void close(TCPSocket tcpSocket) {
 		var portAddr = tcpSocket.getRemotePortAddr();
+		var tcb = getChannels().get(portAddr);
+		if(tcb == null) {
+			Jns3Logger.logError("TCPProtocol", "No channel found for " + tcpSocket);
+			return;
+		}
+//		tcb.close();
+	}
+
+	void unlink(TCPSocket tcpSocket) {
+		var portAddr = tcpSocket.getRemotePortAddr();
 		if(portAddr.ip().equals(IPProtocol.ANY_ADDRESS)) {
 			portAddr = tcpSocket.getLocalPortAddr();
 			var sock = listeners.remove(portAddr);
