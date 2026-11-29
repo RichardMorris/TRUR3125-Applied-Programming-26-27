@@ -80,7 +80,14 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	@Override
 	public void onTick() {
 		List<TCPSocket> socketsToProcess = new ArrayList<>();
+		List<TCPSocket> toRemove = new ArrayList<>();
 		for(var socket : sockets) {
+			if( socket.isClosing()) {
+				Jns3Logger.logInfo(name, "Socket is closing: " + socket);
+				toRemove.add(socket);
+				continue; // Skip sockets that are closing
+			}
+			
 			if(!IPProtocol.ANY_ADDRESS.equals(socket.getAddress())) {
 				if(!socket.isEmpty()) {
 					Jns3Logger.logError(name, "Incoming messages on non listerning sockets not yet implemented: " + socket);
@@ -100,7 +107,12 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 				responses.add(new String(responseStr));
 				var privateSocket = socket.accept(datagram.getSrcIP(),datagram.getSrcPort());
 				privateSocket.send(responseStr);
+				sockets.add(privateSocket);
 			}
+		}
+		for(var socket : toRemove) {
+			sockets.remove(socket);
+			socket.close();
 		}
 	}
 
@@ -228,6 +240,8 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		return pageLoader.loadFile(path);
 	}
 
+	public List<TCPSocket> getSockets() {
+		return sockets;
+	}
 
-	
 }
