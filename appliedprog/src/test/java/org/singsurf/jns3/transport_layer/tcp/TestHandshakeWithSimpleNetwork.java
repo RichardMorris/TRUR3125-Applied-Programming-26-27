@@ -124,13 +124,17 @@ class TestHandshakeWithSimpleNetwork {
 
 	@Test
 	void test_shutdown() {
+		Jns3Logger.println();		
+		Jns3Logger.clearLog();
 		http1.requestPage(pc2.getIPAddress(), "/small.html");
+		Jns3Logger.println();	
 		
-		for(int i=0; i<20; i++) {
+		for(int i=0; i<13; i++) {
 			System.out.println("Tick " + i);
 			Jns3Logger.clearLog();
 			GlobalWallClock.advanceBy(1);
 			Jns3Logger.println();
+			assertTrue(Jns3Logger.isErrorFree());
 		}
 
 		assertEquals(0, tcp1.getChannels().size());

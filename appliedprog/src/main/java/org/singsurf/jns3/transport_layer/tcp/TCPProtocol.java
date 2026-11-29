@@ -57,6 +57,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 */
 	void open(TCPSocket tcpSocket) {
 		var portAddr = tcpSocket.getRemotePortAddr();
+		Jns3Logger.logInfo(getName(), "Binding socket with remote" + tcpSocket);
 		bindings.put(portAddr, tcpSocket);
 	}
 	
@@ -83,8 +84,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		var destIP = message.getDestIP();
 		var destPort = message.getDestPort();
 		var portAddr = new PortAddr(destIP, destPort);
-
-		System.out.println("transmitMessage: " + message);
 		
 		var tcb = getChannels().get(portAddr);
 		if(tcb == null) {
@@ -221,13 +220,13 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	void unlink(AddressQuartet quartet) {
 		if(quartet.remoteIP().equals(IPProtocol.ANY_ADDRESS)) {
 			var sock = listeners.remove(quartet.getLocalPortAddr());
-			if(sock != null) {
+			if(sock == null) {
 				Jns3Logger.logError(getName(), "Unlisten failed for " + quartet);
 			}
 			Jns3Logger.logInfo(getName(), "Unlinking socket " + quartet);
 		} else {
 			var sock = bindings.remove(quartet.getRemotePortAddr());
-			if(sock != null) {
+			if(sock == null) {
 				Jns3Logger.logError(getName(), "Unbind failed for " + quartet);
 			}	
 			Jns3Logger.logInfo(getName(), "Unlinking socket " + quartet);
@@ -275,7 +274,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	public void finished(AddressQuartet quartet) {
 		var sock = findSocket(quartet.fliped());
 		sock.state = TCPSocket.State.CLOSED;
-		unlink(quartet.fliped());
+		unlink(quartet);
 		closeChannel(quartet);
 	}
 

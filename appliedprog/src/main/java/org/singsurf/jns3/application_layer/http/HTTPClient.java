@@ -50,7 +50,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	 */
 	public void requestPage(IPAddress address, String path) {
 		String request = getRequestString(path);
-		var socket =  socketFactory.createSocket("http://"+address);
+		var socket =  socketFactory.createSocket(device.getName() + "-HTTPC");
 		socket.connect(address, (short) 80);
 		sockets.add(socket);
 		socket.send(request);

@@ -65,6 +65,7 @@ public class TransmissionControlBlock implements TickListener {
 	 * @param quartet the local and remote IP addresses and ports.
 	 */
 	TransmissionControlBlock(TCPProtocol tcpProtocol, AddressQuartet quartet) {
+		Jns3Logger.logInfo(tcpProtocol.getName(), "Creating TCB for " + quartet);
 		this.tcpProtocol = tcpProtocol;
 		setInitialSeqNum(random.nextInt());
 		setRelSeqNum(0);
@@ -330,9 +331,7 @@ public class TransmissionControlBlock implements TickListener {
 				content = head;
 				var tailMsg = new WaitingMessage(item.synNum()+tcpProtocol.windowSize, tail);
 				messageQueue.offerFirst(tailMsg);
-			}
-			Jns3Logger.logSend(tcpProtocol.getName(), "Sending message to " + getRemoteIP() + ":" + getRemotePort());
-			
+			}			
 			if(item.isCloseing()) {
 				sendFin();
 			} else {

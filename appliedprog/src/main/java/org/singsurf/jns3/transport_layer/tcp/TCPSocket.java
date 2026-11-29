@@ -26,6 +26,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	TCPSocket(String name, TCPProtocol protocol) {
 		super(name);
 		this.tcpProtocol = protocol;
+		Jns3Logger.logInfo(name, "Created socket " + this);
 	}
 
 	TCPSocket(String name, TCPProtocol tcpProtocol2, ProtocolReceiver<SocketMessage> receiver) {
@@ -52,6 +53,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		address = remoteAddress;
 		tcpProtocol.open(this);
 		state = State.OPEN;
+		Jns3Logger.logInfo(name, "Socket connected " + this);
 	}
 
 	/**
@@ -63,6 +65,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	public void bind(IPAddress remoteIP, short remotePort) {
 		localPort = remotePort;
 		localAddress = remoteIP;
+		Jns3Logger.logInfo(name, "Socket bound " + this);
 	}
 
 	/**
@@ -77,6 +80,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		address = IPProtocol.ANY_ADDRESS;
 		tcpProtocol.listen(this);
 		state = State.OPEN;
+		Jns3Logger.logInfo(name, "Socket listen " + this);
 	}
 
 	/**
@@ -87,13 +91,14 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * @return the new socket for the connection
 	 */
 	public TCPSocket accept(IPAddress srcIP, short srcPort) {
-		var socket =  tcpProtocol.socketFactory.createSocket("http://"+srcIP);
+		var socket =  tcpProtocol.socketFactory.createSocket(name+"-ACCEPT");
 		socket.localAddress = localAddress;
 		socket.localPort = localPort;
 		socket.address = srcIP;
 		socket.port = srcPort;
 		tcpProtocol.open(socket);
 		socket.state = State.OPEN;
+		Jns3Logger.logInfo(name, "Socket accepted " + socket);
 		return socket;
 	}
 
