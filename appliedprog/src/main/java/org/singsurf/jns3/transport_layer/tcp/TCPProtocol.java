@@ -109,7 +109,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param msg The SocketMessage to be received and dispatched.
 	 */
 	void receive(SocketMessage msg) {
-		var sock = findSocket(msg.getAddressQuartet());
+		var sock = findSocket(msg.getAddressQuartet().fliped());
 		if(sock != null) {
 			sock.receive(msg);
 		} else {
@@ -118,11 +118,11 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	}
 
 	TCPSocket findSocket(AddressQuartet msg) {
-		var sock = bindings.get(msg.getLocalPortAddr());
+		var sock = bindings.get(msg.getRemotePortAddr());
 		if(sock != null) {
 			return sock;
 		}
-		sock = listeners.get(msg.getRemotePortAddr());
+		sock = listeners.get(msg.getLocalPortAddr());
 		return sock;
 	}
 	
@@ -240,7 +240,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param quartet The AddressQuartet of the channel to be removed.
 	 */
 	void closing(AddressQuartet quartet) {
-		var sock = findSocket(quartet.fliped());
+		var sock = findSocket(quartet);
 		if(sock != null) {
 			Jns3Logger.logInfo(getName(), "Closing socket for " + quartet);
 			sock.closing();
@@ -272,7 +272,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param quartet
 	 */
 	public void finished(AddressQuartet quartet) {
-		var sock = findSocket(quartet.fliped());
+		var sock = findSocket(quartet);
 		sock.state = TCPSocket.State.CLOSED;
 		unlink(quartet);
 		closeChannel(quartet);
