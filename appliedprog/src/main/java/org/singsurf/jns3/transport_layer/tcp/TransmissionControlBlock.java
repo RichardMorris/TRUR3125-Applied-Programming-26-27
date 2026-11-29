@@ -146,6 +146,10 @@ public class TransmissionControlBlock implements TickListener {
 		if(state == State.SYN_RECEIVED) {
 			state = State.ESTABLISHED;
 		}
+		if(state == State.LAST_ACK) {
+			state = State.CLOSED;
+			tcpProtocol.lastAck(getAddressQuartet());
+		}
 		setCurrentRemoteSeqNum(datagram.getSequenceNumber());
 		setCurrentSeqNum(datagram.getAcknowledgementNumber());
 	}
@@ -199,6 +203,58 @@ public class TransmissionControlBlock implements TickListener {
 		var packet = snycDatagram.toPacket();
 		tcpProtocol.sender.send(packet);
 	}
+	
+	void receiveFin(TCPSegment datagram) {
+		var seqNo = datagram.getSequenceNumber();
+		var ackNo = datagram.getAcknowledgementNumber();
+		
+		if(ackNo != getCurrentSeqNum()) {
+			// out of order ack
+			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK for FIN received from " + getRemoteIP() + ":" + getRemotePort());
+			return;
+		}
+		if(seqNo == getRemoteSeqNum()) {
+			state = State.CLOSE_WAIT;
+			tcpProtocol.closing(getAddressQuartet());
+		} else {
+			Jns3Logger.logError(tcpProtocol.getName(), "Out of order FIN received from " + getRemoteIP() + ":" + getRemotePort());
+		}
+	}
+
+	void sendFinAck() {
+		var pseudoHeader = new TCPSegment.PseudoHeader(
+				getLocalIP(), getRemoteIP(), TCPProtocol.TCP_PROTOCOL, (short) 20);
+		var snycDatagram = new TCPSegment(
+				getLocalPort(), getRemotePort(),
+				getCurrentSeqNum(), getRemoteSeqNum(), 
+				(byte) (TCPSegment.FLAG_FIN | TCPSegment.FLAG_ACK),
+				tcpProtocol.windowSize,
+				new byte[0], 
+				pseudoHeader);
+		var packet = snycDatagram.toPacket();
+		state = State.LAST_ACK;
+		tcpProtocol.sender.send(packet);
+	}
+
+	void receiveFinAck(TCPSegment datagram) {
+		var seqNo = datagram.getSequenceNumber();
+		var ackNo = datagram.getAcknowledgementNumber();
+		
+		if(ackNo != getCurrentSeqNum()) {
+			// out of order ack
+			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK for FIN received from " + getRemoteIP() + ":" + getRemotePort());
+			return;
+		}
+		if(seqNo == getRemoteSeqNum()) {
+			state = State.TIME_WAIT;
+			sendAck();
+			tcpProtocol.finished(getAddressQuartet());
+		} else {
+			Jns3Logger.logError(tcpProtocol.getName(), "Out of order FIN received from " + getRemoteIP() + ":" + getRemotePort());
+		}
+
+	}
+
 
 	/**
 	 * Queues a message for sending. 
@@ -277,7 +333,11 @@ public class TransmissionControlBlock implements TickListener {
 			}
 			Jns3Logger.logSend(tcpProtocol.getName(), "Sending message to " + getRemoteIP() + ":" + getRemotePort());
 			
-			sendPsh(content);
+			if(item.isCloseing()) {
+				sendFin();
+			} else {
+				sendPsh(content);
+			}
 		}
 	}
 
@@ -349,6 +409,9 @@ public class TransmissionControlBlock implements TickListener {
 		return quartet.localPort();
 	}
 
+	private AddressQuartet getAddressQuartet() {
+		return quartet;
+	}
 
 	@Override
 	public String toString() {
