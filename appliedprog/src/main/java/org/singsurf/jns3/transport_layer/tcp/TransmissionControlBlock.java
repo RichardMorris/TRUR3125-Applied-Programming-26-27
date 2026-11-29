@@ -48,7 +48,11 @@ public class TransmissionControlBlock implements TickListener {
 
 	State state = State.CLOSED;
 	
-	record WaitingMessage(int synNum, byte[] content) {}
+	record WaitingMessage(int synNum, byte[] content, boolean isCloseing) {
+		WaitingMessage(int synNum, byte[] content) {
+			this(synNum, content, false);
+		}
+	}
 	
 	Deque<WaitingMessage> messageQueue = new ArrayDeque<>();
 	
@@ -182,6 +186,20 @@ public class TransmissionControlBlock implements TickListener {
 		}
 	}
 
+	void sendFin() {
+		var pseudoHeader = new TCPSegment.PseudoHeader(
+				getLocalIP(), getRemoteIP(), TCPProtocol.TCP_PROTOCOL, (short) 20);
+		var snycDatagram = new TCPSegment(
+				getLocalPort(), getRemotePort(),
+				getCurrentSeqNum(), getRemoteSeqNum(), 
+				TCPSegment.FLAG_FIN, 
+				tcpProtocol.windowSize,
+				new byte[0], 
+				pseudoHeader);
+		var packet = snycDatagram.toPacket();
+		tcpProtocol.sender.send(packet);
+	}
+
 	/**
 	 * Queues a message for sending. 
 	 * The message will be sent during {@link #onTick()} 
@@ -194,40 +212,72 @@ public class TransmissionControlBlock implements TickListener {
 		nextSeqNum += msg.getContents().length;
 	}
 
+	/**
+	 * Start the closing handshake for this channel.
+	 */
+	public void close() {
+		messageQueue.add(new WaitingMessage(nextSeqNum,new byte[0], true));
+		nextSeqNum += 1;
+	}
+
+	/**
+	 * Called on each tick of the global wall clock.
+	 * If the channel is in the Established state, it will check for 
+	 * the next queued messages and process them using {@link #processWaitingMessage(WaitingMessage)}.
+	 */
 	@Override
 	public void onTick() {
 		if(state == State.ESTABLISHED) {
 			var item = messageQueue.poll();			
 			if(item != null) {
-				var content = item.content();
-				var length = content.length;
-				var msgRelNo = getRelSeqNum(item.synNum());
-				var curRelNo = getCurrentRelSeqNum();
-				Jns3Logger.logInfo(tcpProtocol.getName(), 
-						"sending segment "+msgRelNo+" cur "+curRelNo);
-				if(item.synNum() == getCurrentSeqNum()) {
-					if(length > tcpProtocol.windowSize) {
-						byte[] head = new byte[tcpProtocol.windowSize];
-						byte[] tail = new byte[length-tcpProtocol.windowSize];
-						System.arraycopy(content, 0, head, 0, tcpProtocol.windowSize);
-						System.arraycopy(content, tcpProtocol.windowSize, tail, 0, length-tcpProtocol.windowSize);
-						content = head;
-						var tailMsg = new WaitingMessage(item.synNum()+tcpProtocol.windowSize, tail);
-						messageQueue.offerFirst(tailMsg);
-					}
-					Jns3Logger.logSend(tcpProtocol.getName(), "Sending message to " + getRemoteIP() + ":" + getRemotePort());
-					sendPsh(content);
-				} else if(getRelSeqNum(item.synNum()) < getCurrentRelSeqNum()) {
-					Jns3Logger.logError(tcpProtocol.getName(), 
-							"SeqNumber is 'before' current");
-				} else {
-					Jns3Logger.logInfo(tcpProtocol.getName(), "Previous message not completed");
-					var good = messageQueue.offerFirst(item); 
-					if(!good) {
-						Jns3Logger.logError(tcpProtocol.getName(), "Failed to requeue message");
-					}
-				}
+				processWaitingMessage(item);
 			}
+		}
+	}
+
+	/**
+	 * Processes a waiting message from the queue.
+	 * If the sequence number of the message is before the current sequence number,
+	 * an error is logged.
+	 * If the sequence number is after the current sequence number, then there are
+	 * still previous unacknowledged message 
+	 * and the message is inserted at the front of the queue.
+	 * If the sequence number matches the current sequence number,
+	 * the length of the message is checked against the window size.
+	 * If the message is larger than the window size, it is split into two parts,
+	 * and the tail part is inserted at the front of the queue.
+	 * Finally, the message is sent using {@link #sendPsh(byte[])}.
+	 * 
+	 * @param item
+	 */
+	void processWaitingMessage(WaitingMessage item) {
+		var content = item.content();
+		var length = content.length;
+		var itemRel = getRelSeqNum(item.synNum());
+		var curRel = getCurrentRelSeqNum();
+
+		if(itemRel < curRel) {
+			Jns3Logger.logError(tcpProtocol.getName(), 
+					"SeqNumber is 'before' current");
+		} else if(itemRel > curRel) {
+			Jns3Logger.logInfo(tcpProtocol.getName(), "Previous message not completed");
+			var good = messageQueue.offerFirst(item); 
+			if(!good) {
+				Jns3Logger.logError(tcpProtocol.getName(), "Failed to requeue message");
+			}
+		} else {
+			if(length > tcpProtocol.windowSize) {
+				byte[] head = new byte[tcpProtocol.windowSize];
+				byte[] tail = new byte[length-tcpProtocol.windowSize];
+				System.arraycopy(content, 0, head, 0, tcpProtocol.windowSize);
+				System.arraycopy(content, tcpProtocol.windowSize, tail, 0, length-tcpProtocol.windowSize);
+				content = head;
+				var tailMsg = new WaitingMessage(item.synNum()+tcpProtocol.windowSize, tail);
+				messageQueue.offerFirst(tailMsg);
+			}
+			Jns3Logger.logSend(tcpProtocol.getName(), "Sending message to " + getRemoteIP() + ":" + getRemotePort());
+			
+			sendPsh(content);
 		}
 	}
 
@@ -258,10 +308,6 @@ public class TransmissionControlBlock implements TickListener {
 	void setCurrentSeqNum(int csn) {
 		this.relSeqNum = csn - initialSeqNum;
 	}
-
-	void addCurrentRelSeqNum(int seqNum) {
-		relSeqNum += seqNum;
-	}
 	
 	void setRemoteInitialSeqNum(int seqNum) {
 		this.remoteInitialSeqNum = seqNum;
@@ -287,10 +333,6 @@ public class TransmissionControlBlock implements TickListener {
 		remoteRelSeqNum += seqNum;
 	}
 
-	public int getRemoteRelSeqNum() {
-		return remoteRelSeqNum;
-	}
-
 	public IPAddress getRemoteIP() {
 		return quartet.remoteIP();
 	}
@@ -314,4 +356,5 @@ public class TransmissionControlBlock implements TickListener {
 				+ "remotePort=" + getRemotePort() + ", localIP=" + getLocalIP()
 				+ ", localPort=" + getLocalPort() + ", state=" + state + "]";
 	}
+
 }
