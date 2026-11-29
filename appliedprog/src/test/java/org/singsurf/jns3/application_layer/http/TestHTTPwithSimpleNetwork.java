@@ -178,7 +178,7 @@ class TestHTTPwithSimpleNetwork {
 		http1.requestPage(pc2.getIPAddress(), "/table.html");
 		Jns3Logger.println();
 
-		for(int i=0; i<30; i++) {
+		for(int i=0; i<26; i++) {
 			System.out.println("Tick " + i);
 			Jns3Logger.clearLog();
 			GlobalWallClock.advanceBy(1);
@@ -237,7 +237,7 @@ class TestHTTPwithSimpleNetwork {
 		http1.requestPage(pc2.getIPAddress(), "/table.html");
 		Jns3Logger.println();
 
-		for(int i=0; i<30; i++) {
+		for(int i=0; i<17; i++) {
 			System.out.println("Tick " + i);
 			Jns3Logger.clearLog();
 			GlobalWallClock.advanceBy(1);
@@ -286,7 +286,6 @@ class TestHTTPwithSimpleNetwork {
 
 	@Test
 	void received_large_page_with_large_window() throws IOException {
-//		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
 		tcp1.setWindowSize((short) 8296);
 		tcp2.setWindowSize((short) 8296);
@@ -296,7 +295,7 @@ class TestHTTPwithSimpleNetwork {
 		http1.requestPage(pc2.getIPAddress(), "/table.html");
 		Jns3Logger.println();
 
-		for(int i=0; i<30; i++) {
+		for(int i=0; i<8; i++) {
 			System.out.println("Tick " + i);
 			Jns3Logger.clearLog();
 			GlobalWallClock.advanceBy(1);
