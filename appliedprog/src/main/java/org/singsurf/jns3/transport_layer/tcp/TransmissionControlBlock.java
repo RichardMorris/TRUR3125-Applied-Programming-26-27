@@ -183,8 +183,10 @@ public class TransmissionControlBlock implements TickListener {
 			addCurrentRemoteSeqNum(contents.length);			
 			sendAck();
 			
-			tcpProtocol.receive(new SocketMessage(getRemoteIP(), 
-					getRemotePort(), getLocalIP(), getLocalPort(), contents));
+			tcpProtocol.receive(new SocketMessage(
+					getRemoteIP(), getRemotePort(), 
+					getLocalIP(), getLocalPort(), 
+					contents));
 		} else {
 			// out of order segment
 			outOfOrderSegments.add(datagram);
