@@ -123,6 +123,37 @@ class TestHandshakeWithSimpleNetwork {
 	}
 
 	@Test
+	void test_shutdown() {
+		http1.requestPage(pc2.getIPAddress(), "/small.html");
+		
+		for(int i=0; i<20; i++) {
+			System.out.println("Tick " + i);
+			Jns3Logger.clearLog();
+			GlobalWallClock.advanceBy(1);
+			Jns3Logger.println();
+		}
+
+		assertEquals(0, tcp1.getChannels().size());
+		assertEquals(0, tcp2.getChannels().size());
+		assertEquals(0, http1.getSockets().size());
+		assertEquals(1, http2.getSockets().size());
+		
+//		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+//		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
+//		assertNotNull(cv);
+//		assertNotNull(sv);
+//		
+//		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+//		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
+//		
+//		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+//		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
+//		
+//		assertEquals(cv.getInitialSeqNum()+ 1, cv.getCurrentSeqNum());
+//		assertEquals(sv.getInitialSeqNum()+ 1, sv.getCurrentSeqNum());
+	}
+
+	@Test
 	void can_load_index_html() throws IOException {
 		var stream = http2.getPageLoader().loadFile("/index.html");
 		var bytes = stream.readAllBytes();
