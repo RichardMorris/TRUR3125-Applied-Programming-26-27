@@ -19,6 +19,10 @@ public record AddressQuartet(
 		return "[" + localIP + " : " + Short.toUnsignedInt(localPort) + ", " 
 				+ remoteIP + " : " + Short.toUnsignedInt(remotePort) + "]";
 	}
+
+	public AddressQuartet fliped() {
+		return new AddressQuartet(remoteIP, remotePort, localIP, localPort);
+	}
 	
 	
 }

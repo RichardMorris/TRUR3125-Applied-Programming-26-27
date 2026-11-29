@@ -148,7 +148,7 @@ public class TransmissionControlBlock implements TickListener {
 		}
 		if(state == State.LAST_ACK) {
 			state = State.CLOSED;
-			tcpProtocol.lastAck(getAddressQuartet());
+			tcpProtocol.closeChannel(getAddressQuartet());
 		}
 		setCurrentRemoteSeqNum(datagram.getSequenceNumber());
 		setCurrentSeqNum(datagram.getAcknowledgementNumber());

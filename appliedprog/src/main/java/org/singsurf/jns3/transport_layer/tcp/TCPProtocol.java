@@ -110,19 +110,22 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param msg The SocketMessage to be received and dispatched.
 	 */
 	void receive(SocketMessage msg) {
-		var sock = bindings.get(msg.getSrcPortAddr());
+		var sock = findSocket(msg.getAddressQuartet());
 		if(sock != null) {
 			sock.receive(msg);
-			return;
+		} else {
+			Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
 		}
-		sock = listeners.get(msg.getDestPortAddr());
-		if(sock != null) {
-			sock.receive(msg);
-			return;
-		}
-		Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
 	}
 
+	TCPSocket findSocket(AddressQuartet msg) {
+		var sock = bindings.get(msg.getLocalPortAddr());
+		if(sock != null) {
+			return sock;
+		}
+		sock = listeners.get(msg.getRemotePortAddr());
+		return sock;
+	}
 	
 	// Port and Adapter methods
 
@@ -175,10 +178,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		return -1;
 	}
 
-	public void releasePrivatePort(short port) {
-		usedPrivatePorts.remove((Short) port);
-	}
-
 	public Map<PortAddr, TransmissionControlBlock> getChannels() {
 		return channels;
 	}
@@ -186,7 +185,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	void close(TCPSocket tcpSocket) {
 		Jns3Logger.logInfo(getName(), "TCB Closing socket " + tcpSocket);
 		if(tcpSocket.isClosing()) {
-			unlink(tcpSocket);
+			unlink(tcpSocket.getAddressQuartet());
 			var portAddr = tcpSocket.getRemotePortAddr();
 			var tcb = getChannels().get(portAddr);
 			if(tcb == null) {
@@ -217,23 +216,21 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	/**
 	 * Unlinks the socket from the bindings or listeners table.
-	 * @param tcpSocket
+	 * @param quartet The AddressQuartet of the socket to be unlinked.
 	 */
-	void unlink(TCPSocket tcpSocket) {
-		var portAddr = tcpSocket.getLocalPortAddr();
-		if(portAddr.ip().equals(IPProtocol.ANY_ADDRESS)) {
-			portAddr = tcpSocket.getLocalPortAddr();
-			var sock = listeners.remove(portAddr);
+	void unlink(AddressQuartet quartet) {
+		if(quartet.remoteIP().equals(IPProtocol.ANY_ADDRESS)) {
+			var sock = listeners.remove(quartet.getLocalPortAddr());
 			if(sock != null) {
-				Jns3Logger.logError(getName(), "Unlisten failed for " + tcpSocket);
+				Jns3Logger.logError(getName(), "Unlisten failed for " + quartet);
 			}
-			Jns3Logger.logInfo(getName(), "Unlinking socket " + tcpSocket);
+			Jns3Logger.logInfo(getName(), "Unlinking socket " + quartet);
 		} else {
-			var sock = bindings.remove(portAddr);
+			var sock = bindings.remove(quartet.getRemotePortAddr());
 			if(sock != null) {
-				Jns3Logger.logError(getName(), "Unbind failed for " + tcpSocket);
+				Jns3Logger.logError(getName(), "Unbind failed for " + quartet);
 			}	
-			Jns3Logger.logInfo(getName(), "Unlinking socket " + tcpSocket);
+			Jns3Logger.logInfo(getName(), "Unlinking socket " + quartet);
 		}
 	}
 
@@ -244,13 +241,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param quartet The AddressQuartet of the channel to be removed.
 	 */
 	void closing(AddressQuartet quartet) {
-		var sock = bindings.get(quartet.getRemotePortAddr());
-		if(sock != null) {
-			Jns3Logger.logInfo(getName(), "Closing socket for " + quartet);
-			sock.closing();
-			return;
-		}
-		sock = listeners.get(quartet.getLocalPortAddr());
+		var sock = findSocket(quartet.fliped());
 		if(sock != null) {
 			Jns3Logger.logInfo(getName(), "Closing socket for " + quartet);
 			sock.closing();
@@ -265,7 +256,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * Removes the channel from the channels map.
 	 * @param quartet
 	 */
-	void lastAck(AddressQuartet quartet) {
+	void closeChannel(AddressQuartet quartet) {
 		var portAddr = quartet.getRemotePortAddr();
 		var tcb = getChannels().get(portAddr);
 		if(tcb == null) {
@@ -282,30 +273,10 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param quartet
 	 */
 	public void finished(AddressQuartet quartet) {
-		var portAddr = quartet.getRemotePortAddr();
-		var sock = bindings.get(quartet.getRemotePortAddr());
-		if(sock != null) {
-			sock.state = TCPSocket.State.CLOSED;
-			unlink(sock);
-			Jns3Logger.logInfo(getName(), "Closing socket for " + quartet);	
-		} else {
-			sock = listeners.get(quartet.getLocalPortAddr());
-			if(sock != null) {
-				sock.state = TCPSocket.State.CLOSED;
-				unlink(sock);
-				Jns3Logger.logInfo(getName(), "Closing socket for " + quartet);
-			} else {
-				Jns3Logger.logError(getName(), "No binding for " + quartet);
-			}
-		}
-		
-		var tcb = getChannels().get(portAddr);
-		if(tcb == null) {
-			Jns3Logger.logError(getName(), "lastAck: No channel found for " + quartet);
-			return;
-		}
-		channels.remove(portAddr);
-		Jns3Logger.logInfo(getName(), "Channel closed for " + quartet);
+		var sock = findSocket(quartet.fliped());
+		sock.state = TCPSocket.State.CLOSED;
+		unlink(quartet.fliped());
+		closeChannel(quartet);
 	}
 
 
