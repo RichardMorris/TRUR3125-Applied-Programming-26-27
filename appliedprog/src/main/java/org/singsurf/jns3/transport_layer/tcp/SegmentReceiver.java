@@ -36,11 +36,37 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 			} else {
 				receivePsh(datagram, portAddr);
 			}
+		} else if(datagram.isFIN()) {
+			if(!datagram.isACK()) {
+				receiveFin(datagram, portAddr);
+			} else {
+				receiveFinAck(datagram, portAddr);
+			}
+		} else if(datagram.isACK()) {
+			receiveAck(datagram, portAddr);
 		} else if(datagram.getFlags() ==  TCPSegment.FLAG_ACK) {
 			receiveAck(datagram, portAddr);
 		} else {
 			Jns3Logger.logError(tcpProtocol.getName(), "Unknown TCP segment type: " + datagram);
 		}
+	}
+
+	private void receiveFinAck(TCPSegment datagram, PortAddr portAddr) {
+		var tcb = tcpProtocol.channels.get(portAddr);
+		if(tcb == null) {
+			Jns3Logger.logError(tcpProtocol.getName(), "No transmission control block found for SYN-ACK from " + portAddr);
+			return;
+		}
+		tcb.receiveFinAck(datagram);
+	}
+
+	private void receiveFin(TCPSegment datagram, PortAddr portAddr) {
+		var tcb = tcpProtocol.channels.get(portAddr);
+		if(tcb == null) {
+			Jns3Logger.logError(tcpProtocol.getName(), "No transmission control block found for SYN-ACK from " + portAddr);
+			return;
+		}
+		tcb.receiveFin(datagram);
 	}
 
 	private void receiveSyn(TCPSegment datagram, PortAddr portAddr) {		
