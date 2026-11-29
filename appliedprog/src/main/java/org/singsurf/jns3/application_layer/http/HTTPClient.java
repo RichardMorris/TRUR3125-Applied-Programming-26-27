@@ -58,11 +58,28 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 
 	@Override
 	public void onTick() {
+		List<TCPSocket> toClose = new ArrayList<>();
+		List<TCPSocket> toRemove = new ArrayList<>();
 		for(var socket : sockets) {
+			if( socket.isClosed()) {
+				Jns3Logger.logInfo(name, "Socket is closed: " + socket);
+				toRemove.add(socket);
+				continue; // Skip sockets that are closing
+			}
+
 			String message; 
 			while((message = socket.pollString()) != null) {
-				parseResponse(message);
+				var flag = parseResponse(message);
+				if(flag) {
+					toClose.add(socket);
+				}
 			}
+		}
+		for(var socket : toClose) {
+			socket.close();
+		}
+		for(var socket : toRemove) {
+			sockets.remove(socket);
 		}
 	}
 	
@@ -88,12 +105,12 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * 
 	 * @param message The HTTP response message received from the server.
 	 */
-	void parseResponse(String message) {
+	boolean parseResponse(String message) {
 		compiledMessage += message;
 		if(compiledMessage.contains("\r\n\r\n")) {
 			String[] parts = compiledMessage.split("\r\n\r\n", 2);
 			if(parts.length < 2) {
-				return;
+				return false;
 			}
 			String header = parts[0];
 			String body = parts[1];
@@ -107,7 +124,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 						if(statusCode.equals("200")) {
 						} else {
 							Jns3Logger.logError(name, "Received non-200 status code: " + statusCode);
-							return;
+							return false;
 						}
 					}
 				}
@@ -121,6 +138,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 								contentLength = Integer.parseInt(lengthStr);
 							} catch(NumberFormatException e) {
 								Jns3Logger.logError(name, "Invalid Content-Length value: " + lengthStr);
+								return false;
 							}
 						}
 					}
@@ -128,9 +146,10 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 				if(contentLength >= 0) {
 					if(body.length() >= contentLength) {
 						String responseBody = body.substring(0, contentLength);
-						getReceivedPages().add(responseBody);
+						receivedPages.add(responseBody);
 						Jns3Logger.logRec(name, "Received completed response: " + responseBody.length() + " bytes");
 						compiledMessage = "";
+						return true;
 					} else {
 						Jns3Logger.logInfo(name, "Waiting for more data. Current body length: " + body.length() + ", expected: " + contentLength);
 					}
@@ -138,7 +157,8 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 					Jns3Logger.logInfo(name, "Content-Length header not found.");
 				}
 			}
-		}		
+		}
+		return false;
 	}
 
 	/**
@@ -150,4 +170,10 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	public List<String> getReceivedPages() {
 		return receivedPages;
 	}
+
+	public List<TCPSocket> getSockets() {
+		return sockets;
+	}
+	
+	
 }
