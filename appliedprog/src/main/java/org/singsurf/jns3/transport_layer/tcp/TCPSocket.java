@@ -20,6 +20,8 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	TCPProtocol tcpProtocol;
 	IPAddress localAddress;
 	short localPort;
+	enum State {CLOSED, OPEN, CLOSING};
+	State state = State.CLOSED;
 	
 	TCPSocket(String name, TCPProtocol protocol) {
 		super(name);
@@ -49,6 +51,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		port = remotePort;
 		address = remoteAddress;
 		tcpProtocol.open(this);
+		state = State.OPEN;
 	}
 
 	/**
@@ -73,6 +76,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		port = 0;
 		address = IPProtocol.ANY_ADDRESS;
 		tcpProtocol.listen(this);
+		state = State.OPEN;
 	}
 
 	/**
@@ -89,12 +93,15 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		socket.address = srcIP;
 		socket.port = srcPort;
 		tcpProtocol.open(socket);
+		socket.state = State.OPEN;
 		return socket;
 	}
 
 	@Override 
 	public String toString() {
-		return "DatagramSocket["+name+" " + getAddress() + ":" + port + "]";
+		return "TCPSocket["+name+" "+state 
+				+" "+ localAddress + " : " +  Short.toUnsignedInt(localPort)
+				+", "+ getAddress() + " : " +  Short.toUnsignedInt(port) + "]";
 	}
 
 	/**
@@ -161,5 +168,21 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 
 	public PortAddr getLocalPortAddr() {
 		return new PortAddr(localAddress, localPort);
+	}
+
+	public void closing() {
+		state = State.CLOSING;
+	}
+
+	public boolean isClosing() {
+		return state == State.CLOSING;
+	}
+
+	public AddressQuartet getAddressQuartet() {
+		return new AddressQuartet(localAddress, localPort, address, port);
+	}
+
+	public boolean isClosed() {
+		return state == State.CLOSED;
 	}
 }
