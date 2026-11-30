@@ -1,0 +1,389 @@
+package org.singsurf.jns3.application_layer.http;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.InputStream;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.generic_protocol.PolledSocket;
+import org.singsurf.jns3.hardware.DeviceFactory;
+import org.singsurf.jns3.hardware.GlobalWallClock;
+import org.singsurf.jns3.hardware.PC;
+import org.singsurf.jns3.hardware.YRouter;
+import org.singsurf.jns3.physical_layer.BufferedConnection;
+import org.singsurf.jns3.physical_layer.CountingConnection;
+import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
+
+class TestHTTPwithYNetwork {
+	PC pc1;
+	PC pc2;
+	HTTPClient http1;
+	TCPProtocol tcp1;
+	TCPProtocol tcp2;
+	HTTPServer http2;
+	short windowSize = 1024;
+	private CountingConnection connection4;
+	private CountingConnection connection2;
+	
+	@BeforeEach
+	void setUp() throws Exception {
+		pc1 = DeviceFactory.getInstance().createPC("PC1");
+		pc2 = DeviceFactory.getInstance().createPC("PC2");
+		
+		tcp1 = pc1.getTCPProtocol();
+		tcp1.setWindowSize(windowSize);
+		pc1.getIPProtocol().register(tcp1);
+		http1 = new HTTPClient(pc1);
+		tcp1.register(http1);
+		
+		tcp2 = pc2.getTCPProtocol();
+		tcp2.setWindowSize(windowSize);
+		pc2.getIPProtocol().register(tcp2);
+		var pl = new PageLoader() {
+			@Override
+			public InputStream loadFile(String path) {
+				if(path.startsWith("/")) {
+					path = path.substring(1);
+				}
+				return getClass().getResourceAsStream(path);
+			}};
+		http2 = new HTTPServer(pc2,pl);
+		tcp2.register(http2);
+		
+		var yrouter1 = new YRouter("YRouter1", 1, 0);
+		var yrouter2 = new YRouter("YRouter2", 6, 1);
+		var connection1 = new BufferedConnection(
+			pc1.getEndPoint(), 
+			yrouter1.getEndPoint(YRouter.LEG_PORT));
+		connection2 = new CountingConnection( 
+			yrouter1.getEndPoint(YRouter.LEFT_PORT),
+			yrouter2.getEndPoint(YRouter.LEFT_PORT));
+		var connection3 = new BufferedConnection( 
+				yrouter1.getEndPoint(YRouter.RIGHT_PORT),
+				yrouter2.getEndPoint(YRouter.RIGHT_PORT));
+		connection4 = new CountingConnection(
+				yrouter2.getEndPoint(YRouter.LEG_PORT),
+				pc2.getEndPoint());
+		
+		assertNotNull(connection1);
+		assertNotNull(connection2);
+		assertNotNull(connection3);
+		assertNotNull(connection4);
+		
+		pc1.getArpProtocol().sendGARPRequest();
+		GlobalWallClock.advanceBy(2);
+	}
+
+	@Test
+	void test_request_string() {
+		String path = "/index.html";
+		String request = http1.getRequestString(path);
+		System.out.println("Request:\n" + request);
+		String expected = "GET /index.html HTTP/0.1\r\nUser-Agent: HTTPClient/0.1\r\nAccept: text/html\r\n\r\n";
+		assertEquals(expected, request);
+	}
+
+	@Test
+	void received_small_page() {
+//		PolledSocket.LOG_MESSAGES = true;
+		pc1.getTerminal().quite = true;
+		Jns3Logger.clearLog();
+		http1.requestPage(pc2.getIPAddress(), "/small.html");
+		
+		
+		GlobalWallClock.advanceBy(5);
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
+
+		Jns3Logger.println();
+		Jns3Logger.clearLog();
+		GlobalWallClock.advanceBy(1);
+		Jns3Logger.println();
+
+		Jns3Logger.clearLog();
+		GlobalWallClock.advanceBy(1);
+		Jns3Logger.println();
+
+		
+		Jns3Logger.clearLog();
+		GlobalWallClock.advanceBy(1);
+		Jns3Logger.println();
+
+		Jns3Logger.clearLog();
+		GlobalWallClock.advanceBy(1);
+		Jns3Logger.println();
+
+		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
+		
+		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
+		
+		String request = http1.getRequestString("/small.html");
+		String response = http2.getReplyHeader(170,200);
+
+		var term = pc1.getTerminal();
+		var lines = term.lines;
+		for(var line : lines) {
+			System.out.println("Terminal: " + line);
+		}
+		
+		var expectedRelSeq = cv.getInitialSeqNum()+ 1 + request.length() - cv.getInitialSeqNum();
+		var actualRelSeq = cv.getCurrentSeqNum() - cv.getInitialSeqNum();
+		assertEquals(expectedRelSeq, actualRelSeq);
+		
+		
+		var svExpectedRelSeq = sv.getInitialSeqNum()+ 1
+				+response.length() + 170  - sv.getInitialSeqNum();
+		var svCurRelSeq = sv.getCurrentSeqNum() - sv.getInitialSeqNum();
+		assertEquals(svExpectedRelSeq, svCurRelSeq);
+		
+		var pages = http1.getReceivedPages();
+		assertEquals(1, pages.size());
+		var page = pages.get(0);
+		assertEquals(170, page.length());
+		var lines2 = page.split("\r\n");
+		assertEquals("<html>", lines2[0]);
+		assertEquals("<head>", lines2[1]);
+		assertEquals("	<title>JNS3 Server - small page</title>", lines2[2]);
+		assertEquals("</html>", lines2[9]);
+		PolledSocket.LOG_MESSAGES = false;
+	}
+
+	@Test
+	void received_large_page() {
+//		PolledSocket.LOG_MESSAGES = true;
+		pc1.getTerminal().quite = true;
+		tcp1.setWindowSize((short) 1024);
+		tcp2.setWindowSize((short) 1024);
+		Jns3Logger.clearLog();
+		http1.requestPage(pc2.getIPAddress(), "/table.html");
+		Jns3Logger.println();
+
+		for(int i=0; i<30; i++) {
+			Jns3Logger.clearLog();
+			GlobalWallClock.advanceBy(1);
+			System.out.println("Tick " + GlobalWallClock.getInstance().getTickCount());
+			Jns3Logger.println();
+			assertTrue(Jns3Logger.isErrorFree());
+		}
+		System.out.println(connection2.toString());
+		System.out.println(connection4.toString());
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
+		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
+		
+		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
+		
+		int expectedSize = 6306;
+		String request = http1.getRequestString("/small.html");
+		String response = http2.getReplyHeader(expectedSize, 200);
+
+		var term = pc1.getTerminal();
+		var lines = term.lines;
+		for(var line : lines) {
+			System.out.println("Terminal: " + line);
+		}
+		
+		var expectedRelSeq = cv.getInitialSeqNum()+ 1 + request.length() - cv.getInitialSeqNum();
+		var actualRelSeq = cv.getCurrentSeqNum() - cv.getInitialSeqNum();
+		assertEquals(expectedRelSeq, actualRelSeq);
+		
+		
+		var svExpectedRelSeq = sv.getInitialSeqNum()+ 1
+				+response.length() + expectedSize  - sv.getInitialSeqNum();
+		var svCurRelSeq = sv.getCurrentSeqNum() - sv.getInitialSeqNum();
+		assertEquals(svExpectedRelSeq, svCurRelSeq);
+		
+		var pages = http1.getReceivedPages();
+		assertEquals(1, pages.size());
+		var page = pages.get(0);
+		assertEquals(expectedSize, page.length());
+		var lines2 = page.split("\r\n");
+		assertEquals("<html>", lines2[0]);
+		assertEquals("<head>", lines2[1]);
+		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
+		assertEquals("0x00FF 255", lines2[517]);
+		PolledSocket.LOG_MESSAGES = false;
+	}
+
+	@Test
+	void received_large_page_in_fragments() {
+//		PolledSocket.LOG_MESSAGES = true;
+		pc1.getTerminal().quite = true;
+		tcp1.setWindowSize((short) 2048);
+		tcp2.setWindowSize((short) 2048);
+
+		
+		Jns3Logger.clearLog();
+		http1.requestPage(pc2.getIPAddress(), "/table.html");
+		Jns3Logger.println();
+
+		for(int i=0; i<21; i++) {
+			System.out.println("Tick " + i);
+			Jns3Logger.clearLog();
+			GlobalWallClock.advanceBy(1);
+			Jns3Logger.println();
+		}
+		
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
+		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
+		
+		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
+		
+		int expectedSize = 6306;
+		String request = http1.getRequestString("/small.html");
+		String response = http2.getReplyHeader(expectedSize, 200);
+
+		var term = pc1.getTerminal();
+		var lines = term.lines;
+		for(var line : lines) {
+			System.out.println("Terminal: " + line);
+		}
+		
+		var expectedRelSeq = cv.getInitialSeqNum()+ 1 + request.length() - cv.getInitialSeqNum();
+		var actualRelSeq = cv.getCurrentSeqNum() - cv.getInitialSeqNum();
+		assertEquals(expectedRelSeq, actualRelSeq);
+		
+		
+		var svExpectedRelSeq = sv.getInitialSeqNum()+ 1
+				+response.length() + expectedSize  - sv.getInitialSeqNum();
+		var svCurRelSeq = sv.getCurrentSeqNum() - sv.getInitialSeqNum();
+		assertEquals(svExpectedRelSeq, svCurRelSeq);
+		
+		var pages = http1.getReceivedPages();
+		assertEquals(1, pages.size());
+		var page = pages.get(0);
+		assertEquals(expectedSize, page.length());
+		var lines2 = page.split("\r\n");
+		assertEquals("<html>", lines2[0]);
+		assertEquals("<head>", lines2[1]);
+		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
+		assertEquals("0x00FF 255", lines2[517]);
+		PolledSocket.LOG_MESSAGES = false;
+	}
+
+	@Test
+	void received_large_page_with_large_window() throws IOException {
+		pc1.getTerminal().quite = true;
+		tcp1.setWindowSize((short) 8296);
+		tcp2.setWindowSize((short) 8296);
+
+		
+		Jns3Logger.clearLog();
+		http1.requestPage(pc2.getIPAddress(), "/table.html");
+		Jns3Logger.println();
+
+		for(int i=0; i<10; i++) {
+			System.out.println("Tick " + i);
+			Jns3Logger.clearLog();
+			GlobalWallClock.advanceBy(1);
+			Jns3Logger.println();
+		}
+		
+		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
+		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
+		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
+		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
+		
+		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
+		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
+		
+		int expectedSize = http2.getPageLoader().loadFile("/table.html").readAllBytes().length;
+		String request = http1.getRequestString("/small.html");
+		String response = http2.getReplyHeader(expectedSize, 200);
+
+		var term = pc1.getTerminal();
+		var lines = term.lines;
+		for(var line : lines) {
+			System.out.println("Terminal: " + line);
+		}
+		
+		var expectedRelSeq = cv.getInitialSeqNum()+ 1 + request.length() - cv.getInitialSeqNum();
+		var actualRelSeq = cv.getCurrentSeqNum() - cv.getInitialSeqNum();
+		assertEquals(expectedRelSeq, actualRelSeq);
+		
+		
+		var svExpectedRelSeq = sv.getInitialSeqNum()+ 1
+				+response.length() + expectedSize  - sv.getInitialSeqNum();
+		var svCurRelSeq = sv.getCurrentSeqNum() - sv.getInitialSeqNum();
+		assertEquals(svExpectedRelSeq, svCurRelSeq);
+		
+		var pages = http1.getReceivedPages();
+		assertEquals(1, pages.size());
+		var page = pages.get(0);
+		assertEquals(expectedSize, page.length());
+		var lines2 = page.split("\r\n");
+		assertEquals("<html>", lines2[0]);
+		assertEquals("<head>", lines2[1]);
+		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
+		assertEquals("0x00FF 255", lines2[517]);
+		PolledSocket.LOG_MESSAGES = false;
+	}
+
+	@Test
+	void can_load_index_html() throws IOException {
+		var stream = http2.getPageLoader().loadFile("/index.html");
+		var bytes = stream.readAllBytes();
+		assertEquals(192, bytes.length);
+	}
+	
+	@Test
+	void test_response_header() {
+		var bytes = http2.getFullResponse("/table.html");
+		System.out.println(new String(bytes));
+		var str = new String(bytes);
+		var lines = str.split("\r\n");
+		assertEquals("HTTP/0.1 200 OK", lines[0]);
+		assertEquals("Server: JNS-HTTP-Server/0.1", lines[1]);
+		assertEquals("Content-Type: text/html; charset=ASCII", lines[2]);
+		assertEquals("Content-Length: 6306", lines[3]);
+		assertEquals("",lines[4]);
+		assertEquals("<html>", lines[5]);
+		assertEquals("<head>", lines[6]);
+		assertEquals("	<title>Ones Complement Table</title>", lines[7]);
+	}
+	
+	@Test
+	void test_response_header_not_found() {
+		var bytes = http2.getFullResponse("/notfound.html");
+		var str = new String(bytes);
+		System.out.println(str);
+		var lines = str.split("\r\n");
+		assertEquals("HTTP/0.1 404 Not Found", lines[0]);
+		assertEquals("Server: JNS-HTTP-Server/0.1", lines[1]);
+		Jns3Logger.clearLog();
+	}
+	
+	@Test
+	void parse_request() {
+		var request = http1.getRequestString("/index.html");
+		var response = http2.parseRequest(request);
+		var str = new String(response);
+		var lines = str.split("\r\n");
+		assertEquals("HTTP/0.1 200 OK", lines[0]);
+	}
+		
+	@AfterEach
+	void tearDown() throws Exception {
+		GlobalWallClock.getInstance().clear();
+		var errorFree = Jns3Logger.isErrorFree();
+		if(!errorFree) {
+			Jns3Logger.println();
+		}
+		Jns3Logger.clearLog();
+		assertTrue(errorFree);
+	}
+
+}
