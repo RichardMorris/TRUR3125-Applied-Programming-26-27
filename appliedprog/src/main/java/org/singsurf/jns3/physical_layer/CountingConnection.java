@@ -35,4 +35,9 @@ public class CountingConnection extends PhysicalConnection {
 		return reverseCount;
 	}
 
+	@Override
+	public String toString() {
+		return "CountingConnection[forward=" + forwardCount + ", reverse=" + reverseCount + "]";
+	}
+	
 }
