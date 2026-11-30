@@ -129,10 +129,10 @@ class TestHandshakeWithSimpleNetwork {
 		http1.requestPage(pc2.getIPAddress(), "/small.html");
 		Jns3Logger.println();	
 		
-		for(int i=0; i<13; i++) {
-			System.out.println("Tick " + i);
+		for(int i=1; i<14; i++) {
 			Jns3Logger.clearLog();
 			GlobalWallClock.advanceBy(1);
+			System.out.println("Tick " + GlobalWallClock.getInstance().getTickCount());
 			Jns3Logger.println();
 			assertTrue(Jns3Logger.isErrorFree());
 		}

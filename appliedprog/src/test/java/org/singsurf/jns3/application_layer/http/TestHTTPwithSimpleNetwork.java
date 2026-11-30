@@ -93,7 +93,7 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals(1, http2.getRequests().size());
 		var lastRequest = http2.getRequests().getFirst();
 		assertEquals(request, lastRequest);
-		var item = Jns3Logger.getItem(6);
+		var item = Jns3Logger.getItem(10);
 		assertEquals("PC2-HTTPD", item.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item.level());
 		assertEquals("SocketMessage["+ pc1.getIPAddress() + ":49152->" + pc2.getIPAddress() + ":80]", item.message());
@@ -179,10 +179,11 @@ class TestHTTPwithSimpleNetwork {
 		Jns3Logger.println();
 
 		for(int i=0; i<26; i++) {
-			System.out.println("Tick " + i);
 			Jns3Logger.clearLog();
 			GlobalWallClock.advanceBy(1);
+			System.out.println("Tick " + GlobalWallClock.getInstance().getTickCount());
 			Jns3Logger.println();
+			assertTrue(Jns3Logger.isErrorFree());
 		}
 		
 		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();

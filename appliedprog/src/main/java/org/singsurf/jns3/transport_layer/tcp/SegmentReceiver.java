@@ -20,6 +20,7 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 
 	@Override
 	public void receive(TCPSegment datagram) {
+		Jns3Logger.logRec(tcpProtocol.getName(), "Received: " + datagram.toHeaderString());
 		var portAddr = new PortAddr(
 				datagram.getPseudoHeader().sourceIP(), 
 				datagram.getSourcePort());
