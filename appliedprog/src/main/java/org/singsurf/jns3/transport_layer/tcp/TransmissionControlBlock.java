@@ -56,7 +56,7 @@ public class TransmissionControlBlock implements TickListener {
 	
 	Deque<WaitingMessage> messageQueue = new ArrayDeque<>();
 	
-	Deque<TCPSegment> outOfOrderSegments = new ArrayDeque<>();
+
 	Random random = new Random();
 	
 	/**
@@ -175,7 +175,7 @@ public class TransmissionControlBlock implements TickListener {
 		
 		if(ackNo != getCurrentSeqNum()) {
 			// out of order ack
-			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK received from " + getRemoteIP() + ":" + getRemotePort());
+			Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK received from "  + datagram.toHeaderString());
 			return;
 		}
 		if(seqNo == getRemoteSeqNum()) {
@@ -188,8 +188,7 @@ public class TransmissionControlBlock implements TickListener {
 					getLocalIP(), getLocalPort(), 
 					contents));
 		} else {
-			// out of order segment
-			outOfOrderSegments.add(datagram);
+			Jns3Logger.logError(tcpProtocol.getName(), "Out of order segment received " + datagram.toHeaderString());
 		}
 	}
 
