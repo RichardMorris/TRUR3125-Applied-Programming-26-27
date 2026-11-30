@@ -10,9 +10,9 @@ import org.singsurf.jns3.data_link_layer.EthernetFrame;
  * For a 3-5 YRouter, it will forward 3 frames to the left port and 5 frames to the right port in a cycle.
  */
 public class YRouter extends MultiPortDevice {
-	static final int LEG_PORT = 0;
-	static final int LEFT_PORT = 1;
-	static final int RIGHT_PORT = 2;
+	public static final int LEG_PORT = 0;
+	public static final int LEFT_PORT = 1;
+	public static final int RIGHT_PORT = 2;
 	
 	final int numLeft;
 	final int numRight;
