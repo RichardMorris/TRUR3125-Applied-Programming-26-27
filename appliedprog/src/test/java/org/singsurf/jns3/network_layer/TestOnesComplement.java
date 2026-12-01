@@ -66,17 +66,18 @@ class TestOnesComplement {
     
     @Test
     public void test_comparator() {
+		short maxShort = Short.MAX_VALUE;
     	OnesComplementNumber[] numbers = {
-				OnesComplementNumber.fromTwosComplement(-127),
-				OnesComplementNumber.fromTwosComplement(-126),
+				OnesComplementNumber.fromTwosComplement(-maxShort),
+				OnesComplementNumber.fromTwosComplement(-maxShort+1),
 				OnesComplementNumber.fromTwosComplement(-2),
 				OnesComplementNumber.fromTwosComplement(-1),
 				OnesComplementNumber.MINUS_ZERO,
 				new OnesComplementNumber(0),
 				new OnesComplementNumber(1),
 				new OnesComplementNumber(2),
-				new OnesComplementNumber(126),
-				new OnesComplementNumber(127)
+				new OnesComplementNumber(maxShort-1),
+				new OnesComplementNumber(maxShort)
 		};
     	for(int i=0; i<numbers.length; i++) {
 			for(int j=0; j<numbers.length; j++) {
@@ -91,25 +92,19 @@ class TestOnesComplement {
 
     @Test
     public void ones_and_twos_table() {
-        var itt = OnesComplementNumber.iterator(-16, (short) -1, 1);
-        System.out.println("Num\t1's C\t2's C");
+        var itt = OnesComplementNumber.completeIterator(-16,16,1);
+		System.out.println("Num\t1's C\t2's C");
 		while(itt.hasNext()) {
 			var num = itt.next();
-            var parts = num.toString().split(" ");
-			System.out.format("%3s\t%s\t0x%04X%n", parts[1], parts[0], (short) num.twosComplementValue());
-		}
-        {
-            var num = OnesComplementNumber.MINUS_ZERO;
-            var parts = num.toString().split(" ");
-		    System.out.format("%3s\t%s%n", parts[1], parts[0]);
-        }
-        itt = OnesComplementNumber.iterator(0, (short) 16, 1);
-        while(itt.hasNext()) {
-            var num = itt.next();
-                var parts = num.toString().split(" ");
-                System.out.format("%3s\t%s\t0x%04X%n", parts[1], parts[0], (short) num.twosComplementValue());
-        }
 
+            var parts = num.toString().split(" ");
+			if(num.equals(OnesComplementNumber.MINUS_ZERO)) 
+			{
+				System.out.format("%3s\t%s%n", parts[1], parts[0]);
+			} else {
+				System.out.format("%3s\t%s\t0x%04X%n", parts[1], parts[0], (short) num.twosComplementValue());
+			}
+		}
     }
     
     @Test
