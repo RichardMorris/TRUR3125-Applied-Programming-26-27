@@ -4,7 +4,6 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.PolledSocket;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.hardware.NamedDevice;
-import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol.PortAddr;
@@ -37,7 +36,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	/**
 	 * Connects the socket to a remote IP address and port number.
 	 * A new private port is allocated for the local end of the connection
-	 * via the {@link ProtocolDevice#getNewPrivatePort()} method,
+	 * via the {@link TCPProtocol#getNewPrivatePort()} method,
 	 * and the local IP address is set to the device's IP address.
 	 * The socket is opened via the {@link TCPProtocol#open(TCPSocket)} method,
 	 * which adds the socket to the TCPProtocol's bindings table.

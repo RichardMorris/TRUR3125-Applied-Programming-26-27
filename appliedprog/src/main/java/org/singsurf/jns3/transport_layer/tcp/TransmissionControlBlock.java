@@ -56,7 +56,10 @@ public class TransmissionControlBlock implements TickListener {
 	
 	Deque<WaitingMessage> messageQueue = new ArrayDeque<>();
 	
+	record SentMessage(byte[] content, int tickCount, int synNum) {}
 
+	SentMessage lastSentMessage = null;
+	
 	Random random = new Random();
 	
 	/**
@@ -152,7 +155,21 @@ public class TransmissionControlBlock implements TickListener {
 			tcpProtocol.closeChannel(getAddressQuartet());
 		}
 		setCurrentRemoteSeqNum(datagram.getSequenceNumber());
-		setCurrentSeqNum(datagram.getAcknowledgementNumber());
+		
+		var ackNo = datagram.getAcknowledgementNumber();
+		if(lastSentMessage != null) {
+			var relAckNo = getRelSeqNum(ackNo);
+			var lastMsgRelNo = getRelSeqNum(lastSentMessage.synNum()+lastSentMessage.content().length);
+			if(relAckNo < lastMsgRelNo) {
+				Jns3Logger.logInfo(tcpProtocol.getName(), "Partial ACK received for " + lastSentMessage.synNum() + " to " + (lastSentMessage.synNum()+lastSentMessage.content().length));
+			} else if(relAckNo > lastMsgRelNo) {
+				Jns3Logger.logError(tcpProtocol.getName(), "Out of order ACK received for " + lastSentMessage.synNum() + " to " + (lastSentMessage.synNum()+lastSentMessage.content().length));
+			} else {
+				Jns3Logger.logInfo(tcpProtocol.getName(), "Full ACK received for " + lastSentMessage.synNum() + " to " + (lastSentMessage.synNum()+lastSentMessage.content().length));
+				lastSentMessage = null;
+			}
+		}
+		setCurrentSeqNum(ackNo);
 	}
 
 	void sendPsh(byte[] contents) {
@@ -286,6 +303,31 @@ public class TransmissionControlBlock implements TickListener {
 	@Override
 	public void onTick() {
 		if(state == State.ESTABLISHED) {
+			if(lastSentMessage != null) {
+				var currentTick = GlobalWallClock.getInstance().getTickCount();
+				if(currentTick - lastSentMessage.tickCount() > tcpProtocol.resendingTimeout) {
+					Jns3Logger.logInfo(tcpProtocol.getName(), "Resending message due to timeout");
+
+					var itemRel = getRelSeqNum(lastSentMessage.synNum());
+					var curRel = getCurrentRelSeqNum();
+					if(itemRel < curRel) {
+						Jns3Logger.logError(tcpProtocol.getName(), 
+								"SeqNumber is 'before' current");
+					} else if(itemRel > curRel) {
+						Jns3Logger.logInfo(tcpProtocol.getName(), "Previous message not completed");
+					} else {
+						var content = lastSentMessage.content();
+						var synNum = lastSentMessage.synNum();
+						var time = GlobalWallClock.getInstance().getTickCount();
+						lastSentMessage = new SentMessage(content, time, synNum);
+						sendPsh(lastSentMessage.content());
+					}
+					return;
+				}
+			}
+			
+			
+			
 			var item = messageQueue.poll();			
 			if(item != null) {
 				processWaitingMessage(item);
@@ -304,7 +346,8 @@ public class TransmissionControlBlock implements TickListener {
 	 * the length of the message is checked against the window size.
 	 * If the message is larger than the window size, it is split into two parts,
 	 * and the tail part is inserted at the front of the queue.
-	 * Finally, the message is sent using {@link #sendPsh(byte[])}.
+	 * Finally, the message is sent using {@link #sendPsh(byte[])}
+	 * and saved
 	 * 
 	 * @param item
 	 */
@@ -336,6 +379,9 @@ public class TransmissionControlBlock implements TickListener {
 			if(item.isCloseing()) {
 				sendFin();
 			} else {
+				lastSentMessage = new SentMessage(
+						content, GlobalWallClock.getInstance().getTickCount(),
+						item.synNum());
 				sendPsh(content);
 			}
 		}

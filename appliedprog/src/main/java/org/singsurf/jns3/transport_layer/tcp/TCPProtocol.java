@@ -27,6 +27,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	String name;
 	ProtocolDevice device;
 	short windowSize = 2048;
+	int resendingTimeout = 10;
 
 	TCPSocketFactory socketFactory;
 	List<LowerSocketAdapter<SocketMessage>> childProtocols = new ArrayList<>();
