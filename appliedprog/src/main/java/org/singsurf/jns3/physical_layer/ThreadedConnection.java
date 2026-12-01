@@ -1,6 +1,7 @@
 package org.singsurf.jns3.physical_layer;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -18,7 +19,6 @@ public class ThreadedConnection extends PhysicalConnection {
 	ConcurrentLinkedQueue<byte[]> forwardQueue = new ConcurrentLinkedQueue<>();
 	ConcurrentLinkedQueue<byte[]> reverseQueue = new ConcurrentLinkedQueue<>();
 
-	
 	class ForwardRunnable implements Runnable {
 		
 		@Override
@@ -58,7 +58,7 @@ public class ThreadedConnection extends PhysicalConnection {
 	
     public ThreadedConnection(PhysicalEndPoint dev1, PhysicalEndPoint dev2) {
         super(dev1, dev2);
-		ExecutorService executor = Executors.newFixedThreadPool(8);
+		Executor executor = Executors.newFixedThreadPool(8);
 		executor.execute(new ForwardRunnable());
 		executor.execute(new ReverseRunnable());
     }
@@ -71,6 +71,4 @@ public class ThreadedConnection extends PhysicalConnection {
 			forwardQueue.add(frame);
 		}
     }
-
-
 }
