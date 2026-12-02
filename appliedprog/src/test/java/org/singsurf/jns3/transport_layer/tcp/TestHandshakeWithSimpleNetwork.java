@@ -139,6 +139,10 @@ class TestHandshakeWithSimpleNetwork {
 
 		assertEquals(0, tcp1.getChannels().size());
 		assertEquals(0, tcp2.getChannels().size());
+		assertEquals(0, tcp1.bindings.size());
+		assertEquals(0, tcp2.bindings.size());
+		assertEquals(0, tcp1.listeners.size());
+		assertEquals(1, tcp2.listeners.size());
 		assertEquals(0, http1.getSockets().size());
 		assertEquals(1, http2.getSockets().size());		
 	}

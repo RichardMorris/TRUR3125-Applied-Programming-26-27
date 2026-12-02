@@ -205,7 +205,7 @@ public class TransmissionControlBlock implements TickListener {
 					getLocalIP(), getLocalPort(), 
 					contents));
 		} else {
-			Jns3Logger.logError(tcpProtocol.getName(), "Out of order segment received " + datagram.toHeaderString());
+			Jns3Logger.logWarn(tcpProtocol.getName(), "Out of order segment received " + datagram.toHeaderString());
 		}
 	}
 

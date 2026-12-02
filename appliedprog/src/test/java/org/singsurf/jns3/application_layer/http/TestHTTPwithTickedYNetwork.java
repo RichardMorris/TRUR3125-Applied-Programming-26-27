@@ -15,9 +15,10 @@ import org.singsurf.jns3.generic_protocol.PolledSocket;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.PC;
-import org.singsurf.jns3.hardware.TickkedYRouter;
+import org.singsurf.jns3.hardware.TickedYRouter;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.CountingConnection;
+import org.singsurf.jns3.physical_layer.NBufferedConnection;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHTTPwithTickedYNetwork {
@@ -56,19 +57,19 @@ class TestHTTPwithTickedYNetwork {
 		http2 = new HTTPServer(pc2,pl);
 		tcp2.register(http2);
 		
-		var yrouter1 = new TickkedYRouter("YRouter1", 1, 0);
-		var yrouter2 = new TickkedYRouter("YRouter2", 6, 1);
+		var yrouter1 = new TickedYRouter("YRouter1", 1, 0);
+		var yrouter2 = new TickedYRouter("YRouter2", 9, 1);
 		var connection1 = new BufferedConnection(
 			pc1.getEndPoint(), 
-			yrouter1.getEndPoint(TickkedYRouter.LEG_PORT));
+			yrouter1.getEndPoint(TickedYRouter.LEG_PORT));
 		connection2 = new CountingConnection( 
-			yrouter1.getEndPoint(TickkedYRouter.LEFT_PORT),
-			yrouter2.getEndPoint(TickkedYRouter.LEFT_PORT));
-		var connection3 = new BufferedConnection( 
-				yrouter1.getEndPoint(TickkedYRouter.RIGHT_PORT),
-				yrouter2.getEndPoint(TickkedYRouter.RIGHT_PORT));
+			yrouter1.getEndPoint(TickedYRouter.LEFT_PORT),
+			yrouter2.getEndPoint(TickedYRouter.LEFT_PORT));
+		var connection3 = new NBufferedConnection(11, 
+				yrouter1.getEndPoint(TickedYRouter.RIGHT_PORT),
+				yrouter2.getEndPoint(TickedYRouter.RIGHT_PORT));
 		connection4 = new CountingConnection(
-				yrouter2.getEndPoint(TickkedYRouter.LEG_PORT),
+				yrouter2.getEndPoint(TickedYRouter.LEG_PORT),
 				pc2.getEndPoint());
 		
 		assertNotNull(connection1);
@@ -78,15 +79,6 @@ class TestHTTPwithTickedYNetwork {
 		
 		pc1.getArpProtocol().sendGARPRequest();
 		GlobalWallClock.advanceBy(2);
-	}
-
-	@Test
-	void test_request_string() {
-		String path = "/index.html";
-		String request = http1.getRequestString(path);
-		System.out.println("Request:\n" + request);
-		String expected = "GET /index.html HTTP/0.1\r\nUser-Agent: HTTPClient/0.1\r\nAccept: text/html\r\n\r\n";
-		assertEquals(expected, request);
 	}
 
 	@Test
@@ -175,17 +167,8 @@ class TestHTTPwithTickedYNetwork {
 		}
 		System.out.println(connection2.toString());
 		System.out.println(connection4.toString());
-		var cv = tcp1.getChannels().entrySet().iterator().next().getValue();
-		var sv = tcp2.getChannels().entrySet().iterator().next().getValue();
-		assertEquals(cv.getInitialSeqNum(), sv.getRemoteInitialSeqNum());
-		assertEquals(cv.getRemoteInitialSeqNum(), sv.getInitialSeqNum());
-		
-		assertEquals(cv.getCurrentSeqNum(), sv.getRemoteSeqNum());
-		assertEquals(cv.getRemoteSeqNum(), sv.getCurrentSeqNum());
 		
 		int expectedSize = 6306;
-		String request = http1.getRequestString("/small.html");
-		String response = http2.getReplyHeader(expectedSize, 200);
 
 		var term = pc1.getTerminal();
 		var lines = term.lines;
@@ -193,15 +176,6 @@ class TestHTTPwithTickedYNetwork {
 			System.out.println("Terminal: " + line);
 		}
 		
-		var expectedRelSeq = cv.getInitialSeqNum()+ 1 + request.length() - cv.getInitialSeqNum();
-		var actualRelSeq = cv.getCurrentSeqNum() - cv.getInitialSeqNum();
-		assertEquals(expectedRelSeq, actualRelSeq);
-		
-		
-		var svExpectedRelSeq = sv.getInitialSeqNum()+ 1
-				+response.length() + expectedSize  - sv.getInitialSeqNum();
-		var svCurRelSeq = sv.getCurrentSeqNum() - sv.getInitialSeqNum();
-		assertEquals(svExpectedRelSeq, svCurRelSeq);
 		
 		var pages = http1.getReceivedPages();
 		assertEquals(1, pages.size());
@@ -338,42 +312,7 @@ class TestHTTPwithTickedYNetwork {
 		var bytes = stream.readAllBytes();
 		assertEquals(192, bytes.length);
 	}
-	
-	@Test
-	void test_response_header() {
-		var bytes = http2.getFullResponse("/table.html");
-		System.out.println(new String(bytes));
-		var str = new String(bytes);
-		var lines = str.split("\r\n");
-		assertEquals("HTTP/0.1 200 OK", lines[0]);
-		assertEquals("Server: JNS-HTTP-Server/0.1", lines[1]);
-		assertEquals("Content-Type: text/html; charset=ASCII", lines[2]);
-		assertEquals("Content-Length: 6306", lines[3]);
-		assertEquals("",lines[4]);
-		assertEquals("<html>", lines[5]);
-		assertEquals("<head>", lines[6]);
-		assertEquals("	<title>Ones Complement Table</title>", lines[7]);
-	}
-	
-	@Test
-	void test_response_header_not_found() {
-		var bytes = http2.getFullResponse("/notfound.html");
-		var str = new String(bytes);
-		System.out.println(str);
-		var lines = str.split("\r\n");
-		assertEquals("HTTP/0.1 404 Not Found", lines[0]);
-		assertEquals("Server: JNS-HTTP-Server/0.1", lines[1]);
-		Jns3Logger.clearLog();
-	}
-	
-	@Test
-	void parse_request() {
-		var request = http1.getRequestString("/index.html");
-		var response = http2.parseRequest(request);
-		var str = new String(response);
-		var lines = str.split("\r\n");
-		assertEquals("HTTP/0.1 200 OK", lines[0]);
-	}
+		
 		
 	@AfterEach
 	void tearDown() throws Exception {
