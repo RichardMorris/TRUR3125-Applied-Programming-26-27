@@ -6,6 +6,7 @@ import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.generic_protocol.UpperPort;
+import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -23,6 +24,20 @@ import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
  * A visitor that generates a string representation of the protocol container and its children.
  * Each layer in the string is include on a separate line
  * indented to show the hierarchy of the protocol stack.
+ * 
+ * <p>
+ * For fragmented packets the first fragment will contain a complete header
+ * it is displayed like
+ * {@snippet :
+ * IPPacket[ver=4,src=192.168.114.104,dst=192.168.2.76,hlen=5,tos=0,len=572,id=1,flags=0x04,offset=0,ttl=64,proto=6,checksum=0x0134]
+ *   !TCPDatagram[srcPort=80, destPort=1234, seqNum=87654321, ackNum=12345678, DO=0x50, flags=PSH-ACK, WS=2048, checksum=0xBFB0, UP=0, contents=532]
+ * }
+ * Subsequent fragments have a known protocol type but the header is incomplete and are displayed like
+ * {@snippet :
+ * IPPacket[ver=4,src=192.168.114.104,dst=192.168.2.76,hlen=5,tos=0,len=572,id=1,flags=0x04,offset=69,ttl=64,proto=6,checksum=0xFF0B]
+ *   !TCPDatagram(fragment)
+ * }
+ * 
  * @since Week 18
  */
 public class ToStringVisitor extends AbstractVisitor<String> {
@@ -31,7 +46,11 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 	public ToStringVisitor(ProtocolDevice device) {
 		super(device);
 	}
-	
+
+	public ToStringVisitor() {
+		super(DeviceFactory.getInstance().createPC("dummy"));
+	}
+
 	/**
 	 * Main entry point for generating a string representation of a protocol container
 	 * and its children.
@@ -83,7 +102,25 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 
 	@Override
 	public String visit(IPProtocol protocol, IPPacket packet) {
-		return innerVisit(protocol, packet);
+		var str = innerVisit(protocol, packet);
+		if(packet.isFragment()) {
+			var lines = str.split("\n");
+			StringBuilder sb = new StringBuilder();
+			sb.append(lines[0]).append('\n');
+			if(packet.getFragmentOffset() > 0) {
+				var l1 = lines[1].strip().indexOf('[');
+				sb.append(INDENT_STR).append("!").append(lines[1].strip().substring(0, l1)).append("(fragment)\n");
+				sb.append(indent(indent(new String(packet.getContents())))).append('\n');
+				//str = sb.toString();
+			} else {
+				sb.append(INDENT_STR).append("!").append(lines[1].strip()).append('\n');
+				for(int i = 2; i < lines.length; i++) {
+					sb.append(INDENT_STR).append(lines[i]).append('\n');
+				}
+			}
+			return sb.toString();
+		}
+		return str;
 	}
 
 	@Override

@@ -27,4 +27,8 @@ public class HTTPVisibilityHelper {
 			}
 		};
 	}
+
+	public String getFullResponse(HTTPServer http2, String string) {
+		return http2.getFullResponse(string);
+	}
 }

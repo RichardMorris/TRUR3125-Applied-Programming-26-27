@@ -29,6 +29,15 @@ import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
  * The visitor returns true if the container is valid, false otherwise.
  */
 public class ValidityChecker extends AbstractVisitor<Boolean> {
+	/**
+	 * Depth of validity checking.
+	 * <ul>
+	 * <li>DATA_LINK: Check only the data link layer (e.g., Ethernet).
+	 * <li>NETWORK: Check up to the network layer (e.g., IP).
+	 * <li>TRANSPORT: Check up to the transport layer (e.g., TCP/UDP).
+	 * <li>ALL: Check all layers.
+	 * </ul>
+	 */
 	public enum Level {
 		DATA_LINK, NETWORK, TRANSPORT, ALL
 	}

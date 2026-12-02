@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
+import org.singsurf.jns3.application_layer.http.HTTPServer;
 import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.MACAddress;
@@ -15,6 +16,7 @@ import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.network_layer.PacketFragmentor;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage;
@@ -421,6 +423,57 @@ class TestToStringVisitor {
 		}
 				
 		assertEquals(expected.toString(), result);
+	}
+
+	
+	@Test
+	void http_response_fragmented_packets() {
+		var http2 = new HTTPServer(pc2,helper.getPageLoader()); 
+		var response = helper.getFullResponse(http2,"/table.html");
+
+		short srcPort = 80;
+		short destPort = 1234;
+		int initialSeqNum=87654321;
+		int initialRemoteSeqNum=12345678;
+		int MTU = 576;
+		var pseudoHeader = new TCPSegment.PseudoHeader(
+				pc2.getIPAddress(), pc1.getIPAddress(), TCPProtocol.TCP_PROTOCOL, (short) 20);
+		var snycDatagram = new TCPSegment(
+				srcPort, destPort,
+				initialSeqNum, initialRemoteSeqNum, 
+				(byte) (TCPSegment.FLAG_PSH | TCPSegment.FLAG_ACK),
+				(short) 2048,
+				response.getBytes(),
+				pseudoHeader);
+		var packet = snycDatagram.toPacket();
+		
+		var fragmentor = new PacketFragmentor();
+		fragmentor.setMaxLength(MTU);
+		var fragments = fragmentor.getFragments(packet);
+		
+		String result1 = visitor.toString(fragments.get(0));
+		System.out.println(result1);
+		var lines = result1.split("\n");
+		
+		assertEquals(38, lines.length);
+		
+		assertEquals(fragments.get(0).toHeaderString(), lines[0]);
+		assertEquals("  !"+snycDatagram.toHeaderString().replaceFirst("6416","532"),lines[1]);
+		assertEquals("      HTTP/0.1 200 OK\r", lines[2]);		
+		assertEquals("      0xFF17 -232\r", lines[37]);
+
+		String result2 = visitor.toString(fragments.get(1));
+		System.out.println(result2);
+		lines = result2.split("\n");
+		
+		assertEquals(46, lines.length);
+		assertEquals(fragments.get(1).toHeaderString(), lines[0]);
+		assertEquals("  !TCPDatagram(fragment)", lines[1]);
+		assertEquals("    ", lines[2]);
+		assertEquals("    0xFF18 -231\r", lines[3]);
+		assertEquals("    0xFF19 -230\r", lines[4]);
+		assertEquals("    0xFF41 -190\r", lines[44]);
+		assertEquals("    0xFF4", lines[45]);	
 	}
 
 }
