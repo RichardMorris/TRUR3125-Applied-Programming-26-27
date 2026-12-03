@@ -82,7 +82,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		List<TCPSocket> socketsToProcess = new ArrayList<>();
 		List<TCPSocket> toRemove = new ArrayList<>();
 		for(var socket : sockets) {
-			if( socket.isClosing()) {
+			if( socket.isHangup()) {
 				Jns3Logger.logInfo(name, "Socket is closing: " + socket);
 				toRemove.add(socket);
 				continue; // Skip sockets that are closing

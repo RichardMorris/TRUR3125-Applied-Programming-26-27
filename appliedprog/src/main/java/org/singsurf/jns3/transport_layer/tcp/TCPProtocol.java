@@ -115,7 +115,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	void close(TCPSocket tcpSocket) {
 		Jns3Logger.logInfo(getName(), "TCB Closing socket " + tcpSocket);
-		if(tcpSocket.isClosing()) {
+		if(tcpSocket.isHangup()) {
 			unlink(tcpSocket);
 			var portAddr = tcpSocket.getRemotePortAddr();
 			var tcb = getChannels().get(portAddr);
@@ -175,7 +175,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		var sock = findSocket(quartet);
 		if(sock != null) {
 			Jns3Logger.logInfo(getName(), "Closing socket for " + quartet);
-			sock.closing();
+			sock.hangup();
 			return;
 		}
 		Jns3Logger.logError(getName(), "No binding for " + quartet);

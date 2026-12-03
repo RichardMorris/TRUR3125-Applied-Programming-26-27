@@ -19,7 +19,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	TCPProtocol tcpProtocol;
 	IPAddress localAddress;
 	short localPort;
-	enum State {CLOSED, OPEN, CLOSING};
+	enum State {CLOSED, OPEN, HANGUP};
 	State state = State.CLOSED;
 	
 	TCPSocket(String name, TCPProtocol protocol) {
@@ -166,6 +166,18 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		tcpProtocol.close(this);
 	}
 
+	public void hangup() {
+		state = State.HANGUP;
+	}
+
+	public boolean isClosed() {
+		return state == State.CLOSED;
+	}
+
+	public boolean isHangup() {
+		return state == State.HANGUP;
+	}
+
 	public PortAddr getRemotePortAddr() {
 		return new PortAddr(address, port);
 	}
@@ -174,19 +186,8 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		return new PortAddr(localAddress, localPort);
 	}
 
-	public void closing() {
-		state = State.CLOSING;
-	}
-
-	public boolean isClosing() {
-		return state == State.CLOSING;
-	}
-
 	public AddressQuartet getAddressQuartet() {
 		return new AddressQuartet(localAddress, localPort, address, port);
 	}
 
-	public boolean isClosed() {
-		return state == State.CLOSED;
-	}
 }
