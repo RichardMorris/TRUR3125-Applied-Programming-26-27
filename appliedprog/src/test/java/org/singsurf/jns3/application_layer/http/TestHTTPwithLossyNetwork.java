@@ -6,11 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.generic_protocol.PolledSocket;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.GlobalWallClock;
@@ -149,7 +152,7 @@ class TestHTTPwithLossyNetwork {
 	
 	@Test
 	void received_large_page_with_duplicated_PSH() {
-		
+		List<Jns3Logger.LogItem> warnings = new ArrayList<>();
 		var yrouter1 = new TickedYRouter("YRouter1", 1, 0);
 		var yrouter2 = new TickedYRouter("YRouter2", 9, 1);
 		var connection1 = new BufferedConnection(
@@ -184,6 +187,11 @@ class TestHTTPwithLossyNetwork {
 			GlobalWallClock.advanceBy(1);
 			System.out.println("Tick " + GlobalWallClock.getInstance().getTickCount());
 			Jns3Logger.println();
+			for(var item : Jns3Logger.getLogItems()) {
+				if(item.level() == LogLevel.WARN) {
+					warnings.add(item);
+				}
+			}
 			assertTrue(Jns3Logger.isErrorFree());
 		}
 		
@@ -198,13 +206,23 @@ class TestHTTPwithLossyNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 		
 		assertEquals(0, tcp1.getChannels().size());
 		assertEquals(0, tcp2.getChannels().size());
 		assertEquals(0, http1.getSockets().size());
 		assertEquals(1, http2.getSockets().size());		
 
+		
+		assertEquals(2,warnings.size());
+		System.out.println(warnings.getFirst());
+		System.out.println(warnings.getLast());
+		
+		assertTrue(warnings.getFirst().message()
+				.startsWith("Out of order segment received"));
+		assertTrue(warnings.getLast().message()
+				.startsWith("Out of order segment received"));
+		
+		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
