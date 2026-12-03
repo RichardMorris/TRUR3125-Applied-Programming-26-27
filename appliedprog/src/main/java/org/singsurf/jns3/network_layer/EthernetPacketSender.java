@@ -24,7 +24,7 @@ import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
  * Our implementation uses the low size of 140 bytes.
  */
 public class EthernetPacketSender implements PacketSender, TickListener {
-	public static boolean logMessages = false;
+	public static boolean LOG_MESSAGES = false;
 
 	ProtocolDevice device;
 	IPProtocol ipProtocol;
@@ -156,7 +156,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 	}
 
 	private void sendPacket(IPPacket packet, MACAddress srcMac, MACAddress destMac) {
-		if(logMessages) {
+		if(LOG_MESSAGES) {
 			Jns3Logger.logSend(ipProtocol.name, srcMac.toString() +" -> " 
 					+ destMac.toString() + " " + packet.toShortString());
 		}

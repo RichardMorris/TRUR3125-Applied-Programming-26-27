@@ -8,9 +8,10 @@ import org.singsurf.jns3.physical_layer.BlockingEndPoint;
  * De-multiplexes frames based on destination MAC address.
  * Buffers frames for each port to avoid blocking the sending thread.
  */
-class MultiPortFrameSender implements FrameSender {
+public class MultiPortFrameSender implements FrameSender {
 	EthernetProtocol ethernetProtocol;
 	BufferedFrameSender[] senders;
+	public static boolean LOG_MESSAGES = false;
 
 	MultiPortFrameSender(EthernetProtocol routerEthernetProtocol) {
 		this.ethernetProtocol = routerEthernetProtocol;
@@ -22,6 +23,9 @@ class MultiPortFrameSender implements FrameSender {
 	
 	@Override
 	public void send(EthernetFrame frame) {
+		if(LOG_MESSAGES) {
+			Jns3Logger.logSend(ethernetProtocol.getName(), frame.toString());
+		}
 		if(ethernetProtocol.device.getNumPorts() == 1) {
 			senders[0].send(frame);
 			return;
