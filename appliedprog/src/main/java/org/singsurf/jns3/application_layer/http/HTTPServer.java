@@ -45,7 +45,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 */
 	public HTTPServer(ProtocolDevice device, PageLoader pageLoader) {
 		this.device = device;
-		name = device.getName() + "-HTTPD"; //$NON-NLS-1$
+		name = device.getName() + "-HTD"; //$NON-NLS-1$
 		this.pageLoader = pageLoader;
 		GlobalWallClock.getInstance().addTickListener(this);
 	}
@@ -67,7 +67,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * This socket will accept incoming connections and handle HTTP requests.
 	 */
 	void createServerSocket() {
-		var socket = socketFactory.createSocket(device.getName() + "-HTTPD"); //$NON-NLS-1$
+		var socket = socketFactory.createSocket(device.getName() + "-HTD"); //$NON-NLS-1$
 		socket.bind(device.getIPAddress(), PUBLIC_PORT);
 		socket.listen();
 		sockets.add(socket);

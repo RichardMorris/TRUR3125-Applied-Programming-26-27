@@ -58,7 +58,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 */
 	void open(TCPSocket tcpSocket) {
 		var portAddr = tcpSocket.getRemotePortAddr();
-		Jns3Logger.logInfo(getName(), "Binding socket with remote" + tcpSocket);
+		Jns3Logger.logInfo(getName(), "Binding socket " + tcpSocket);
 		bindings.put(portAddr, tcpSocket);
 	}
 	

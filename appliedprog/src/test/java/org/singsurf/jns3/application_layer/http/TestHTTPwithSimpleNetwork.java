@@ -94,7 +94,7 @@ class TestHTTPwithSimpleNetwork {
 		var lastRequest = http2.getRequests().getFirst();
 		assertEquals(request, lastRequest);
 		var item = Jns3Logger.getItem(10);
-		assertEquals("PC2-HTTPD", item.deviceName());
+		assertEquals("PC2-HTD", item.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item.level());
 		assertEquals("SocketMessage["+ pc1.getIPAddress() + ":49152->" + pc2.getIPAddress() + ":80]", item.message());
 		System.out.println("Request received by server:\n[" + lastRequest + "]");

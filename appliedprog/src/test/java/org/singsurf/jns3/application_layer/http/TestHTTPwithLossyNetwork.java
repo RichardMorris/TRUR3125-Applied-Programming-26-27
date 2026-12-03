@@ -178,7 +178,9 @@ class TestHTTPwithLossyNetwork {
 		pc1.getTerminal().quite = true;
 		tcp1.setWindowSize((short) 1024);
 		tcp2.setWindowSize((short) 1024);
+		Jns3Logger.println();
 		Jns3Logger.clearLog();
+		System.out.println("Request page /table.html");
 		http1.requestPage(pc2.getIPAddress(), "/table.html");
 		Jns3Logger.println();
 
