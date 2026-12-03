@@ -150,13 +150,18 @@ public class UDPDatagram implements ProtocolContainer {
 
 
 	public String toString() {
-		return "UDPDatagram [sourcePort=" + sourcePort + ", destinationPort=" + destinationPort + ", length=" + length
-				+ ", checksum=" + String.format("0x%04X", checksum) + ", contents=" + new String(contents) + "]";
+		return "UDPDatagram [srcPort=" + Short.toUnsignedInt(sourcePort) 
+			+ ", destPort=" + Short.toUnsignedInt(destinationPort)
+			+ ", length=" + length
+			+ ", checksum=" + String.format("0x%04X", checksum) 
+			+ ", contents=" + new String(contents) + "]";
 	}
 
 	public String toHeaderString() {
-		return "UDPDatagram[srcPort=" + sourcePort + ", destPort=" + destinationPort + ", len=" + length
-			+ ", check=" + String.format("0x%04X", checksum) + "]";
+		return "UDPDatagram[srcPort=" + Short.toUnsignedInt(sourcePort)
+		+ ", destPort=" + Short.toUnsignedInt(destinationPort)
+		+ ", len=" + length
+		+ ", check=" + String.format("0x%04X", checksum) + "]";
 	}
 
 	// Getters

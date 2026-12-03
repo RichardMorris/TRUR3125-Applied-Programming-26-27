@@ -28,7 +28,7 @@ class TestTCPDatagram {
 				0, 0, (byte) 0, (short) 0,
 				message.getBytes(), pseudo);
 		
-		var expectedHeader = "TCPDatagram[srcPort=1234, destPort=5678, seqNum=0, ackNum=0, DO=0x50, flags=NONE, WS=0, "
+		var expectedHeader = "TCPSegment[srcPort=1234, destPort=5678, seqNum=0, ackNum=0, DO=0x50, flags=NONE, WS=0, "
 				+ "checksum=" + String.format("0x%04X", datagram.getChecksum()) 
 				+ ", UP=0, contents=11]";
 		assertEquals(expectedHeader, datagram.toHeaderString());
@@ -58,7 +58,7 @@ class TestTCPDatagram {
 		datagram.setACK(true);
 		assertTrue(datagram.isValid());
 		
-		var expectedHeader = "TCPDatagram[srcPort=1234, destPort=5678, seqNum=0, ackNum=0, DO=0x50, flags=SYN-ACK, WS=0, "
+		var expectedHeader = "TCPSegment[srcPort=1234, destPort=5678, seqNum=0, ackNum=0, DO=0x50, flags=SYN-ACK, WS=0, "
 				+ "checksum=" + String.format("0x%04X", datagram.getChecksum()) 
 				+ ", UP=0, contents=11]";
 		assertEquals(expectedHeader, datagram.toHeaderString());
@@ -76,7 +76,7 @@ class TestTCPDatagram {
 		datagram.setRST(true);
 		datagram.setPSH(true);
 		
-		var expectedHeader2 = "TCPDatagram[srcPort=1234, destPort=5678, seqNum=0, ackNum=0, DO=0x50, flags=FIN-RST-PSH, WS=0, "
+		var expectedHeader2 = "TCPSegment[srcPort=1234, destPort=5678, seqNum=0, ackNum=0, DO=0x50, flags=FIN-RST-PSH, WS=0, "
 				+ "checksum=" + String.format("0x%04X", datagram.getChecksum()) 
 				+ ", UP=0, contents=11]";
 		assertEquals(expectedHeader2, datagram.toHeaderString());
@@ -102,7 +102,7 @@ class TestTCPDatagram {
 		datagram.setPSH(true);
 		datagram.setACK(true);
 		
-		var expectedHeader = "TCPDatagram[srcPort=1234, destPort=5678, seqNum=0, ackNum=0, DO=0x50, flags=PSH-ACK, WS=0, "
+		var expectedHeader = "TCPSegment[srcPort=1234, destPort=5678, seqNum=0, ackNum=0, DO=0x50, flags=PSH-ACK, WS=0, "
 				+ "checksum=" + String.format("0x%04X", datagram.getChecksum()) 
 				+ ", UP=0, contents=11]";
 		assertEquals(expectedHeader, datagram.toHeaderString());

@@ -468,7 +468,7 @@ class TestToStringVisitor {
 		
 		assertEquals(46, lines.length);
 		assertEquals(fragments.get(1).toHeaderString(), lines[0]);
-		assertEquals("  !TCPDatagram(fragment)", lines[1]);
+		assertEquals("  !TCPSegment(fragment)", lines[1]);
 		assertEquals("    ", lines[2]);
 		assertEquals("    0xFF18 -231\r", lines[3]);
 		assertEquals("    0xFF19 -230\r", lines[4]);

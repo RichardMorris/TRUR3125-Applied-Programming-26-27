@@ -172,7 +172,8 @@ public class TCPSegment implements ProtocolContainer {
 	
 	@Override
 	public String toString() {
-		return "TCPDatagram[srcPort=" + srcPort + ", destPort=" + destPort
+		return "TCPSegment[srcPort=" + Short.toUnsignedInt(srcPort) + ","
+				+ " destPort=" + Short.toUnsignedInt(destPort)
 				+ ", seqNum=" + sequenceNumber + ", ackNum=" + acknowledgementNumber
 				+ ", DO=" + String.format("0x%02X", dataOffset) + ", "
 				+ "flags=" + flagsToString() + ", WS=" + windowSize 
