@@ -18,7 +18,7 @@ import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.TickedYRouter;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.CountingConnection;
-import org.singsurf.jns3.physical_layer.NBufferedConnection;
+import org.singsurf.jns3.physical_layer.DelayNConnection;
 import org.singsurf.jns3.physical_layer.TickedLossyConnection;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
@@ -158,7 +158,7 @@ class TestHTTPwithLossyNetwork {
 		var connection2 = new CountingConnection( 
 			yrouter1.getEndPoint(TickedYRouter.LEFT_PORT),
 			yrouter2.getEndPoint(TickedYRouter.LEFT_PORT));
-		var connection3 = new NBufferedConnection(11, 
+		var connection3 = new DelayNConnection(11, 
 				yrouter1.getEndPoint(TickedYRouter.RIGHT_PORT),
 				yrouter2.getEndPoint(TickedYRouter.RIGHT_PORT));
 		var connection4 = new CountingConnection(

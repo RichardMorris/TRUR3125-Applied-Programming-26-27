@@ -202,7 +202,7 @@ class TestTheInternet {
 		
 		Jns3Logger.clearLog();
 		IPFrameHandler.logMessages = true;
-		EthernetPacketSender.logMessages = true;
+		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.startCapture();
 		
 		
@@ -237,7 +237,7 @@ class TestTheInternet {
 		assertTrue(item4.message().startsWith(theInternet.getMACAddress().toString()));
 		
 		IPFrameHandler.logMessages = false;
-		EthernetPacketSender.logMessages = false;
+		EthernetPacketSender.LOG_MESSAGES = false;
 
 	}
 	
@@ -356,7 +356,7 @@ class TestTheInternet {
 		
 		Jns3Logger.clearLog();
 		IPFrameHandler.logMessages = true;
-		EthernetPacketSender.logMessages = true;
+		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.startCapture();
 		
 		
@@ -399,7 +399,7 @@ class TestTheInternet {
 		assertEquals(1, warning.size());
 		System.out.println("Warnings:\n"+warning.get(0));
 		IPFrameHandler.logMessages = false;
-		EthernetPacketSender.logMessages = false;
+		EthernetPacketSender.LOG_MESSAGES = false;
 
 	}
 
@@ -416,7 +416,7 @@ class TestTheInternet {
 		var destIP = new IPAddress(pc5pub.toString()+"23");
 		Jns3Logger.clearLog();
 		IPFrameHandler.logMessages = true;
-		EthernetPacketSender.logMessages = true;
+		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.startCapture();
 		
 		
@@ -454,7 +454,7 @@ class TestTheInternet {
 		assertEquals(1, warning.size());
 		System.out.println("Warnings:\n"+warning.get(0));
 		IPFrameHandler.logMessages = false;
-		EthernetPacketSender.logMessages = false;
+		EthernetPacketSender.LOG_MESSAGES = false;
 
 	}
 	
