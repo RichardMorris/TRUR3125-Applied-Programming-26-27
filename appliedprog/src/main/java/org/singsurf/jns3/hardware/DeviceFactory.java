@@ -7,9 +7,12 @@ import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.FrameChecker;
 import org.singsurf.jns3.data_link_layer.FrameFactory;
 import org.singsurf.jns3.data_link_layer.MACAddress;
+import org.singsurf.jns3.network_layer.DefaultPacketReceiver;
+import org.singsurf.jns3.network_layer.FragmentCombiner;
 import org.singsurf.jns3.network_layer.IPAddress;
 
 public class DeviceFactory {
+	static DeviceFactory instance = new DeviceFactory();
     List<MACAddress> macAddresses = new ArrayList<>();
     List<IPAddress> ipAddresses = new ArrayList<>();
     FrameFactory frameFactory = new FrameFactory();
@@ -54,8 +57,10 @@ public class DeviceFactory {
         IPAddress ip = createLocalIPAddress();
         var pc = new PC(name, mac, ip);
         // boot logic for the PC
+        pc.setPacketReceiver(new DefaultPacketReceiver(pc.getName()));
         pc.addFrameHandler(new FrameChecker(pc));
         pc.addFrameHandler(pc.getArpController());
+        pc.addFrameHandler(new FragmentCombiner(pc, pc.getPacketReceiver()));
         pc.addFrameHandler(new DefaultFrameHandler(pc));
         return pc;
     }
@@ -69,4 +74,8 @@ public class DeviceFactory {
         var hub = new Hub(name, numPorts);
         return hub;
     }
+
+	public static DeviceFactory getInstance() {
+		return instance;
+	}
 }
