@@ -154,12 +154,9 @@ Scenario: Large web page request, with a window size roughly three times the max
 Scenario: large webpage, through a network that delays some frames
 
 * Given: A network of two PC's with two TickedYRouter linked with a simple connection and a buffered connection.
-
 * When: PC1 requests a large page
 * Then: PC2 receives the request and replies with a large message broken into segments
 * Then: Segments are received in order, although some may be delayed.
-
-
 
 ## Specification
 
@@ -167,7 +164,7 @@ Scenario: large webpage, through a network that delays some frames
     * Its protocol number is 0x06
     * It provides reliable, ordered, and error-checked delivery of a stream of octets (bytes) between applications running on hosts communicating via an IP network.
 
-2. A `TCPDatagram` is contained inside an `IPPacket`
+2. A `TCPSegment` is contained inside an `IPPacket`
     * Its header contains
         * Source Port: 2 bytes
         * Destination Port: 2 bytes
@@ -195,6 +192,8 @@ Scenario: large webpage, through a network that delays some frames
         * Protocol number: 1 byte
         * TCP length: 2 bytes
 
+    ![TCP Segments](diagrams/week19_segments.png)
+
 3. An `HTTP GET Request` is an ASCII text encapsulated in a TCPDatagram.
     * The src port is 12345, the dest port is 80
     * The content is
@@ -206,7 +205,7 @@ Scenario: large webpage, through a network that delays some frames
         ```
 
 4. An `HTTP Response` is is an ASCII text encapsulated in (multiple) TCP Datagrams.
-    * The src port is 80, the dest port is 12345
+    * The src port is 80, the dest port is an assigned private port.
     * The content is
 
         ```text
@@ -276,7 +275,7 @@ Summary of socket creation.
 2. Creation of client socket on PC1 with IP 192.168.0.2
 3. Creation of private socket on PC2 to reply to PC1
 
-| No | Dev | Method       | Local IP | Local Port | remote IP | remote Port |
+| No | Dev | Method       | Local IP | Local Port | Remote IP | Remote Port |
 |----|-----|--------------|----------|------------|-----------|-------------|
 |  1 | PC2 | createSocket |          |            |           |             |
 |  1 | PC2 | bind         | 192...2  |         80 |           |             |
@@ -284,3 +283,7 @@ Summary of socket creation.
 |  2 | PC1 | createSocket |          |            |           |             |
 |  2 | PC1 | connect      | 192...1  |      49152 | 192...2   |          80 |
 |  3 | PC2 | accept       | 192...2  |         80 | 192...1   |       49152 |
+
+## Class Diagram
+
+![class diagram](diagrams/week19.png)
