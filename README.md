@@ -28,3 +28,11 @@ Each week is stored in a separate branch in the repo, so the evolution of the pr
 * Week 7 - An improved physical layer, allowing connections that can modify the data passing through.
   * See [Week 7](appliedprog/Week7.md)
   * Branch [wk7-physical-layer](https://github.com/RichardMorris/TRUR3125-Applied-Programming-26-27/tree/wk7-physical-layer)
+
+* Week 8 - Network layer, IPPackets, fragmentation and recombination.
+  * See [Week 8](appliedprog/Week8.md)
+  * Branch [wk8-network-layer](https://github.com/RichardMorris/TRUR3125-Applied-Programming-26-27/tree/wk8-network-layer)
+
+* Week 9 - Modelling time, allows rate limiting of connections and buffering of connections
+  * See [Week 9](appliedprog/Week9.md)
+  * Branch [wk9-time](https://github.com/RichardMorris/TRUR3125-Applied-Programming-26-27/tree/wk9-time)
