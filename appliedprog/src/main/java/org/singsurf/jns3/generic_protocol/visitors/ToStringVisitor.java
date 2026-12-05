@@ -1,5 +1,7 @@
 package org.singsurf.jns3.generic_protocol.visitors;
 
+import org.singsurf.jns3.application_layer.dns.DNSMessage;
+import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
@@ -200,4 +202,14 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 		return sb.toString();
 	}
 
+	@Override
+	public String visit(DNSProtocol dnsProtocol, DNSMessage dnsMessage) {
+		StringBuilder sb = new StringBuilder();
+		var lines = dnsMessage.toString().split("\n");
+		sb.append(lines[0]).append('\n');
+		for(int i = 1; i < lines.length; i++) {
+			sb.append(INDENT_STR).append(lines[i].trim()).append('\n');
+		}
+		return sb.toString();
+	}
 }

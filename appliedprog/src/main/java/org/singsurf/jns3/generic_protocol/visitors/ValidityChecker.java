@@ -2,6 +2,8 @@ package org.singsurf.jns3.generic_protocol.visitors;
 
 import java.util.Arrays;
 
+import org.singsurf.jns3.application_layer.dns.DNSMessage;
+import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
@@ -152,5 +154,10 @@ public class ValidityChecker extends AbstractVisitor<Boolean> {
 			}
 		}
 		return true; // no child protocols, so the datagram is well-formed
+	}
+
+	@Override
+	public Boolean visit(DNSProtocol dnsProtocol, DNSMessage dnsMessage) {
+		return dnsMessage.isValid();
 	}
 }

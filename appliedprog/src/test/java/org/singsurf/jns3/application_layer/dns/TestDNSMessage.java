@@ -9,10 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.hardware.DeviceFactory;
+import org.singsurf.jns3.hardware.HomeRouter;
 import org.singsurf.jns3.hardware.PC;
 
 class TestDNSMessage {
 	PC pc = DeviceFactory.getInstance().createPC("PC1");
+	HomeRouter router = DeviceFactory.getInstance().createHomeRouter("Router1");
 
 	@BeforeEach
 	void setUp() throws Exception {
@@ -85,7 +87,6 @@ class TestDNSMessage {
 		assertEquals(domainStr, question.name().toString());
 		assertEquals(DNSMessage.TYPE_A, question.type());
 		assertEquals(DNSMessage.CLASS_IN, question.cls());
-
 	}
 
 }

@@ -1,5 +1,7 @@
 package org.singsurf.jns3.generic_protocol;
 
+import org.singsurf.jns3.application_layer.dns.DNSMessage;
+import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
@@ -34,5 +36,6 @@ public interface ProtocolVisitor<R> {
 	R visit(UDPProtocol protocol, UDPDatagram datagram);
 	R visit(DHCPProtocol protocol, DHCPMessage message);
 	R visit(TCPProtocol protocol, TCPSegment segment);
+	R visit(DNSProtocol dnsProtocol, DNSMessage dnsMessage);
 
 }

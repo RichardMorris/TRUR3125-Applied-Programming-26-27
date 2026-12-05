@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.application_layer.ChatApplication;
+import org.singsurf.jns3.application_layer.dns.DNSMessage;
+import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
 import org.singsurf.jns3.application_layer.http.HTTPServer;
 import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
@@ -474,6 +476,28 @@ class TestToStringVisitor {
 		assertEquals("    0xFF19 -230\r", lines[4]);
 		assertEquals("    0xFF41 -190\r", lines[44]);
 		assertEquals("    0xFF4", lines[45]);	
+	}
+
+	@Test
+	void A_query_inside_a_packet() {
+		String domainStr = "en.wikipedia.org";
+		var msg = DNSMessage.createAQuery(pc1,domainStr);
+
+		var datagram = new UDPDatagram((short) 1234, 
+				DNSProtocol.DNS_PORT, 
+				msg.getBytes());
+		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+
+		String result = visitor.toString(packet);
+		System.out.println(result);
+		
+		StringBuilder expected = new StringBuilder();
+		expected.append(packet.toHeaderString()).append("\n");
+		expected.append("  ").append(datagram.toHeaderString()).append("\n");
+		expected.append("    ").append(msg.toHeaderString()).append("\n");
+		expected.append("      ").append(msg.getQuestion(0).toString()).append("\n");
+
+		assertEquals(expected.toString(), result);
 	}
 
 }

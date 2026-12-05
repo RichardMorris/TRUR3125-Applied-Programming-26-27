@@ -1,6 +1,8 @@
 package org.singsurf.jns3.application_layer.dns;
+import java.util.Arrays;
+import java.util.List;
+
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
-import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 
 public class DNSMessage implements ProtocolContainer {
@@ -22,7 +24,7 @@ public class DNSMessage implements ProtocolContainer {
 	short numAdd;
 	Question[] questions;
 	
-	record Question(DomainName name, short type, short cls) {
+	public record Question(DomainName name, short type, short cls) {
 		Question(DomainName name) {
 			this(name, TYPE_A, CLASS_IN);
 		}
@@ -215,7 +217,7 @@ public class DNSMessage implements ProtocolContainer {
 	}
 
 
-	public static DNSMessage fromBytes(PC pc, byte[] actualBytes) {
+	public static DNSMessage fromBytes(ProtocolDevice device, byte[] actualBytes) {
 		var msg = new DNSMessage();
 		msg.id = (short) (((actualBytes[0] & 0xFF) << 8) | (actualBytes[1] & 0xFF));
 		msg.flags = (short) (((actualBytes[2] & 0xFF) << 8) | (actualBytes[3] & 0xFF));
@@ -227,7 +229,7 @@ public class DNSMessage implements ProtocolContainer {
 		msg.questions = new Question[msg.numQuest];
 		int offset = 12;
 		for (int i = 0; i < msg.numQuest; i++) {
-			DomainName domain = DomainName.fromBytes(pc, actualBytes, offset);
+			DomainName domain = DomainName.fromBytes(device, actualBytes, offset);
 			if (domain == null) {
 				return null;
 			}
@@ -240,5 +242,11 @@ public class DNSMessage implements ProtocolContainer {
 		}
 
 		return msg;
+	}
+
+
+
+	public List<Question> getQuestions() {
+		return Arrays.asList(questions);
 	}
 }

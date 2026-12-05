@@ -3,6 +3,7 @@ package org.singsurf.jns3.hardware;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
@@ -158,6 +159,10 @@ public class DeviceFactory {
         DHCPProtocol dhcpProtocol = new DHCPProtocol(pc, false);
 		udpProtocol.register(dhcpProtocol);
         pc.addProtocol(dhcpProtocol);
+        
+        DNSProtocol dnsProtocol = new DNSProtocol(pc);
+        udpProtocol.register(dnsProtocol);
+        pc.addProtocol(dnsProtocol);
 
         TCPProtocol tcpProtocol = new TCPProtocol(pc);
         ipProtocol.register(tcpProtocol);
