@@ -1,6 +1,7 @@
 package org.singsurf.jns3.generic_protocol;
 
 import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.transport_layer.PortAddr;
 
 /**
  * A generic protocol socket interface for sending and receiving datagrams.
@@ -8,6 +9,8 @@ import org.singsurf.jns3.network_layer.IPAddress;
  * @param <T> The type of datagram that this socket can send and receive.
  */
 public interface ProtocolSocket<T> {
+
+	enum State {CLOSED, OPEN, HANGUP}
 
 	/**
 	 * Sends a datagram through the socket.
@@ -36,8 +39,24 @@ public interface ProtocolSocket<T> {
 
 	String getName();
 
-	short getPort();
+	short getLocalPort();
 
-	IPAddress getAddress();
+	IPAddress getLocalAddress();
+
+	void connect(IPAddress ip, short port);
+
+	void setLocalAddress(IPAddress localAddress);
+	
+	void setLocalPort(short localPort);
+	
+	void setRemoteAddress(IPAddress remoteAddress);
+	
+	void setRemotePort(short remotePort);
+
+	void setState(State state);
+
+	PortAddr getRemotePortAddr();
+
+	PortAddr getLocalPortAddr();
 
 }

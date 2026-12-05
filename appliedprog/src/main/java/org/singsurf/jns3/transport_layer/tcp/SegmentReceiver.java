@@ -4,7 +4,7 @@ import java.util.Random;
 
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
-import org.singsurf.jns3.transport_layer.tcp.TCPProtocol.PortAddr;
+import org.singsurf.jns3.transport_layer.PortAddr;
 
 /**
  * Receives TCP segments from the {@link TCPProtocol} and dispatches them to the appropriate

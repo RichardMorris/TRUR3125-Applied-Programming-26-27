@@ -8,6 +8,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.transport_layer.AddressQuartet;
 
 /**
  * A hosts view of a TCP channel between ports on two devices.

@@ -25,4 +25,6 @@ public interface UpperSocketPort<T extends ProtocolContainer> {
 	 */
 	List<LowerSocketAdapter<T>> getChildProtocols();
 
+	public short getNewPrivatePort();
+
 }

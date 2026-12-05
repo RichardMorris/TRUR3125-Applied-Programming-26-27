@@ -4,6 +4,7 @@ import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.OnesComplementNumber;
+import org.singsurf.jns3.transport_layer.AddressQuartet;
 
 public class TCPSegment implements ProtocolContainer {
 	public static final byte FLAG_FIN = 0x01;

@@ -3,7 +3,8 @@ package org.singsurf.jns3.transport_layer.tcp;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
-import org.singsurf.jns3.transport_layer.tcp.TCPProtocol.PortAddr;
+import org.singsurf.jns3.transport_layer.AddressQuartet;
+import org.singsurf.jns3.transport_layer.PortAddr;
 
 /**
  * A message that can be sent or received through a TCPSocket.

@@ -8,20 +8,22 @@ import org.singsurf.jns3.generic_protocol.SocketFactory;
  */
 public class UDPSocketFactory implements SocketFactory<UDPDatagram> {
 	UDPController udpController;
+	UDPProtocol udpProtocol;
 	
 	UDPSocketFactory(UDPProtocol udpProtocol) {
 		super();
+		this.udpProtocol = udpProtocol;
 		this.udpController = udpProtocol.udpController;
 	}
 
 	@Override
 	public DatagramSocket createSocket(String name) {
-		return new DatagramSocket(name, udpController);
+		return new DatagramSocket(udpProtocol);
 	}
 
 	@Override
 	public DatagramSocket createSocket(String name, ProtocolReceiver<UDPDatagram> receiver) {
-		return new DatagramSocket(name, udpController, receiver);
+		return new DatagramSocket(udpProtocol, receiver);
 	}
 
 }

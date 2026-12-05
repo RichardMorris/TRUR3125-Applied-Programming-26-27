@@ -80,7 +80,7 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 	 */
 	public void removeHost(IPAddress ipAddress) {
 		for(DatagramSocket socket : sockets) {
-			if(socket.getPort() == PRIVATE_PORT && socket.getAddress().equals(ipAddress)) {
+			if(socket.getLocalPort() == PRIVATE_PORT && socket.getLocalAddress().equals(ipAddress)) {
 				sockets.remove(socket);
 				socket.close();
 			}
@@ -123,7 +123,7 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 		if(echo)
 			terminal.display(pc.getName() + " says: " + message);
 		for(ProtocolSocket<UDPDatagram> socket : sockets) {
-			if(socket.getPort() == PRIVATE_PORT) {
+			if(socket.getLocalPort() == PRIVATE_PORT) {
 //				Jns3Logger.logInfo("ChatApplication", "Sending private message to " + socket);
 				socket.send(new UDPDatagram(PRIVATE_PORT, PRIVATE_PORT, message.getBytes()));
 			}

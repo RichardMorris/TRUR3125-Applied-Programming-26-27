@@ -13,6 +13,7 @@ import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
@@ -68,8 +69,8 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 */
 	void createServerSocket() {
 		var socket = socketFactory.createSocket(device.getName() + "-HTD"); //$NON-NLS-1$
-		socket.bind(device.getIPAddress(), PUBLIC_PORT);
-		socket.listen();
+		socket.bind(device.getIPAddress(), PUBLIC_PORT, socket);
+		socket.listen(socket);
 		sockets.add(socket);
 	}
 
@@ -88,7 +89,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 				continue; // Skip sockets that are closing
 			}
 			
-			if(!IPProtocol.ANY_ADDRESS.equals(socket.getAddress())) {
+			if(!IPProtocol.ANY_ADDRESS.equals(socket.getLocalAddress())) {
 				if(!socket.isEmpty()) {
 					Jns3Logger.logError(name, "Incoming messages on non listerning sockets not yet implemented: " + socket);
 				}
@@ -105,12 +106,12 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 				requests.add(lastRequest);
 				var responseStr = parseRequest(lastRequest);
 				responses.add(new String(responseStr));
-				var privateSocket = socket.accept(datagram.getSrcIP(),datagram.getSrcPort());
+				var privateSocket = (TCPSocket) socket.accept(datagram.getSrcIP(),datagram.getSrcPort());
 				privateSocket.send(responseStr);
 				sockets.add(privateSocket);
 			}
 		}
-		for(var socket : toRemove) {
+		for(PolledSocket<SocketMessage> socket : toRemove) {
 			sockets.remove(socket);
 			socket.close();
 		}

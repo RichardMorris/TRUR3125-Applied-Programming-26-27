@@ -122,9 +122,9 @@ public class UDPController implements PacketHandler, NamedDevice {
 	}
 
 	void unbind(ProtocolSocket<UDPDatagram> datagramSocket) {
-		var table = bindings.get(datagramSocket.getAddress());
+		var table = bindings.get(datagramSocket.getLocalAddress());
 		if(table != null) {
-			table.remove(datagramSocket.getPort());
+			table.remove(datagramSocket.getLocalPort());
 		}		
 	}
 

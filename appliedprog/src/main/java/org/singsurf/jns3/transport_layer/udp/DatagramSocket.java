@@ -1,10 +1,12 @@
 package org.singsurf.jns3.transport_layer.udp;
 
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.generic_protocol.PolledSocket;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.transport_layer.AddressQuartet;
+import org.singsurf.jns3.transport_layer.PolledSocket;
+import org.singsurf.jns3.transport_layer.PortAddr;
 
 /**
  * A socket that can be used by applications
@@ -18,20 +20,20 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 	
 	
 	
-	DatagramSocket(String name, UDPController udpController) {
-		super(name);
-		this.udpController = udpController;
+	DatagramSocket(UDPProtocol protocol) {
+		super(protocol);
+		this.udpController = protocol.udpController;
 	}
 
-	public DatagramSocket(String name, UDPController udpController, 
+	public DatagramSocket(UDPProtocol protocol, 
 			ProtocolReceiver<UDPDatagram> receiver) {
-		super(name, receiver);
-		this.udpController = udpController;
+		super(protocol, receiver);
+		this.udpController = protocol.udpController;
 	}
 
 	@Override 
 	public String toString() {
-		return "DatagramSocket ["+name+" " + getAddress() + ":" + port + "]";
+		return "DatagramSocket ["+name+" " + getLocalAddress() + ":" + port + "]";
 	}
 
 	public void send(UDPDatagram datagram) {
@@ -62,6 +64,30 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 		port = boundPort;
 		address = ip;
 		udpController.bind(ip, boundPort, this);
+	}
+
+	@Override
+	public void connect(IPAddress ip, short port) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public AddressQuartet getAddressQuartet() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public PortAddr getLocalPortAddr() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public PortAddr getRemotePortAddr() {
+		// TODO Auto-generated method stub
+		return null;
 	}
 	
 }

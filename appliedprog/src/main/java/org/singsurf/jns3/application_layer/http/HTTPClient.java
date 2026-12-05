@@ -10,8 +10,10 @@ import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
+import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
@@ -75,10 +77,10 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 				}
 			}
 		}
-		for(var socket : toClose) {
+		for(PolledSocket<SocketMessage> socket : toClose) {
 			socket.close();
 		}
-		for(var socket : toRemove) {
+		for(NamedDevice socket : toRemove) {
 			sockets.remove(socket);
 		}
 	}

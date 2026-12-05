@@ -12,32 +12,33 @@ import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.generic_protocol.ProtocolSender;
+import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
-import org.singsurf.jns3.generic_protocol.UpperSocketPort;
+import org.singsurf.jns3.generic_protocol.SocketProtocol;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketSender;
+import org.singsurf.jns3.transport_layer.AddressQuartet;
+import org.singsurf.jns3.transport_layer.PolledSocket;
+import org.singsurf.jns3.transport_layer.PortAddr;
 import org.singsurf.jns3.transport_layer.tcp.TransmissionControlBlock.State;
 
-public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
+public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProtocol<SocketMessage> {
 	public static final byte TCP_PROTOCOL = 0x06;
 
 	String name;
-	ProtocolDevice device;
+	public ProtocolDevice device;
 	short windowSize = 2048;
 	int resendingTimeout = 10;
 
-	TCPSocketFactory socketFactory;
+	public TCPSocketFactory socketFactory;
 	List<LowerSocketAdapter<SocketMessage>> childProtocols = new ArrayList<>();
 	PacketSender sender;
 	Map<PortAddr, TCPSocket> bindings = new HashMap<>();
 	Map<PortAddr, TCPSocket> listeners = new HashMap<>();
-	//Map<IPAddress,Map<Short, TCPSocket>> bindings = new HashMap<>();
 	TCPPacketHandler packetHandler;
-	
-	public record PortAddr(IPAddress ip, short port) {}
 	
 	Map<PortAddr, TransmissionControlBlock> channels = new HashMap<>();
 	
@@ -56,10 +57,10 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * Opens the socket, adding it to the bindings table.
 	 * @param tcpSocket
 	 */
-	void open(TCPSocket tcpSocket) {
+	public void open(ProtocolSocket<SocketMessage> tcpSocket) {
 		var portAddr = tcpSocket.getRemotePortAddr();
 		Jns3Logger.logInfo(getName(), "Binding socket " + tcpSocket);
-		bindings.put(portAddr, tcpSocket);
+		bindings.put(portAddr, (TCPSocket) tcpSocket);
 	}
 	
 	/**
@@ -67,9 +68,10 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * Adds the socket to the listeners table.
 	 * @param tcpSocket
 	 */
-	void listen(TCPSocket tcpSocket) {
+	@Override
+	public void listen(ProtocolSocket<SocketMessage> tcpSocket) {
 		var portAddr = tcpSocket.getLocalPortAddr();
-		listeners.put(portAddr, tcpSocket);
+		listeners.put(portAddr, (TCPSocket) tcpSocket);
 	}
 
 
@@ -105,7 +107,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param msg The SocketMessage to be received and dispatched.
 	 */
 	void receive(SocketMessage msg) {
-		var sock = findSocket(msg.getAddressQuartet().fliped());
+		PolledSocket<SocketMessage> sock = findSocket(msg.getAddressQuartet().fliped());
 		if(sock != null) {
 			sock.receive(msg);
 		} else {
@@ -124,7 +126,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 				return;
 			}
 			Jns3Logger.logInfo(getName(), "TCB Closing state for " + tcb.state);
-			tcpSocket.state = TCPSocket.State.CLOSED;
+			tcpSocket.setState(ProtocolSocket.State.CLOSED);
 			if(tcb.state == State.CLOSE_WAIT) {
 				tcb.sendFinAck();
 			} else if(tcb.state == State.TIME_WAIT) {
@@ -149,8 +151,8 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * Unlinks the socket from the bindings or listeners table.
 	 * @param socket the socket to be unlinked.
 	 */
-	void unlink(TCPSocket socket) {
-		if(socket.getAddress().equals(IPProtocol.ANY_ADDRESS)) {
+	void unlink(PolledSocket<SocketMessage> socket) {
+		if(socket.getLocalAddress().equals(IPProtocol.ANY_ADDRESS)) {
 			var sock = listeners.remove(socket.getLocalPortAddr());
 			if(sock == null) {
 				Jns3Logger.logError(getName(), "Unlisten failed for " + socket);
@@ -205,7 +207,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 */
 	public void finished(AddressQuartet quartet) {
 		var sock = findSocket(quartet);
-		sock.state = TCPSocket.State.CLOSED;
+		sock.setState(TCPSocket.State.CLOSED);
 		unlink(sock);
 		closeChannel(quartet);
 	}
@@ -279,6 +281,19 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	public Map<PortAddr, TransmissionControlBlock> getChannels() {
 		return channels;
+	}
+
+
+
+
+	@Override
+	public IPAddress getIPAddress() {
+		return device.getIPAddress();
+	}
+
+	@Override
+	public ProtocolSocket<SocketMessage> createSocket(String string) {
+		return socketFactory.createSocket(string);
 	}
 
 
