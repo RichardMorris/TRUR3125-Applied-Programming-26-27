@@ -53,6 +53,12 @@ public class DomainName {
 		System.arraycopy(bytes, 0, result, 2, bytes.length);
 		return result;
 	}
+	
+	@Override
+	public String toString() {
+		return name;
+	}
+	
 	static DomainName fromString(ProtocolDevice device,String name) {
 		if (name == null ) {
 			Jns3Logger.logError(device.getName(), "Domain name is null");
@@ -71,5 +77,38 @@ public class DomainName {
 			return null;
 		}
 		return new DomainName(name.toLowerCase());
+	}
+	
+	static DomainName fromBytes(ProtocolDevice device, byte[] bytes, int offset) {
+		if (bytes == null || bytes.length == 0) {
+			Jns3Logger.logError(device.getName(), "Domain name bytes are null or empty");
+			return null;
+		}
+		if (offset < 0 || offset >= bytes.length) {
+			Jns3Logger.logError(device.getName(), "Offset is out of bounds");
+			return null;
+		}
+		if(bytes.length - offset < 1) {
+			Jns3Logger.logError(device.getName(), "Not enough bytes to read domain name");
+			return null;
+		}
+		StringBuilder nameBuilder = new StringBuilder();
+		int index = offset;
+		while (index < bytes.length) {
+			int length = bytes[index++] & 0xFF; // get the length of the label
+			if (length == 0) {
+				break; // end of domain name
+			}
+			if (index + length > bytes.length) {
+				Jns3Logger.logError(device.getName(), "Domain name bytes are invalid");
+				return null;
+			}
+			if (nameBuilder.length() > 0) {
+				nameBuilder.append('.');
+			}
+			nameBuilder.append(new String(bytes, index, length));
+			index += length;
+		}
+		return fromString(device, nameBuilder.toString());
 	}
 }

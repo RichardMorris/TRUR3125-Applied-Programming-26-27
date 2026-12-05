@@ -1,0 +1,252 @@
+package org.singsurf.jns3.application_layer.dns;
+import org.singsurf.jns3.generic_protocol.ProtocolContainer;
+import org.singsurf.jns3.hardware.PC;
+import org.singsurf.jns3.hardware.ProtocolDevice;
+
+public class DNSMessage implements ProtocolContainer {
+	public static final short TYPE_A = 1;
+	public static final short TYPE_NS = 2;
+	public static final short TYPE_CNAME = 5;
+	public static final short TYPE_SOA = 6;
+	
+	public static final short CLASS_IN = 1;
+	
+	public static final short OPCDOE_QUERY = 0;
+	public static final short RCODE_NOERROR = 0;
+	
+	short id;
+	short flags;
+	short numQuest;
+	short numAns;
+	short numAuth;
+	short numAdd;
+	Question[] questions;
+	
+	record Question(DomainName name, short type, short cls) {
+		Question(DomainName name) {
+			this(name, TYPE_A, CLASS_IN);
+		}
+		
+		Question(DomainName name, short type) {
+			this(name, type, CLASS_IN);
+		}
+		
+		byte[] toBytes() {
+			byte[] nameBytes = name.toBytes();
+			byte[] result = new byte[nameBytes.length + 4];
+			System.arraycopy(nameBytes, 0, result, 0, nameBytes.length);
+			result[nameBytes.length] = (byte) ((type >> 8) & 0xFF);
+			result[nameBytes.length + 1] = (byte) (type & 0xFF);
+			result[nameBytes.length + 2] = (byte) ((cls >> 8) & 0xFF);
+			result[nameBytes.length + 3] = (byte) (cls & 0xFF);
+			return result;
+		}
+
+		@Override
+		public String toString() {
+			return String.format("Question[name=%s, type=%s, class=%s]", 
+					name.toString(), typeToString(type), classToString(cls));
+		}
+
+	}
+	
+	public DNSMessage(Question question) {
+		
+		this.id = (short) (Math.random() * 0xFFFF);
+		this.flags = 0x0100; // standard query
+		this.numQuest = 1;
+		this.numAns = 0;
+		this.numAuth = 0;
+		this.numAdd = 0;
+		this.questions = new Question[] { question };
+	}
+
+
+
+	private DNSMessage() {
+	}
+
+	@Override
+	public byte[] getBytes() {
+		byte[][] questBytes = new byte[questions.length][];
+		int totalLength = 12; // header length
+		for (int i = 0; i < questions.length; i++) {
+			questBytes[i] = questions[i].toBytes();
+			totalLength += questBytes[i].length;
+		}
+		byte[] result = new byte[totalLength];
+		result[0] = (byte) ((id >> 8) & 0xFF);
+		result[1] = (byte) (id & 0xFF);
+		result[2] = (byte) ((flags >> 8) & 0xFF);
+		result[3] = (byte) (flags & 0xFF);
+		result[4] = (byte) ((numQuest >> 8) & 0xFF);
+		result[5] = (byte) (numQuest & 0xFF);
+		result[6] = (byte) ((numAns >> 8) & 0xFF);
+		result[7] = (byte) (numAns & 0xFF);
+		result[8] = (byte) ((numAuth >> 8) & 0xFF);
+		result[9] = (byte) (numAuth & 0xFF);
+		result[10] = (byte) ((numAdd >> 8) & 0xFF);
+		result[11] = (byte) (numAdd & 0xFF);
+		int offset = 12;
+		for (int i = 0; i < questions.length; i++) {
+			System.arraycopy(questBytes[i], 0, result, offset, questBytes[i].length);
+			offset += questBytes[i].length;
+		}
+		return result;
+	}
+
+
+	@Override
+	public byte[] getContents() {
+		return new byte[0];
+	}
+
+
+	@Override
+	public boolean isValid() {
+		return true;
+	}
+
+
+	@Override
+	public String toHeaderString() {
+		return String.format("DNSMessage[id=%d, flags=0x%04X, numQuest=%d, numAns=%d, numAuth=%d, numAdd=%d]", 
+				Short.toUnsignedInt(id), flags, numQuest, numAns, numAuth, numAdd);
+	}
+
+	@Override
+	public String toString() {
+		StringBuilder sb = new StringBuilder();
+		sb.append(toHeaderString()).append("\n");
+		for (Question question : questions) {
+			sb.append("  ").append(question.toString()).append("\n");
+		}
+		return sb.toString();
+	}
+	
+	public static String typeToString(short type) {
+		if (type == TYPE_A) {
+			return "A";
+		} else if (type == TYPE_NS) {
+			return "NS";
+		} else if (type == TYPE_CNAME) {
+			return "CNAME";
+		} else if (type == TYPE_SOA) {
+			return "SOA";
+		} else {
+			return "UNKNOWN";
+		}
+	}
+	
+	private static String classToString(short cls2) {
+		if (cls2 == CLASS_IN) {
+			return "IN";
+		} else {
+			return "UNKNOWN";
+		}
+	}
+
+	public short getId() {
+		return id;
+	}
+	
+	public boolean isResponse() {
+		return (flags & 0x8000) != 0;
+	}
+	
+	public byte getOpcode() {
+		return (byte) ((flags >> 11) & 0x0F);
+	}
+	
+	public boolean isAuthoritative() {
+		return (flags & 0x0400) != 0;
+	}
+	
+	public boolean isTruncated() {
+		return (flags & 0x0200) != 0;
+	}
+	
+	public boolean isRecursionDesired() {
+		return (flags & 0x0100) != 0;
+	}
+	
+	public boolean isRecursionAvailable() {
+		return (flags & 0x0080) != 0;
+	}
+	
+	public boolean isAuthenticatedData() {
+		return (flags & 0x0020) != 0;
+	}
+	
+	public boolean isCheckingDisabled() {
+		return (flags & 0x0010) != 0;
+	}
+	
+	public short getResponseCode() {
+		return (short) (flags & 0x000F);
+	}
+	
+	public short getNumQuestions() {
+		return numQuest;
+	}
+	
+	public short getNumAnswers() {
+		return numAns;
+	}
+	
+	public short getNumAuthorities() {
+		return numAuth;
+	}
+	
+	public short getNumAdditionals() {
+		return numAdd;
+	}
+	
+
+	public static DNSMessage createAQuery(ProtocolDevice device, String name) {
+		DomainName domain = DomainName.fromString(device, name);
+		Question question = new Question(domain, TYPE_A, CLASS_IN);
+		return new DNSMessage(question);
+	}
+
+
+	public short getFlags() {
+		return flags;
+	}
+
+
+	public Question getQuestion(int i) {
+		if (i < 0 || i >= questions.length) {
+			return null;
+		}
+		return questions[i];
+	}
+
+
+	public static DNSMessage fromBytes(PC pc, byte[] actualBytes) {
+		var msg = new DNSMessage();
+		msg.id = (short) (((actualBytes[0] & 0xFF) << 8) | (actualBytes[1] & 0xFF));
+		msg.flags = (short) (((actualBytes[2] & 0xFF) << 8) | (actualBytes[3] & 0xFF));
+		msg.numQuest = (short) (((actualBytes[4] & 0xFF) << 8) | (actualBytes[5] & 0xFF));
+		msg.numAns = (short) (((actualBytes[6] & 0xFF) << 8) | (actualBytes[7] & 0xFF));
+		msg.numAuth = (short) (((actualBytes[8] & 0xFF) << 8) | (actualBytes[9] & 0xFF));
+		msg.numAdd = (short) (((actualBytes[10] & 0xFF) << 8) | (actualBytes[11] & 0xFF));
+		
+		msg.questions = new Question[msg.numQuest];
+		int offset = 12;
+		for (int i = 0; i < msg.numQuest; i++) {
+			DomainName domain = DomainName.fromBytes(pc, actualBytes, offset);
+			if (domain == null) {
+				return null;
+			}
+			offset += domain.toBytes().length;
+			short type = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
+			offset += 2;
+			short cls = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
+			offset += 2;
+			msg.questions[i] = new Question(domain, type, cls);
+		}
+
+		return msg;
+	}
+}

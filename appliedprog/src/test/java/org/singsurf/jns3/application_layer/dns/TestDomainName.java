@@ -27,6 +27,7 @@ class TestDomainName {
 		assertEquals("en", domainName.getLabels().get(0).toString());
 		assertEquals("wikipedia", domainName.getLabels().get(1).toString());
 		assertEquals("org", domainName.getLabels().get(2).toString());
+		assertEquals("en.wikipedia.org", domainName.toString());
 		
 		byte[] expectedBytes = new byte[] { 2, 'e', 'n', 9, 'w', 'i', 'k', 'i', 'p', 'e', 'd', 'i', 'a', 3, 'o', 'r', 'g', 0 };
 		assertArrayEquals(expectedBytes, domainName.toBytes());
