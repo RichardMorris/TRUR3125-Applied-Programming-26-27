@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
@@ -43,6 +44,7 @@ public abstract class ProtocolDevice implements AddressableDevice {
 	UDPProtocol udpProtocol;
 	DHCPProtocol dhcpProtocol;
 	TCPProtocol tcpProtocol;
+	DNSProtocol dnsProtocol;
 
 	public ProtocolDevice(String name, 
 			MACAddress macAddress, IPAddress ipAddress,
@@ -76,6 +78,7 @@ public abstract class ProtocolDevice implements AddressableDevice {
 		case UDPProtocol udpp -> udpProtocol = udpp;
 		case DHCPProtocol dhcpp -> dhcpProtocol = dhcpp;
 		case TCPProtocol tcpp -> tcpProtocol = tcpp;
+		case DNSProtocol dnsp -> dnsProtocol = dnsp;
 		default -> {}
 		}
 	}
@@ -126,6 +129,10 @@ public abstract class ProtocolDevice implements AddressableDevice {
 		return tcpProtocol;
 	}
 
+	public DNSProtocol getDNSProtocol() {
+		return dnsProtocol;
+	}
+	
 	@Override
 	public String getName() {
 	    return name;
