@@ -33,17 +33,17 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 
 	@Override 
 	public String toString() {
-		return "DatagramSocket ["+name+" " + getLocalAddress() + ":" + port + "]";
+		return "DatagramSocket ["+name+" " + getLocalAddress() + ":" + remotePort + "]";
 	}
 
 	public void send(UDPDatagram datagram) {
 		if(udpController == null) {
 			Jns3Logger.logError("DatagramSocket", "Socket is not bound to a controller");
 		}
-		if(address == null) {
+		if(remoteAddress == null) {
 			Jns3Logger.logError("DatagramSocket", "Socket is not bound to an address");
 		}
-		udpController.sendDatagram(address,port,datagram);
+		udpController.sendDatagram(remoteAddress,remotePort,datagram);
 	}
 
 	/**
@@ -61,8 +61,8 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 	 */
 	@Override
 	public void bind(IPAddress ip, short boundPort) {
-		port = boundPort;
-		address = ip;
+		remotePort = boundPort;
+		remoteAddress = ip;
 		udpController.bind(ip, boundPort, this);
 	}
 

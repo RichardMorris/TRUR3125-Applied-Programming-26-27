@@ -31,7 +31,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	public String toString() {
 		return "TCPSocket["+name+" "+state 
 				+" "+ localAddress + " : " +  Short.toUnsignedInt(localPort)
-				+", "+ getLocalAddress() + " : " +  Short.toUnsignedInt(port) + "]";
+				+", "+ getLocalAddress() + " : " +  Short.toUnsignedInt(remotePort) + "]";
 	}
 
 	/**
@@ -46,10 +46,10 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		if(tcpProtocol == null) {
 			Jns3Logger.logError(name, "Socket is not bound to a controller");
 		}
-		if(address == null) {
+		if(remoteAddress == null) {
 			Jns3Logger.logError(name, "Socket is not bound to an address");
 		}
-		var msg = new SocketMessage(localAddress, localPort, address, port, message.getBytes());
+		var msg = new SocketMessage(localAddress, localPort, remoteAddress, remotePort, message.getBytes());
 		Jns3Logger.logSend(name, msg.toHeaderString());
 		tcpProtocol.send(msg);
 	}
@@ -58,10 +58,10 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		if(tcpProtocol == null) {
 			Jns3Logger.logError(name, "Socket is not bound to a controller");
 		}
-		if(address == null) {
+		if(remoteAddress == null) {
 			Jns3Logger.logError(name, "Socket is not bound to an address");
 		}
-		var msg = new SocketMessage(localAddress, localPort, address, port, message);
+		var msg = new SocketMessage(localAddress, localPort, remoteAddress, remotePort, message);
 		Jns3Logger.logSend(name, msg.toHeaderString());
 		tcpProtocol.send(msg);
 	}

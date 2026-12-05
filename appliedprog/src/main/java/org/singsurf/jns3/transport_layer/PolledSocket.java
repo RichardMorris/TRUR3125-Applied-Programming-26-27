@@ -35,8 +35,8 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	protected final Queue<T> queue = new ArrayDeque<>();
 	protected final ProtocolReceiver<T> receiver;
 	protected final SocketProtocol<T> protocol;
-	protected short port;
-	protected IPAddress address;
+	protected short remotePort;
+	protected IPAddress remoteAddress;
 
 	protected IPAddress localAddress;
 
@@ -134,8 +134,8 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 		var privatePort = protocol.getNewPrivatePort();
 		localPort = privatePort;
 		localAddress = protocol.getIPAddress();
-		port = remotePort;
-		address = remoteAddress;
+		this.remotePort = remotePort;
+		this.remoteAddress = remoteAddress;
 		protocol.open(this);
 		state = ProtocolSocket.State.OPEN;
 		Jns3Logger.logInfo(name, "Socket connected " + this);
@@ -160,8 +160,8 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	 * via the {@link TCPProtocol#open(TCPSocket)} method.
 	 */
 	public void listen(ProtocolSocket<T> tcpSocket) {
-		port = 0;
-		address = IPProtocol.ANY_ADDRESS;
+		remotePort = 0;
+		remoteAddress = IPProtocol.ANY_ADDRESS;
 		protocol.listen(tcpSocket);
 		state = ProtocolSocket.State.OPEN;
 		Jns3Logger.logInfo(name, "Socket listen " + this);
@@ -194,7 +194,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 
 	@Override
 	public short getLocalPort() {
-		return port;
+		return remotePort;
 	}
 
 	public void setLocalPort(short localPort) {
@@ -203,7 +203,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 
 	@Override
 	public IPAddress getLocalAddress() {
-		return address;
+		return remoteAddress;
 	}
 
 	public void setLocalAddress(IPAddress localAddress) {
@@ -213,17 +213,17 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 
 	@Override
 	public void setRemoteAddress(IPAddress remoteAddress) {
-		this.address = remoteAddress;		
+		this.remoteAddress = remoteAddress;		
 	}
 
 	@Override
 	public void setRemotePort(short remotePort) {
-		this.port = remotePort;
+		this.remotePort = remotePort;
 	}
 
 
 	public PortAddr getRemotePortAddr() {
-		return new PortAddr(address, port);
+		return new PortAddr(remoteAddress, remotePort);
 	}
 
 	public PortAddr getLocalPortAddr() {
@@ -231,7 +231,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	}
 
 	public AddressQuartet getAddressQuartet() {
-		return new AddressQuartet(localAddress, localPort, address, port);
+		return new AddressQuartet(localAddress, localPort, remoteAddress, remotePort);
 	}
 
 	public boolean isClosed() {
