@@ -1,0 +1,201 @@
+package org.singsurf.jns3.application_layer.dns;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.hardware.DeviceFactory;
+import org.singsurf.jns3.hardware.PC;
+
+class TestDomainName {
+	PC pc = DeviceFactory.getInstance().createPC("PC1");
+	
+	@BeforeEach
+	void setUp() throws Exception {
+	}
+
+	@Test
+	void test_en_wikipedia_org() {
+		DomainName domainName = DomainName.fromString(pc, "en.wikipedia.org");
+		assertNotNull(domainName);
+		assertEquals(3, domainName.getLabels().size());
+		assertEquals("en", domainName.getLabels().get(0).toString());
+		assertEquals("wikipedia", domainName.getLabels().get(1).toString());
+		assertEquals("org", domainName.getLabels().get(2).toString());
+		
+		byte[] expectedBytes = new byte[] { 2, 'e', 'n', 9, 'w', 'i', 'k', 'i', 'p', 'e', 'd', 'i', 'a', 3, 'o', 'r', 'g', 0 };
+		assertArrayEquals(expectedBytes, domainName.toBytes());
+		
+		byte[] expectedLenBytes = new byte[] { 0, 18, 2, 'e', 'n', 9, 'w', 'i', 'k', 'i', 'p', 'e', 'd', 'i', 'a', 3, 'o', 'r', 'g', 0 };
+		assertArrayEquals(expectedLenBytes, domainName.toBytesWithLength());
+		
+	}
+
+	@Test
+	void test_a_dot_b() {
+		DomainName domainName = DomainName.fromString(pc, "a.b");
+		assertNotNull(domainName);
+		assertEquals(2, domainName.getLabels().size());
+		assertEquals("a", domainName.getLabels().get(0).toString());
+		assertEquals("b", domainName.getLabels().get(1).toString());
+		
+		byte[] expectedBytes = new byte[] { 1, 'a', 1, 'b', 0 };
+		assertArrayEquals(expectedBytes, domainName.toBytes());
+		
+		byte[] expectedLenBytes = new byte[] { 0, 5, 1, 'a', 1, 'b', 0 };
+		assertArrayEquals(expectedLenBytes, domainName.toBytesWithLength());
+		
+	}
+
+	@Test
+	void test_A_dot_B_is_lowercase() {
+		DomainName domainName = DomainName.fromString(pc, "A.B");
+		assertNotNull(domainName);
+		assertEquals(2, domainName.getLabels().size());
+		assertEquals("a", domainName.getLabels().get(0).toString());
+		assertEquals("b", domainName.getLabels().get(1).toString());
+		
+		byte[] expectedBytes = new byte[] { 1, 'a', 1, 'b', 0 };
+		assertArrayEquals(expectedBytes, domainName.toBytes());
+		
+		byte[] expectedLenBytes = new byte[] { 0, 5, 1, 'a', 1, 'b', 0 };
+		assertArrayEquals(expectedLenBytes, domainName.toBytesWithLength());
+		
+	}
+
+	@Test
+	void test_ab() {
+		DomainName domainName = DomainName.fromString(pc, "ab");
+		assertNotNull(domainName);
+		assertEquals(1, domainName.getLabels().size());
+		assertEquals("ab", domainName.getLabels().get(0).toString());
+		
+		byte[] expectedBytes = new byte[] { 2, 'a', 'b', 0 };
+		assertArrayEquals(expectedBytes, domainName.toBytes());
+		
+		byte[] expectedLenBytes = new byte[] { 0, 4, 2, 'a', 'b', 0 };
+		assertArrayEquals(expectedLenBytes, domainName.toBytesWithLength());
+		
+	}
+
+	@Test
+	void test_numeric() {
+		DomainName domainName = DomainName.fromString(pc, "en.wiki-0123.org");
+		assertNotNull(domainName);
+		assertEquals(3, domainName.getLabels().size());
+		assertEquals("en", domainName.getLabels().get(0).toString());
+		assertEquals("wiki-0123", domainName.getLabels().get(1).toString());
+		assertEquals("org", domainName.getLabels().get(2).toString());
+		
+		byte[] expectedBytes = new byte[] { 2, 'e', 'n', 9, 'w', 'i', 'k', 'i', '-', '0', '1', '2', '3', 3, 'o', 'r', 'g', 0 };
+		assertArrayEquals(expectedBytes, domainName.toBytes());
+	}
+
+	@Test
+	void test_invalid_domain_name() {
+		Jns3Logger.clearLog();
+		DomainName domainName = DomainName.fromString(pc, null);
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+		
+		Jns3Logger.clearLog();
+		domainName = DomainName.fromString(pc, "");
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+		
+		Jns3Logger.clearLog();
+		domainName = DomainName.fromString(pc, "invalid_domain_name");
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+
+		Jns3Logger.clearLog();
+		domainName = DomainName.fromString(pc, "invalid-.com");
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+
+		Jns3Logger.clearLog();
+		domainName = DomainName.fromString(pc, "0invalid.com");
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+
+		Jns3Logger.clearLog();
+		domainName = DomainName.fromString(pc, "-invalid.com");
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+
+		Jns3Logger.clearLog();
+		domainName = DomainName.fromString(pc, ".invalid.com");
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+
+		Jns3Logger.clearLog();
+		domainName = DomainName.fromString(pc, "invalid.com.");
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+
+		Jns3Logger.clearLog();
+		domainName = DomainName.fromString(pc, "invalid..com");
+		assertNull(domainName);
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+
+		Jns3Logger.clearLog();
+		StringBuilder longLabel = new StringBuilder();
+		for (char i = 'a'; i <= 'z'; i++) {
+			longLabel.append(i);
+		}
+		for (char i = 'A'; i <= 'Z'; i++) {
+			longLabel.append(i);
+		}
+		for (char i = '0'; i <= '9'; i++) {
+			longLabel.append(i);
+		}
+		longLabel.append('0'); // 63 characters
+		domainName = DomainName.fromString(pc, longLabel.toString() + ".com");
+		assertNotNull(domainName);
+		longLabel.append('1'); // 64 characters, which is invalid
+		domainName = DomainName.fromString(pc, longLabel.toString() + ".com");
+		Jns3Logger.println();
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+		
+		Jns3Logger.clearLog();
+		StringBuilder longDomain = new StringBuilder();
+		for (int i = 0; i < 10; i++) {
+			if (i > 0) {
+				longDomain.append('.');
+			}
+			for (char c = 'a'; c <= 'z'; c++) {
+				longDomain.append(c);
+			}
+		}
+		domainName = DomainName.fromString(pc, longDomain.toString());
+		assertNull(domainName);
+		assertEquals(1, Jns3Logger.size());
+		assertFalse(Jns3Logger.isErrorFree());
+		Jns3Logger.println();
+		Jns3Logger.clearLog();
+	}
+}
