@@ -125,25 +125,17 @@ public class DNSMessage implements ProtocolContainer {
 	}
 	
 	public static String typeToString(short type) {
-		if (type == TYPE_A) {
-			return "A";
-		} else if (type == TYPE_NS) {
-			return "NS";
-		} else if (type == TYPE_CNAME) {
-			return "CNAME";
-		} else if (type == TYPE_SOA) {
-			return "SOA";
-		} else {
-			return "UNKNOWN";
-		}
+		return switch (type) {
+			case TYPE_A -> "A";
+			case TYPE_NS -> "NS";
+			case TYPE_CNAME -> "CNAME";
+			case TYPE_SOA -> "SOA";
+			default -> "UNKNOWN";
+		};
 	}
 	
 	private static String classToString(short cls2) {
-		if (cls2 == CLASS_IN) {
-			return "IN";
-		} else {
-			return "UNKNOWN";
-		}
+		return cls2 == CLASS_IN ? "IN" : "UNKNOWN";
 	}
 
 	public short getId() {
