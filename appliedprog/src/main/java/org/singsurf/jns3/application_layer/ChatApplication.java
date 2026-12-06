@@ -25,7 +25,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
  */
 public class ChatApplication implements TickListener, LowerSocketAdapter<UDPDatagram> {
 	public static final short PUBLIC_PORT = 42;
-	public static final short PRIVATE_PORT = 43;
+	public static final short PRIVATE_PORT = 41;
 
 	ProtocolDevice pc;
 	Terminal terminal;
