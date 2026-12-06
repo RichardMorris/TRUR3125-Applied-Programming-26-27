@@ -54,7 +54,8 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 		device.getArpProtocol().put(currentIP, message.getMacAddress());
 
 		var sock = dhcpProtocol.factory.createSocket("DHCP Offer Socket");
-		sock.bind(currentIP, DHCPProtocol.DHCP_SERVER_PORT);
+		sock.bind(device.getIPAddress(), DHCPProtocol.DHCP_SERVER_PORT);
+		sock.connect(IPProtocol.LIMITED_MULTICAST_ADDRESS, DHCPProtocol.DHCP_CLIENT_PORT);
 		
 		dhcpProtocol.offerSockets.put(message.getXid(), (DatagramSocket) sock);
 		

@@ -22,6 +22,7 @@ class TestLossyConnection {
         pc2 = deviceFactory.createPC("PC2");
         var connection = new LossyConnection(pc1.getEndPoint(), pc2.getEndPoint());
         assertNotNull(connection);
+        Jns3Logger.println();
         assertEquals(Jns3Logger.getLogItems().size(), 0);
     }
 

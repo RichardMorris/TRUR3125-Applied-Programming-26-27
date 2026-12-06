@@ -36,7 +36,10 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 		if(op == null || op.data()[0] != DHCPMessage.DHCP_OP_OFFER) {
 			return HandlerStatus.CONTINUE;
 		}
-
+		if(message.getXid() != dhcpProtocol.discoverXID) {
+			Jns3Logger.logIgn(name,  message.toHeaderString());
+			return HandlerStatus.COMPLETED;
+		}
 
 		Jns3Logger.logInfo(name, "Received DHCP Offer message YIADDR "+ message.getYiaddr().toString());
 		MACAddress mac = message.getOption(DHCPMessage.OPT_SERVER_MAC).getDataAsMACAddress();

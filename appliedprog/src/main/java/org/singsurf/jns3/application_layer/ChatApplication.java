@@ -12,8 +12,10 @@ import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.hardware.Terminal;
 import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
+import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
 
 /**
@@ -45,8 +47,8 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 		udpProtocol.register(this);
 		this.terminal = pc.getTerminal();
 		var socket = socketFactory.createSocket(pc.getName() + "-Chat");
-		var multicastAddress = pc.getMulticastAddress();
-		socket.bind(multicastAddress, PUBLIC_PORT);
+//		var multicastAddress = pc.g.getMulticastAddress();
+		socket.bind(IPProtocol.ANY_ADDRESS, PUBLIC_PORT);
 		sockets.add(socket);
 		GlobalWallClock.getInstance().addTickListener(this);
 	}
@@ -60,7 +62,8 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 		this(pc);
 		isPrivate = true;
 		var socket = socketFactory.createSocket(pc.getName() + "-Chat");
-		socket.bind(ipAddress, PRIVATE_PORT);
+		socket.bind(pc.getIPAddress(), PRIVATE_PORT);
+		socket.connect(ipAddress, PRIVATE_PORT);
 		sockets.add(socket);
 	}
 
@@ -70,7 +73,9 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 	 */
 	public void addHost(IPAddress ipAddress) {
 		var socket = socketFactory.createSocket(pc.getName() + "-Chat");
-		socket.bind(ipAddress, PRIVATE_PORT);
+//		socket.bind(ipAddress, PRIVATE_PORT);
+		socket.bind(pc.getIPAddress(), PRIVATE_PORT);
+		socket.connect(ipAddress, PRIVATE_PORT);
 		sockets.add(socket);
 	}
 
@@ -112,7 +117,11 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 	public void sayPublic(String message) {
 		terminal.display(pc.getName() + " says: " + message);
 		ProtocolSocket<UDPDatagram> socket = sockets.get(0);
-		socket.send(new UDPDatagram(PUBLIC_PORT, PUBLIC_PORT, message.getBytes()));
+		var pseudo = new UDPDatagram.PseudoHeader(
+				pc.getIPAddress(), pc.getMulticastAddress(), UDPProtocol.UDP_PROTOCOL , (short) 0);
+//				pc.getIPAddress(), IPProtocol.LIMITED_MULTICAST_ADDRESS, UDPProtocol.UDP_PROTOCOL , (short) 0);
+		var datagram = new UDPDatagram(PUBLIC_PORT, PUBLIC_PORT, message.getBytes(),pseudo);
+		socket.send(datagram);
 	}
 
 	private void say(String message, boolean echo) {

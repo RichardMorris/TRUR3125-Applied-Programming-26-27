@@ -30,6 +30,12 @@ public class AckHandler implements ProtocolHandler<DHCPMessage> {
 		if(op == null || op.data()[0] != DHCPMessage.DHCP_OP_ACK) {
 			return HandlerStatus.CONTINUE;
 		}
+		
+		if(message.getXid() != dhcpProtocol.discoverXID) {
+			Jns3Logger.logIgn(name,  message.toHeaderString());
+			return HandlerStatus.COMPLETED;
+		}
+
 		Jns3Logger.logInfo(name, "Received DHCP Ack message YIADDR "+ message.getYiaddr().toString());
 
 		dhcpProtocol.device.setIPAddress(message.getYiaddr());

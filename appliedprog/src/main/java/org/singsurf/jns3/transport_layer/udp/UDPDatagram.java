@@ -6,6 +6,7 @@ import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.OnesComplementNumber;
+import org.singsurf.jns3.transport_layer.AddressQuartet;
 
 /**
  * Represents a UDP datagram.
@@ -164,6 +165,15 @@ public class UDPDatagram implements ProtocolContainer {
 		+ ", check=" + String.format("0x%04X", checksum) + "]";
 	}
 
+	public String toExtenedHeaderString() {
+		return "UDPDatagram[srcPort=" + Short.toUnsignedInt(sourcePort)
+		+ ", destPort=" + Short.toUnsignedInt(destinationPort)
+		+ ", len=" + length
+		+ ", check=" + String.format("0x%04X", checksum)
+		+ ", psudoHeader=" + psudoHeader.toString() +
+		"]";
+	}
+
 	// Getters
 	
 	public short getSourcePort() {
@@ -174,6 +184,11 @@ public class UDPDatagram implements ProtocolContainer {
 		return destinationPort;
 	}
 	
+	public AddressQuartet getAddressQuartet() {
+		return new AddressQuartet(psudoHeader.sourceIP(), sourcePort, 
+				psudoHeader.destinationIP(), destinationPort);
+	}
+
 	public short getLength() {
 		return length;
 	}
@@ -249,5 +264,6 @@ public class UDPDatagram implements ProtocolContainer {
 	public static boolean isExtractable(byte[] contents2) {
 		return (contents2.length >= 8);
 	}
+
 
 }

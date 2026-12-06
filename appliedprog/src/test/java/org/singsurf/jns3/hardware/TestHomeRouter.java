@@ -17,6 +17,7 @@ import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.FILOBufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
+import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
@@ -54,6 +55,7 @@ class TestHomeRouter {
 	
 	@AfterEach
 	void tearDown() throws Exception {
+		PolledSocket.LOG_MESSAGES = false;
 		GlobalWallClock.getInstance().clear();
 		var errorFree = Jns3Logger.isErrorFree();
 		Jns3Logger.clearLog();
@@ -318,7 +320,7 @@ class TestHomeRouter {
 		System.out.println(pc2);
 		System.out.println(pc3);
 		System.out.println(pc4);
-
+		PolledSocket.LOG_MESSAGES = true;
 	}
 
 	@Test
@@ -349,7 +351,9 @@ class TestHomeRouter {
 		System.out.println(Jns3Logger.asString());
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
-		
+
+		assertEquals("192.168.1.2", pc1.getIPAddress().toString());
+
 		System.out.println("Discover 2");
 		pc2.getDHCPProtocol().startDiscovery();
 		
@@ -445,6 +449,7 @@ class TestHomeRouter {
 		pc4.getDHCPProtocol().startDiscovery();
 		GlobalWallClock.advanceBy(6);
 		assertTrue(Jns3Logger.isErrorFree());
+		Jns3Logger.println();
 		// Act
 		Jns3Logger.clearLog();
 		var chat1 = new ChatApplication(pc1,pc2.getIPAddress());
@@ -456,10 +461,10 @@ class TestHomeRouter {
 		System.out.println(Jns3Logger.asString());
 		System.out.print(output);
 		assertEquals("", output.trim());
-		assertEquals(2, Jns3Logger.size());
+		assertEquals(3, Jns3Logger.size());
 
 		System.out.println(Jns3Logger.asString());
-		var item1 = Jns3Logger.getItem(1);
+		var item1 = Jns3Logger.getItem(2);
 		assertEquals("PC1", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));
@@ -467,8 +472,9 @@ class TestHomeRouter {
 		
 		chat2.say("Hello from PC2");
 		Jns3Logger.startCapture();
-		GlobalWallClock.advanceBy(2);
+		GlobalWallClock.advanceBy(4);
 		output = Jns3Logger.endCapture();
+		Jns3Logger.println();
 		System.out.print(output);
 		assertEquals("PC1: " + pc2.getIPAddress() + " says: Hello from PC2", output.trim());
 

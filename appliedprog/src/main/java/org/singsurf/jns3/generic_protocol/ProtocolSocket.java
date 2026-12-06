@@ -33,6 +33,13 @@ public interface ProtocolSocket<T> {
 	void bind(IPAddress address, short port);
 
 	/**
+	 * Connects the socket to a remote IP address and port number.
+	 * @param ip
+	 * @param port
+	 */
+	void connect(IPAddress ip, short port);
+
+	/**
 	 * Closes the socket and unbinds it from its controller.
 	 */
 	void close();
@@ -43,13 +50,15 @@ public interface ProtocolSocket<T> {
 
 	IPAddress getLocalAddress();
 
-	void connect(IPAddress ip, short port);
-
 	void setLocalAddress(IPAddress localAddress);
 	
 	void setLocalPort(short localPort);
 	
+	IPAddress getRemoteAddress();
+
 	void setRemoteAddress(IPAddress remoteAddress);
+	
+	short getRemotePort();
 	
 	void setRemotePort(short remotePort);
 

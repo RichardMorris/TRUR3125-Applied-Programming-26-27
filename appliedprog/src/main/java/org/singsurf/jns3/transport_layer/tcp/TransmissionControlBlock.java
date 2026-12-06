@@ -247,7 +247,7 @@ public class TransmissionControlBlock implements TickListener {
 		}
 		if(seqNo == getRemoteSeqNum()) {
 			state = State.CLOSE_WAIT;
-			tcpProtocol.closing(getAddressQuartet());
+			tcpProtocol.closing(getAddressQuartet().fliped());
 		} else {
 			Jns3Logger.logError(name, "Out of order FIN received from " + getRemoteIP() + ":" + getRemotePort());
 		}

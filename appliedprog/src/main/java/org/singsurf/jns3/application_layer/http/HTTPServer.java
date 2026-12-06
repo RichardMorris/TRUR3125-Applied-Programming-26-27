@@ -70,7 +70,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	void createServerSocket() {
 		var socket = socketFactory.createSocket(device.getName() + "-HTD"); //$NON-NLS-1$
 		socket.bind(device.getIPAddress(), PUBLIC_PORT, socket);
-		socket.listen(socket);
+		socket.listen();
 		sockets.add(socket);
 	}
 
@@ -89,7 +89,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 				continue; // Skip sockets that are closing
 			}
 			
-			if(!IPProtocol.ANY_ADDRESS.equals(socket.getLocalAddress())) {
+			if(!IPProtocol.ANY_ADDRESS.equals(socket.getRemoteAddress())) {
 				if(!socket.isEmpty()) {
 					Jns3Logger.logError(name, "Incoming messages on non listerning sockets not yet implemented: " + socket);
 				}

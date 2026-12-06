@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
@@ -22,6 +23,7 @@ import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.LossyConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 import org.singsurf.jns3.physical_layer.ThrottledConnection;
+import org.singsurf.jns3.transport_layer.PolledSocket;
 
 class TestUDPChatApplication {
 	DeviceFactory deviceFactory = new DeviceFactory();
@@ -33,6 +35,12 @@ class TestUDPChatApplication {
 		pc1 = deviceFactory.createPC("PC1");
 		pc2 = deviceFactory.createPC("PC2");
 		ChatApplication.showPrompts=true;
+	}
+
+	@AfterEach
+	void tearDown() throws Exception {
+		Jns3Logger.clearLog();
+		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -185,6 +193,7 @@ class TestUDPChatApplication {
 		Jns3Logger.startCapture();
 		GlobalWallClock.advanceBy(2);
 		var output = Jns3Logger.endCapture();
+		Jns3Logger.println();
 		System.out.print(output);
 		assertEquals("PC2: " + pc1.getIPAddress() + " says: Hello from PC1", output.trim());
 		
@@ -200,6 +209,7 @@ class TestUDPChatApplication {
 
 	@Test
 	public void public_and_private_chat_through_simple_connection() throws IOException {
+		PolledSocket.LOG_MESSAGES = true;
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection1);
 		
@@ -216,10 +226,10 @@ class TestUDPChatApplication {
 		System.out.println(Jns3Logger.asString());
 		System.out.print(output);
 		assertEquals("", output.trim());
-		assertEquals(2, Jns3Logger.size());
+		assertEquals(7, Jns3Logger.size());
 		System.out.println(Jns3Logger.asString());
 		
-		var item1 = Jns3Logger.getItem(1);
+		var item1 = Jns3Logger.getItem(6);
 		assertEquals("PC1", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));
@@ -230,6 +240,7 @@ class TestUDPChatApplication {
 		Jns3Logger.startCapture();
 		GlobalWallClock.advanceBy(2);
 		output = Jns3Logger.endCapture();
+		Jns3Logger.println();
 		System.out.print(output);
 		assertEquals("PC1: " + pc2.getIPAddress() + " says: Hello from PC2", output.trim());
 
@@ -240,7 +251,7 @@ class TestUDPChatApplication {
 		System.out.print(output);
 		assertEquals("PC2: " + pc1.getIPAddress() + " says: Hello all from PC1", output.trim());
 
-		
+		PolledSocket.LOG_MESSAGES = true;
 		assertTrue(Jns3Logger.isErrorFree());
 	}
 
@@ -261,10 +272,10 @@ class TestUDPChatApplication {
 		var output = Jns3Logger.endCapture();
 		System.out.print(output);
 		assertEquals("", output.trim());
-		assertEquals(2, Jns3Logger.size());
+		assertEquals(3, Jns3Logger.size());
 		System.out.println(Jns3Logger.asString());
 		
-		var item1 = Jns3Logger.getItem(1);
+		var item1 = Jns3Logger.getItem(2);
 		assertEquals("PC1", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));
@@ -332,7 +343,8 @@ class TestUDPChatApplication {
 		System.out.println(Jns3Logger.asString());
 		System.out.print(output);
 		var lines = output.trim().split("\n");
-		assertEquals("PC4: " + pc1.getIPAddress() + " says: Hello from PC1", lines[0].trim());
+		assertEquals("PC3: " + pc1.getIPAddress() + " says: Hello from PC1", lines[0].trim());
+		assertEquals("PC4: " + pc1.getIPAddress() + " says: Hello from PC1", lines[1].trim());
 		
 		assertTrue(Jns3Logger.isErrorFree());
 	}
@@ -597,6 +609,7 @@ class TestUDPChatApplication {
 
 	@Test
 	public void private_chat_with_no_arp() throws IOException {
+		PolledSocket.LOG_MESSAGES = false;
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection1);
 		

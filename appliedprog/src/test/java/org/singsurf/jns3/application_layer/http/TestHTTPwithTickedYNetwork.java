@@ -83,10 +83,13 @@ class TestHTTPwithTickedYNetwork {
 
 	@Test
 	void received_small_page() {
-//		PolledSocket.LOG_MESSAGES = true;
+		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
+		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		http1.requestPage(pc2.getIPAddress(), "/small.html");
+		Jns3Logger.println();
+		Jns3Logger.clearLog();
 		
 		
 		GlobalWallClock.advanceBy(5);

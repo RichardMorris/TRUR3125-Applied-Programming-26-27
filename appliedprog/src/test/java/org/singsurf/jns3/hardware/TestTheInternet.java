@@ -484,8 +484,8 @@ class TestTheInternet {
 //		assertEquals("PC5: " + pc1pub + " says: Hello from PC1", output.trim());
 		
 		Jns3Logger.println();
-		assertEquals(2, Jns3Logger.size());
-		var item1 = Jns3Logger.getItem(1);
+		assertEquals(3, Jns3Logger.size());
+		var item1 = Jns3Logger.getItem(2);
 		assertEquals("PC1", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));

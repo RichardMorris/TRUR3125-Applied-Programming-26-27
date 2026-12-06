@@ -57,18 +57,30 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProt
 	 * Opens the socket, adding it to the bindings table.
 	 * @param tcpSocket
 	 */
-	public void open(ProtocolSocket<SocketMessage> tcpSocket) {
+	public void connect(ProtocolSocket<SocketMessage> tcpSocket) {
 		var portAddr = tcpSocket.getRemotePortAddr();
 		Jns3Logger.logInfo(getName(), "Binding socket " + tcpSocket);
 		bindings.put(portAddr, (TCPSocket) tcpSocket);
 	}
 	
+	public void accept(TCPSocket socket) {
+		var portAddr = socket.getLocalPortAddr();
+		bindings.put(portAddr, (TCPSocket) socket);
+	}
+
+
+	/**
+	 * No action is taken for TCP sockets.
+	 * 
+	 * @param tcpSocket
+	 */
+	public void bind(ProtocolSocket<SocketMessage> tcpSocket) {
+	}
 	/**
 	 * Opens a socket for listening.
 	 * Adds the socket to the listeners table.
 	 * @param tcpSocket
 	 */
-	@Override
 	public void listen(ProtocolSocket<SocketMessage> tcpSocket) {
 		var portAddr = tcpSocket.getLocalPortAddr();
 		listeners.put(portAddr, (TCPSocket) tcpSocket);
@@ -118,7 +130,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProt
 	void close(TCPSocket tcpSocket) {
 		Jns3Logger.logInfo(getName(), "TCB Closing socket " + tcpSocket);
 		if(tcpSocket.isHangup()) {
-			unlink(tcpSocket);
+			unlink(tcpSocket.getAddressQuartet());
 			var portAddr = tcpSocket.getRemotePortAddr();
 			var tcb = getChannels().get(portAddr);
 			if(tcb == null) {
@@ -151,15 +163,15 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProt
 	 * Unlinks the socket from the bindings or listeners table.
 	 * @param socket the socket to be unlinked.
 	 */
-	void unlink(PolledSocket<SocketMessage> socket) {
-		if(socket.getLocalAddress().equals(IPProtocol.ANY_ADDRESS)) {
+	void unlink(AddressQuartet socket) {
+		if(socket.localIP().equals(IPProtocol.ANY_ADDRESS)) {
 			var sock = listeners.remove(socket.getLocalPortAddr());
 			if(sock == null) {
 				Jns3Logger.logError(getName(), "Unlisten failed for " + socket);
 			}
 			Jns3Logger.logInfo(getName(), "Unlinking socket " + socket);
 		} else {
-			var sock = bindings.remove(socket.getRemotePortAddr());
+			var sock = bindings.remove(socket.getLocalPortAddr());
 			if(sock == null) {
 				Jns3Logger.logError(getName(), "Unbind failed for " + socket);
 			}	
@@ -208,7 +220,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProt
 	public void finished(AddressQuartet quartet) {
 		var sock = findSocket(quartet);
 		sock.setState(TCPSocket.State.CLOSED);
-		unlink(sock);
+		unlink(sock.getAddressQuartet().fliped());
 		closeChannel(quartet);
 	}
 

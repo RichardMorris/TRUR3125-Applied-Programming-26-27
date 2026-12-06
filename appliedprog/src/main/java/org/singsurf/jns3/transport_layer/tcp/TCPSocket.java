@@ -4,6 +4,8 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.hardware.NamedDevice;
+import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.PolledSocket;
 
 /**
@@ -31,7 +33,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	public String toString() {
 		return "TCPSocket["+name+" "+state 
 				+" "+ localAddress + " : " +  Short.toUnsignedInt(localPort)
-				+", "+ getLocalAddress() + " : " +  Short.toUnsignedInt(remotePort) + "]";
+				+", "+ getRemoteAddress() + " : " +  Short.toUnsignedInt(remotePort) + "]";
 	}
 
 	/**
@@ -96,17 +98,38 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		state = ProtocolSocket.State.HANGUP;
 	}
 
-//	@Override
-//	public void connect(IPAddress ip, short port) {
-//		// TODO Auto-generated method stub
-//		
-//	}
-//
-//
-//	@Override
-//	public void bind(IPAddress address, short boundPort) {
-//		// TODO Auto-generated method stub
-//		
-//	}
+	/**
+	 * Puts a server socket into listening mode.
+	 * The remote IP address is set to the wildcard address, 0.0.0.0
+	 * and the remote port is set to the local port number.
+	 * And the socket is added to the TCPProtocol's bindings table 
+	 * via the {@link TCPProtocol#connect(TCPSocket)} method.
+	 */
+	public void listen() {
+		remotePort = 0;
+		remoteAddress = IPProtocol.ANY_ADDRESS;
+		tcpProtocol.listen(this);
+		state = ProtocolSocket.State.OPEN;
+		Jns3Logger.logInfo(name, "Socket listen " + this);
+	}
+
+	/**
+	 * Accepts an incoming connection on a listening socket.
+	 * Creates a new socket for the connection, opens it, and returns the socket.
+	 * @param srcIP
+	 * @param srcPort
+	 * @return the new socket for the connection
+	 */
+	public TCPSocket accept(IPAddress srcIP, short srcPort) {
+		var socket =  (TCPSocket) protocol.createSocket(name+"-ACCEPT");
+		socket.setLocalAddress(localAddress);
+		socket.setLocalPort(localPort);
+		socket.setRemoteAddress(srcIP);
+		socket.setRemotePort(srcPort);
+		tcpProtocol.accept(socket);
+		socket.setState(ProtocolSocket.State.OPEN);
+		Jns3Logger.logInfo(name, "Socket accepted " + socket);
+		return socket;
+	}
 
 }

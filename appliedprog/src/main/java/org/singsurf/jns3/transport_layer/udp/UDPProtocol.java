@@ -96,15 +96,13 @@ public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProt
 	}
 
 	@Override
-	public void open(ProtocolSocket<UDPDatagram> tcpSocket) {
-		// TODO Auto-generated method stub
-		
+	public void connect(ProtocolSocket<UDPDatagram> socket) {
+		udpController.connect(socket);
 	}
 
 	@Override
-	public void listen(ProtocolSocket<UDPDatagram> tcpSocket) {
-		// TODO Auto-generated method stub
-		
+	public void bind(ProtocolSocket<UDPDatagram> socket) {
+		udpController.bind(socket);
 	}
 
 	@Override

@@ -53,6 +53,7 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 	Map<Integer, DHCPMessage> acceptedOfferMessages = new HashMap<>();
 	
 	private OfferHandler offerHandler;
+	int discoverXID = 0;
 
 	/**
 	 * Create a new DHCPProtocol instance.
@@ -80,8 +81,14 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 	public void setSocketFactory(SocketFactory<UDPDatagram> factory) {
 		this.factory = factory;
 		multicast_socket = (DatagramSocket) factory.createSocket("DHCP Socket", this);
-		multicast_socket.bind(IPProtocol.LIMITED_MULTICAST_ADDRESS,
+//		multicast_socket.bind(IPProtocol.LIMITED_MULTICAST_ADDRESS,
+		multicast_socket.bind(IPProtocol.ANY_ADDRESS,
 				(short) (isServer ? DHCP_SERVER_PORT : DHCP_CLIENT_PORT));
+		if(!isServer) {
+			multicast_socket.connect(IPProtocol.LIMITED_MULTICAST_ADDRESS, DHCP_SERVER_PORT);
+		}
+		
+		
 		var nullSocket = (DatagramSocket) factory.createSocket("DHCP Null Socket", new ProtocolReceiver<UDPDatagram>() {
 
 			@Override
@@ -117,6 +124,7 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 	 */
 	public void startDiscovery() {
 		DHCPMessage message = DHCPMessage.createDiscoverMessage(device.getMACAddress(), device.getIPAddress());
+		discoverXID = message.getXid();
 		UDPDatagram datagram = new UDPDatagram(DHCP_CLIENT_PORT, DHCP_SERVER_PORT, message.getBytes());
 		Jns3Logger.logInfo(device.getName()+"-DHCP", "Sending DCHP Discover current IP "+ device.getIPAddress().toString());
 		multicast_socket.send(datagram);

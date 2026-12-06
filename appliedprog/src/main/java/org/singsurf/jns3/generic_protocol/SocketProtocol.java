@@ -5,12 +5,12 @@ import org.singsurf.jns3.network_layer.IPAddress;
 public interface SocketProtocol<T extends ProtocolContainer> 
 	extends Protocol, UpperSocketPort<T> {
 
-	void open(ProtocolSocket<T> tcpSocket);
-
-	void listen(ProtocolSocket<T> tcpSocket);
+	void connect(ProtocolSocket<T> tcpSocket);
 
 	ProtocolSocket<T> createSocket(String string);
 
 	IPAddress getIPAddress();
+
+	void bind(ProtocolSocket<T> polledSocket);
 
 }
