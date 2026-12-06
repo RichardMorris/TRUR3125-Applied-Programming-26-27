@@ -69,7 +69,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 */
 	void createServerSocket() {
 		var socket = socketFactory.createSocket(device.getName() + "-HTD"); //$NON-NLS-1$
-		socket.bind(device.getIPAddress(), PUBLIC_PORT, socket);
+		socket.bind(device.getIPAddress(), PUBLIC_PORT);
 		socket.listen();
 		sockets.add(socket);
 	}

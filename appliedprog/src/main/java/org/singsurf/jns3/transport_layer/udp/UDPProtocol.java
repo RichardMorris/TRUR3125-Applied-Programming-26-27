@@ -11,9 +11,8 @@ import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.generic_protocol.ProtocolSender;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
-import org.singsurf.jns3.generic_protocol.SocketProtocol;
+import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.hardware.ProtocolDevice;
-import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
@@ -24,7 +23,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
  * and a controller for handling incoming UDP packets
  * directed them to the appropriate socket.
  */
-public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProtocol<UDPDatagram> {
+public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<UDPDatagram> {
 	public static final byte UDP_PROTOCOL = 0x11;
 
 	UDPController udpController;
@@ -95,24 +94,12 @@ public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProt
 		return -1;
 	}
 
-	@Override
 	public void connect(ProtocolSocket<UDPDatagram> socket) {
 		udpController.connect(socket);
 	}
 
-	@Override
 	public void bind(ProtocolSocket<UDPDatagram> socket) {
 		udpController.bind(socket);
-	}
-
-	@Override
-	public ProtocolSocket<UDPDatagram> createSocket(String string) {
-		return socketFactory.createSocket(string);
-	}
-
-	@Override
-	public IPAddress getIPAddress() {
-		return device.getIPAddress();
 	}
 
 

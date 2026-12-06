@@ -16,7 +16,6 @@ import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.hardware.ProtocolDevice;
-import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketSender;
@@ -297,13 +296,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 
 
-
-	@Override
-	public IPAddress getIPAddress() {
-		return device.getIPAddress();
-	}
-
-	@Override
 	public ProtocolSocket<SocketMessage> createSocket(String string) {
 		return socketFactory.createSocket(string);
 	}

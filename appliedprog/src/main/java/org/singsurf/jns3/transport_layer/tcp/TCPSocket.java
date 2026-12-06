@@ -19,13 +19,13 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	public TCPProtocol tcpProtocol;
 
 	TCPSocket(TCPProtocol protocol) {
-		super(protocol);
+		super(protocol.getName());
 		this.tcpProtocol = protocol;
 		Jns3Logger.logInfo(name, "Created socket " + this);
 	}
 
 	TCPSocket(String name, TCPProtocol protocol, ProtocolReceiver<SocketMessage> receiver) {
-		super(protocol, receiver);
+		super(protocol.getName(), receiver);
 		this.tcpProtocol = protocol;
 	}
 
@@ -121,7 +121,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * @return the new socket for the connection
 	 */
 	public TCPSocket accept(IPAddress srcIP, short srcPort) {
-		var socket =  (TCPSocket) protocol.createSocket(name+"-ACCEPT");
+		var socket =  (TCPSocket) tcpProtocol.createSocket(name+"-ACCEPT");
 		socket.setLocalAddress(localAddress);
 		socket.setLocalPort(localPort);
 		socket.setRemoteAddress(srcIP);
@@ -130,6 +130,43 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		socket.setState(ProtocolSocket.State.OPEN);
 		Jns3Logger.logInfo(name, "Socket accepted " + socket);
 		return socket;
+	}
+
+	/**
+	 * Binds a server socket to a specific IP address and port number.
+	 * @param localIP
+	 * @param remotePort
+	 */
+	@Override
+	public void bind(IPAddress localIP, short localPort) {
+		this.localPort = localPort;
+		localAddress = localIP;
+		tcpProtocol.bind(this);
+		if(LOG_MESSAGES)
+			Jns3Logger.logInfo(name, "Socket bound " + this);
+	}
+
+	
+	/**
+	 * Connects the socket to a remote IP address and port number.
+	 * A new private port is allocated for the local end of the connection
+	 * via the {@link TCPProtocol#getNewPrivatePort()} method,
+	 * and the local IP address is set to the device's IP address.
+	 * The socket is opened via the {@link TCPProtocol#connect(TCPSocket)} method,
+	 * which adds the socket to the TCPProtocol's bindings table.
+	 *
+	 * @param remoteAddress The IP address of the remote host to connect to.
+	 * @param remotePort The port number of the remote host to connect to.
+	 */
+	public void connect(IPAddress remoteAddress, short remotePort) {
+		localPort = localPort == -1 ? tcpProtocol.getNewPrivatePort() : localPort;
+		localAddress = localAddress == null ? tcpProtocol.device.getIPAddress() : localAddress;
+		this.remotePort = remotePort;
+		this.remoteAddress = remoteAddress;
+		tcpProtocol.connect(this);
+		state = ProtocolSocket.State.OPEN;
+		if(LOG_MESSAGES)
+			Jns3Logger.logInfo(name, "Socket connected " + this);
 	}
 
 }

@@ -4,15 +4,11 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
-import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.network_layer.IPAddress;
-import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
-import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPController;
 
 /**
@@ -34,7 +30,6 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	protected final String name;
 	protected final Queue<T> queue = new ArrayDeque<>();
 	protected final ProtocolReceiver<T> receiver;
-	protected final UpperSocketPort<T> protocol;
 	
 	protected IPAddress localAddress=null;
 	protected short localPort=-1;
@@ -49,15 +44,13 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	 * @param name used for logging purposes.
 	 */
 
-	protected PolledSocket(UpperSocketPort<T> protocol) {
-		this.name = ((Protocol) protocol).getName();
-		this.protocol = (UpperSocketPort<T>) protocol;
+	protected PolledSocket(String name) {
+		this.name = name;
 		this.receiver = null;
 	}
 
-	public PolledSocket(UpperSocketPort<T> protocol, ProtocolReceiver<T> receiver) {
-		this.name = ((Protocol) protocol).getName();
-		this.protocol = protocol;
+	public PolledSocket(String name, ProtocolReceiver<T> receiver) {
+		this.name = name;
 		this.receiver = receiver;
 	}
 
@@ -106,55 +99,6 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	 */
 	@Override
 	public abstract void close();
-
-	/**
-	 * Binds a server socket to a specific IP address and port number.
-	 * @param localIP
-	 * @param remotePort
-	 */
-	@Override
-	public void bind(IPAddress localIP, short localPort) {
-		this.localPort = localPort;
-		localAddress = localIP;
-		protocol.bind(this);
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Socket bound " + this);
-	}
-
-	/**
-	 * Connects the socket to a remote IP address and port number.
-	 * A new private port is allocated for the local end of the connection
-	 * via the {@link TCPProtocol#getNewPrivatePort()} method,
-	 * and the local IP address is set to the device's IP address.
-	 * The socket is opened via the {@link TCPProtocol#connect(TCPSocket)} method,
-	 * which adds the socket to the TCPProtocol's bindings table.
-	 *
-	 * @param remoteAddress The IP address of the remote host to connect to.
-	 * @param remotePort The port number of the remote host to connect to.
-	 */
-	public void connect(IPAddress remoteAddress, short remotePort) {
-		localPort = localPort == -1 ? protocol.getNewPrivatePort() : localPort;
-		localAddress = localAddress == null ? protocol.getIPAddress() : localAddress;
-		this.remotePort = remotePort;
-		this.remoteAddress = remoteAddress;
-		protocol.connect(this);
-		state = ProtocolSocket.State.OPEN;
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Socket connected " + this);
-	}
-
-	/**
-	 * Binds a server socket to a specific IP address and port number.
-	 * @param localIP
-	 * @param localPort
-	 */
-	public void bind(IPAddress localIP, short localPort, ProtocolSocket<T> tcpSocket) {
-		this.localPort = localPort;
-		localAddress = localIP;
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Socket bound " + this);
-	}
-
 
 
 	@Override
