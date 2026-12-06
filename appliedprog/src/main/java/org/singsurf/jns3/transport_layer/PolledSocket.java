@@ -4,11 +4,12 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
-import org.singsurf.jns3.generic_protocol.SocketProtocol;
+import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
@@ -33,7 +34,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	protected final String name;
 	protected final Queue<T> queue = new ArrayDeque<>();
 	protected final ProtocolReceiver<T> receiver;
-	protected final SocketProtocol<T> protocol;
+	protected final UpperSocketPort<T> protocol;
 	
 	protected IPAddress localAddress=null;
 	protected short localPort=-1;
@@ -48,14 +49,14 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	 * @param name used for logging purposes.
 	 */
 
-	protected PolledSocket(SocketProtocol<T> protocol) {
-		this.name = protocol.getName();
-		this.protocol = protocol;
+	protected PolledSocket(UpperSocketPort<T> protocol) {
+		this.name = ((Protocol) protocol).getName();
+		this.protocol = (UpperSocketPort<T>) protocol;
 		this.receiver = null;
 	}
 
-	public PolledSocket(SocketProtocol<T> protocol, ProtocolReceiver<T> receiver) {
-		this.name = protocol.getName();
+	public PolledSocket(UpperSocketPort<T> protocol, ProtocolReceiver<T> receiver) {
+		this.name = ((Protocol) protocol).getName();
 		this.protocol = protocol;
 		this.receiver = receiver;
 	}

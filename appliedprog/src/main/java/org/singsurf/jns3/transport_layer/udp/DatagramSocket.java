@@ -2,6 +2,7 @@ package org.singsurf.jns3.transport_layer.udp;
 
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
+import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.transport_layer.PolledSocket;
 
@@ -15,15 +16,15 @@ import org.singsurf.jns3.transport_layer.PolledSocket;
 public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDevice {
 	public UDPController udpController;	
 	
-	DatagramSocket(UDPProtocol protocol) {
+	DatagramSocket(UpperSocketPort<UDPDatagram> protocol) {
 		super(protocol);
-		this.udpController = protocol.udpController;
+		this.udpController = ((UDPProtocol)protocol).udpController;
 	}
 
-	public DatagramSocket(UDPProtocol protocol, 
+	public DatagramSocket(UpperSocketPort<UDPDatagram> protocol, 
 			ProtocolReceiver<UDPDatagram> receiver) {
 		super(protocol, receiver);
-		this.udpController = protocol.udpController;
+		this.udpController = ((UDPProtocol)protocol).udpController;
 	}
 
 

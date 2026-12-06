@@ -47,7 +47,6 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 		udpProtocol.register(this);
 		this.terminal = pc.getTerminal();
 		var socket = socketFactory.createSocket(pc.getName() + "-Chat");
-//		var multicastAddress = pc.g.getMulticastAddress();
 		socket.bind(IPProtocol.ANY_ADDRESS, PUBLIC_PORT);
 		sockets.add(socket);
 		GlobalWallClock.getInstance().addTickListener(this);
@@ -73,7 +72,6 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 	 */
 	public void addHost(IPAddress ipAddress) {
 		var socket = socketFactory.createSocket(pc.getName() + "-Chat");
-//		socket.bind(ipAddress, PRIVATE_PORT);
 		socket.bind(pc.getIPAddress(), PRIVATE_PORT);
 		socket.connect(ipAddress, PRIVATE_PORT);
 		sockets.add(socket);

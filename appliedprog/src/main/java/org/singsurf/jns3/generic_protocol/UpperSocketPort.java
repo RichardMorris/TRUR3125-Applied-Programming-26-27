@@ -2,6 +2,8 @@ package org.singsurf.jns3.generic_protocol;
 
 import java.util.List;
 
+import org.singsurf.jns3.network_layer.IPAddress;
+
 /**
  * A port on the upper side of a protocols using sockets
  * allowing application and higher level protocols to register
@@ -26,5 +28,14 @@ public interface UpperSocketPort<T extends ProtocolContainer> {
 	List<LowerSocketAdapter<T>> getChildProtocols();
 
 	public short getNewPrivatePort();
+	
+	IPAddress getIPAddress();
+	
+	ProtocolSocket<T> createSocket(String string);
+
+	void bind(ProtocolSocket<T> polledSocket);
+
+	void connect(ProtocolSocket<T> tcpSocket);
+
 
 }

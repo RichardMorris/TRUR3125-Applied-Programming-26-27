@@ -14,7 +14,7 @@ import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.generic_protocol.ProtocolSender;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
-import org.singsurf.jns3.generic_protocol.SocketProtocol;
+import org.singsurf.jns3.generic_protocol.UpperSocketPort;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
@@ -25,7 +25,7 @@ import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.PortAddr;
 import org.singsurf.jns3.transport_layer.tcp.TransmissionControlBlock.State;
 
-public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, SocketProtocol<SocketMessage> {
+public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
 	public static final byte TCP_PROTOCOL = 0x06;
 
 	String name;
