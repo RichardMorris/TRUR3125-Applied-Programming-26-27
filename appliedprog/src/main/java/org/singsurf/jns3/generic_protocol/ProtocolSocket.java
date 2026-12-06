@@ -10,8 +10,6 @@ import org.singsurf.jns3.transport_layer.PortAddr;
  */
 public interface ProtocolSocket<T> {
 
-	enum State {CLOSED, OPEN, HANGUP}
-
 	/**
 	 * Sends a datagram through the socket.
 	 * 
@@ -61,8 +59,6 @@ public interface ProtocolSocket<T> {
 	short getRemotePort();
 	
 	void setRemotePort(short remotePort);
-
-	void setState(State state);
 
 	PortAddr getRemotePortAddr();
 

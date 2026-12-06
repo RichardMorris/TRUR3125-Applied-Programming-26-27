@@ -137,7 +137,7 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 				return;
 			}
 			Jns3Logger.logInfo(getName(), "TCB Closing state for " + tcb.state);
-			tcpSocket.setState(ProtocolSocket.State.CLOSED);
+			tcpSocket.setState(TCPSocket.State.CLOSED);
 			if(tcb.state == State.CLOSE_WAIT) {
 				tcb.sendFinAck();
 			} else if(tcb.state == State.TIME_WAIT) {

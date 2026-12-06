@@ -2,7 +2,6 @@ package org.singsurf.jns3.transport_layer.tcp;
 
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
-import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -17,6 +16,10 @@ import org.singsurf.jns3.transport_layer.PolledSocket;
  */
 public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevice {
 	public TCPProtocol tcpProtocol;
+	protected State state = State.CLOSED;
+
+	enum State {CLOSED, OPEN, HANGUP}
+
 
 	TCPSocket(TCPProtocol protocol) {
 		super(protocol.getName());
@@ -95,7 +98,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	}
 
 	public void hangup() {
-		state = ProtocolSocket.State.HANGUP;
+		state = State.HANGUP;
 	}
 
 	/**
@@ -109,7 +112,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		remotePort = 0;
 		remoteAddress = IPProtocol.ANY_ADDRESS;
 		tcpProtocol.listen(this);
-		state = ProtocolSocket.State.OPEN;
+		state = State.OPEN;
 		Jns3Logger.logInfo(name, "Socket listen " + this);
 	}
 
@@ -127,7 +130,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		socket.setRemoteAddress(srcIP);
 		socket.setRemotePort(srcPort);
 		tcpProtocol.accept(socket);
-		socket.setState(ProtocolSocket.State.OPEN);
+		socket.setState(State.OPEN);
 		Jns3Logger.logInfo(name, "Socket accepted " + socket);
 		return socket;
 	}
@@ -159,14 +162,30 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * @param remotePort The port number of the remote host to connect to.
 	 */
 	public void connect(IPAddress remoteAddress, short remotePort) {
-		localPort = localPort == -1 ? tcpProtocol.getNewPrivatePort() : localPort;
-		localAddress = localAddress == null ? tcpProtocol.device.getIPAddress() : localAddress;
+		localPort = tcpProtocol.getNewPrivatePort();
+		localAddress = tcpProtocol.device.getIPAddress();
 		this.remotePort = remotePort;
 		this.remoteAddress = remoteAddress;
 		tcpProtocol.connect(this);
-		state = ProtocolSocket.State.OPEN;
+		state = State.OPEN;
 		if(LOG_MESSAGES)
 			Jns3Logger.logInfo(name, "Socket connected " + this);
+	}
+
+	public boolean isClosed() {
+		return state == State.CLOSED;
+	}
+
+	public boolean isHangup() {
+		return state == State.HANGUP;
+	}
+
+	public State getState() {
+		return state;
+	}
+
+	public void setState(State closed) {
+		this.state = closed;
 	}
 
 }

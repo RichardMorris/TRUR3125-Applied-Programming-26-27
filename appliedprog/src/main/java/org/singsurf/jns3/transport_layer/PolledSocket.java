@@ -37,8 +37,6 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	protected short remotePort=-1;
 
 
-	protected ProtocolSocket.State state = ProtocolSocket.State.CLOSED;
-
 	/**
 	 * Creates a new ProtocolSocket with the given name.
 	 * @param name used for logging purposes.
@@ -155,22 +153,6 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 
 	public AddressQuartet getAddressQuartet() {
 		return new AddressQuartet(localAddress, localPort, remoteAddress, remotePort);
-	}
-
-	public boolean isClosed() {
-		return state == ProtocolSocket.State.CLOSED;
-	}
-
-	public boolean isHangup() {
-		return state == ProtocolSocket.State.HANGUP;
-	}
-
-	public State getState() {
-		return state;
-	}
-
-	public void setState(State state) {
-		this.state = state;
 	}
 
 

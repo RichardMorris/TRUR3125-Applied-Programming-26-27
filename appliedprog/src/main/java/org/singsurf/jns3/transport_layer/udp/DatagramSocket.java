@@ -2,7 +2,6 @@ package org.singsurf.jns3.transport_layer.udp;
 
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
-import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.PolledSocket;
@@ -80,7 +79,6 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 		this.remotePort = remotePort;
 		this.remoteAddress = remoteAddress;
 		protocol.connect(this);
-		state = ProtocolSocket.State.OPEN;
 		if(LOG_MESSAGES)
 			Jns3Logger.logInfo(name, "Socket connected " + this);
 	}
