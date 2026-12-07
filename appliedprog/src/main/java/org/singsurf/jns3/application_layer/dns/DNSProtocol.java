@@ -12,14 +12,16 @@ import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.generic_protocol.visitors.ToStringVisitor;
+import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
+import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 
-public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, ProtocolReceiver<UDPDatagram> {
+public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, ProtocolReceiver<UDPDatagram>, GlobalWallClock.TickListener {
 	public static final short DNS_PORT = 53;
 	
 	public enum Type {
@@ -42,6 +44,9 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		this.type = type;
 		this.name = device.getName() + "-DNS";
 		toStringVisitor = new ToStringVisitor(device);
+		if(type == Type.CLIENT) {
+			GlobalWallClock.getInstance().addTickListener(this);
+		}
 	}
 	
 	@Override
@@ -55,11 +60,13 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	
 	public void loopup(String domainName) {
 		DNSMessage message = DNSMessage.createAQuery(device, domainName);
+		var privPort = device.getUDPProtocol().getNewPrivatePort();
 		UDPDatagram datagram = new UDPDatagram(
-				device.getUDPProtocol().getNewPrivatePort(),
+				privPort,
 				DNS_PORT, message.getBytes());
 		Jns3Logger.logSend(name, message.toHeaderString());
 		var socket = (DatagramSocket) factory.createSocket(name);
+		socket.bind(device.getIPAddress(), privPort);
 		socket.connect(device.getDefaultGateway(), DNS_PORT);
 		sockets.add(socket);
 		socket.send(datagram);
@@ -92,15 +99,20 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 
 	private void respondToQuery(DomainName dname, IPAddress ip, AddressQuartet quartet, int id) {
 		DNSMessage message = DNSMessage.createAResponse(device, dname, ip, id);
-//		UDPDatagram datagram = new UDPDatagram(
-//				device.getUDPProtocol().getNewPrivatePort(),
-//				DNS_PORT, message.getBytes());
+		
+		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
+				quartet.localIP(), UDPProtocol.UDP_PROTOCOL , (short) 0);
+		UDPDatagram datagram = new UDPDatagram(
+				DNS_PORT, quartet.localPort(), message.getBytes(), pseudo);
+
 		responses.add(message);
+		Jns3Logger.logSend(name, datagram.toExtenedHeaderString());
+		multicast_socket.send(datagram);
 	}
 
 
-	public IPAddress getAddressByName(Object key) {
-		return dnsCache.get(key);
+	public IPAddress getAddressByName(String key) {
+		return dnsCache.get(DomainName.fromString(device, key));
 	}
 
 
@@ -125,6 +137,36 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	@Override
 	public String getName() {
 		return name;
+	}
+
+	@Override
+	public void onTick() {
+		for(var socket: sockets) {
+			if(!socket.isEmpty()) {
+				var datagram = socket.poll();
+				var dnsMessage = DNSMessage.fromBytes(device,datagram.getContents());
+
+				if(datagram != null) {
+					Jns3Logger.logRec(name, dnsMessage.toHeaderString());
+					processResponse(dnsMessage);
+				}
+			}
+		}
+
+		
+	}
+
+	void processResponse(DNSMessage dnsMessage) {
+
+		var answers = dnsMessage.getAnswers();
+		for(var answer: answers) {
+			if(answer.type() == DNSMessage.TYPE_A) {
+				var dname = answer.name();
+				var ip = answer.ip();
+				Jns3Logger.logInfo(name, "Received A record for " + dname + ": " + ip);
+				dnsCache.put(dname, ip);
+			}
+		}		
 	}
 
 

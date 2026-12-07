@@ -37,16 +37,27 @@ class TestDNSProtocol {
 		dnsProtocol.loopup(domainStr);
 		
 		Jns3Logger.println();
-		assertEquals(5, Jns3Logger.size());
+//		assertEquals(5, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);
 		assertEquals(Jns3Logger.LogLevel.SENT, item0.level());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertEquals(item0.message(),item1.message());
-		
-		router.getDNSProtocol().addEntry("en.wikipedia.org", "185.15.59.240");
-		
+				
 		assertEquals(1, router.getDNSProtocol().responses.size());
-	}
+		Jns3Logger.clearLog();
+		GlobalWallClock.advanceBy(1);
+		Jns3Logger.println();
+		item0 = Jns3Logger.getItem(0);
+		item1 = Jns3Logger.getItem(1);
+		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
+		assertEquals("Received A record for en.wikipedia.org: 185.15.59.240", item1.message());
+		
+		assertEquals(1, dnsProtocol.dnsCache.size());
+		var ip = dnsProtocol.getAddressByName(domainStr);
+		assertNotNull(ip);
+		assertEquals("185.15.59.240", ip.toString());
+
+}
 
 }

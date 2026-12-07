@@ -70,13 +70,14 @@ public class UDPController implements PacketHandler {
 	}
 	
 	private DatagramSocket lookup(AddressQuartet quartet) {
-		var table = bindings.get(quartet.localPort());
+		var locPort = quartet.localPort();
+		var table = bindings.get(locPort);
 		if(table == null) {
 			Jns3Logger.logInfo(name, "No socket found for port " + quartet);
 			return null;
 		}
 		for(var socket : table) {
-			if(socket.getLocalPort() != quartet.localPort()) {
+			if(socket.getLocalPort() != locPort) {
 				Jns3Logger.logError(name, "Socket port mismatch: " + socket.getLocalPort() + " != " + quartet.remotePort());
 				return null;
 			}

@@ -348,4 +348,8 @@ public class DNSMessage implements ProtocolContainer {
 		return (i < 0 || i >= answers.length) ? null : answers[i];
 	}
 
+	public List<Answer> getAnswers() {
+		return Arrays.asList(answers);
+	}
+
 }
