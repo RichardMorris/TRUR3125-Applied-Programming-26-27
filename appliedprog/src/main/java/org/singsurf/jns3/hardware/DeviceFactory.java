@@ -160,14 +160,15 @@ public class DeviceFactory {
 		udpProtocol.register(dhcpProtocol);
         pc.addProtocol(dhcpProtocol);
         
-        DNSProtocol dnsProtocol = new DNSProtocol(pc);
+        DNSProtocol dnsProtocol = new DNSProtocol(pc, DNSProtocol.Type.CLIENT);
         udpProtocol.register(dnsProtocol);
         pc.addProtocol(dnsProtocol);
 
         TCPProtocol tcpProtocol = new TCPProtocol(pc);
         ipProtocol.register(tcpProtocol);
         pc.addProtocol(tcpProtocol);
-//        ipProtocol.finalise();
+
+        //        ipProtocol.finalise();
         ethernetProtocol.finalise();
 
 		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
@@ -212,7 +213,11 @@ public class DeviceFactory {
 		var dhcp = new DHCPProtocol(router,true);
 		udp.register(dhcp);
 		router.addProtocol(dhcp);
-					
+
+        DNSProtocol dnsProtocol = new DNSProtocol(router, DNSProtocol.Type.SERVER);
+        udp.register(dnsProtocol);
+        router.addProtocol(dnsProtocol);
+
 		router.setMulticastAddress(new IPAddress("192.168.1.255"));
 		router.setSubnetMask(new SubnetMask("255.255.255.0"));
 
