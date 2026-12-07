@@ -127,7 +127,7 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 
 	@Override
 	public String visit(ARPProtocol protocol, ARPMessage msg) {
-		return msg.toString();
+		return msg.toString() + '\n';
 	}
 
 	@Override

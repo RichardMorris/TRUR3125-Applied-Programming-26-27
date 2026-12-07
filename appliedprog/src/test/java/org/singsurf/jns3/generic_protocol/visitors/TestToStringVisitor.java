@@ -84,6 +84,23 @@ class TestToStringVisitor {
 	}
 
 	@Test
+	void test_ARP() {
+		// arrange
+
+        ARPMessage arpMessage = new ARPMessage(true,
+        	pc1.getMACAddress(), pc1.getIPAddress(), 
+        	pc2.getMACAddress(), pc2.getIPAddress()); 
+        
+        // act
+        String result = visitor.toString(arpMessage);
+        System.out.println(result);
+        
+        // assert
+        String expected = arpMessage.toString() + "\n";
+        assertEquals(expected, result);
+	}
+
+	@Test
 	void test_visit_EthernetFrame_with_IP() {
 		// arrange
 		String content = "Hello IP";
@@ -496,6 +513,21 @@ class TestToStringVisitor {
 		expected.append("  ").append(datagram.toHeaderString()).append("\n");
 		expected.append("    ").append(msg.toHeaderString()).append("\n");
 		expected.append("      ").append(msg.getQuestion(0).toString()).append("\n");
+
+		assertEquals(expected.toString(), result);
+	}
+
+	@Test
+	void DNS_A_query() {
+		String domainStr = "en.wikipedia.org";
+		var msg = DNSMessage.createAQuery(pc1,domainStr);
+
+		String result = visitor.toString(msg);
+		System.out.println(result);
+		
+		StringBuilder expected = new StringBuilder();
+		expected.append(msg.toHeaderString()).append("\n");
+		expected.append("  ").append(msg.getQuestion(0).toString()).append("\n");
 
 		assertEquals(expected.toString(), result);
 	}

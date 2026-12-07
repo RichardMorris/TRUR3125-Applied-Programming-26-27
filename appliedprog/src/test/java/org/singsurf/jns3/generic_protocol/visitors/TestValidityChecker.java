@@ -7,6 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.ChatApplication;
+import org.singsurf.jns3.application_layer.dns.DNSMessage;
+import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
 import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
@@ -490,5 +492,25 @@ class TestValidityChecker {
 		assertTrue(result);
 	}
 
+	@Test
+	void A_query_inside_a_packet() {
+		String domainStr = "en.wikipedia.org";
+		var msg = DNSMessage.createAQuery(pc1,domainStr);
+
+		var datagram = new UDPDatagram((short) 1234, 
+				DNSProtocol.DNS_PORT, 
+				msg.getBytes());
+		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+
+		assertTrue(visitor.check(packet));
+	}
+
+	@Test
+	void DNS_A_query() {
+		String domainStr = "en.wikipedia.org";
+		var msg = DNSMessage.createAQuery(pc1,domainStr);
+
+		assertTrue(visitor.check(msg));
+	}
 
 }

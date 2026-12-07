@@ -1,5 +1,6 @@
 package org.singsurf.jns3.generic_protocol.visitors;
 
+import org.singsurf.jns3.application_layer.dns.DNSMessage;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
@@ -56,6 +57,9 @@ public abstract class AbstractVisitor<R> implements ProtocolVisitor<R> {
 			}
 			case TCPSegment msg -> {
 				return visit(device.getTCPProtocol(), msg);
+			}
+			case DNSMessage msg -> {
+				return visit(device.getDNSProtocol(), msg);
 			}
 		default -> throw new IllegalArgumentException("Unexpected value: " + container);
 		}
