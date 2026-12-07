@@ -152,4 +152,96 @@ public class Jns3Logger {
 		return sb.toString();
 	}
 
+    public static String byteToHexString(byte b) {
+		return String.format("0x%02X", b);
+	}
+    
+    public static String bytesToASCIIorHex(byte b) {
+		if(b >= 32 && b <= 126) {
+			return String.format("%c  ", (char)b);
+		} else {
+			return String.format("%02X ", b);
+		}
+	}
+    
+	public static String odc(byte[] actualBytes) {
+		StringBuilder sb = new StringBuilder();
+		for(int i = 0; i < actualBytes.length; i++) {
+			if(i % 16 == 0) {
+				sb.append(String.format("%04X: ", i));
+			}
+			sb.append(bytesToASCIIorHex(actualBytes[i]));
+			if(i % 16 == 15 || i == actualBytes.length - 1) {
+				sb.append('\n');
+			}
+		}
+		return sb.toString();
+	}
+
+	public static String odx(byte[] actualBytes) {
+		StringBuilder sb = new StringBuilder();
+		for(int i = 0; i < actualBytes.length; i++) {
+			if(i % 16 == 0) {
+				sb.append(String.format("%04X: ", i));
+			}
+			sb.append(String.format("%02X ", actualBytes[i]));
+			if(i % 16 == 15 || i == actualBytes.length - 1) {
+				sb.append('\n');
+			}
+		}
+		return sb.toString();
+	}
+
+	public static String odi(byte[] actualBytes) {
+		StringBuilder sb = new StringBuilder();
+		for(int i = 0; i < actualBytes.length; i++) {
+			if(i % 16 == 0) {
+				sb.append(String.format("%04X: ", i));
+			}
+			sb.append(String.format("%3d ", Byte.toUnsignedInt(actualBytes[i])));
+			if(i % 16 == 15 || i == actualBytes.length - 1) {
+				sb.append('\n');
+			}
+		}
+		return sb.toString();
+	}
+
+	public static String odw(byte[] actualBytes) {
+		StringBuilder sb = new StringBuilder();
+		for(int i = 0; i < actualBytes.length; i+=2) {
+			if(i % 16 == 0) {
+				sb.append(String.format("%04X: ", i));
+			}
+			byte high = actualBytes[i];
+			byte low = (i + 1 < actualBytes.length) ? actualBytes[i + 1] : 0;
+			short word = (short) ((high << 8) | (low & 0xFF));
+			
+			sb.append(String.format("%5d ", Short.toUnsignedInt(word)));
+			if(i % 16 == 14 || i+2 >= actualBytes.length) {
+				sb.append('\n');
+			}
+		}
+		return sb.toString();
+	}
+
+	public static String odl(byte[] actualBytes) {
+		StringBuilder sb = new StringBuilder();
+		for(int i = 0; i < actualBytes.length; i+=4) {
+			if(i % 16 == 0) {
+				sb.append(String.format("%04X: ", i));
+			}
+			byte high1 = actualBytes[i];
+			byte high2 = (i + 1 < actualBytes.length) ? actualBytes[i + 1] : 0;
+			byte low1 = (i + 2 < actualBytes.length) ? actualBytes[i + 2] : 0;
+			byte low2 = (i + 3 < actualBytes.length) ? actualBytes[i + 3] : 0;
+			
+			int word = ((high1 & 0xFF) << 24) | ((high2 & 0xFF) << 16) | ((low1 & 0xFF) << 8) | (low2 & 0xFF);
+			sb.append(String.format("%10d ", Integer.toUnsignedLong(word)));
+			if(i % 16 == 12 || i+4 >= actualBytes.length) {
+				sb.append('\n');
+			}
+		}
+		return sb.toString();
+	}
+
 }
