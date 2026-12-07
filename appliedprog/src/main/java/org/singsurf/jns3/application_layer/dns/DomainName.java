@@ -2,6 +2,7 @@ package org.singsurf.jns3.application_layer.dns;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import org.singsurf.jns3.Jns3Logger;
@@ -111,4 +112,23 @@ public class DomainName {
 		}
 		return fromString(device, nameBuilder.toString());
 	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(name);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		DomainName other = (DomainName) obj;
+		return Objects.equals(name, other.name);
+	}
+	
+	
 }

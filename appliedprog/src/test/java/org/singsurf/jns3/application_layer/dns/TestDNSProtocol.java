@@ -28,21 +28,25 @@ class TestDNSProtocol {
 	}
 
 	@Test
-	void can_send_an_A_query() {
+	void can_send_a_query_for_host_known_by_router() {
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		System.out.println("Sending an A query for en.wikipedia.org");
 		String domainStr = "en.wikipedia.org";
+		router.getDNSProtocol().addEntry(domainStr, "185.15.59.240");
 		dnsProtocol.loopup(domainStr);
 		
 		Jns3Logger.println();
-		assertEquals(2, Jns3Logger.size());
+		assertEquals(5, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);
 		assertEquals(Jns3Logger.LogLevel.SENT, item0.level());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertEquals(item0.message(),item1.message());
 		
+		router.getDNSProtocol().addEntry("en.wikipedia.org", "185.15.59.240");
+		
+		assertEquals(1, router.getDNSProtocol().responses.size());
 	}
 
 }

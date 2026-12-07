@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.hardware.ProtocolDevice;
+import org.singsurf.jns3.network_layer.IPAddress;
 
 public class DNSMessage implements ProtocolContainer {
 	public static final short TYPE_A = 1;
@@ -23,6 +24,7 @@ public class DNSMessage implements ProtocolContainer {
 	short numAuth;
 	short numAdd;
 	Question[] questions;
+	Answer[] answers;
 	
 	public record Question(DomainName name, short type, short cls) {
 		Question(DomainName name) {
@@ -50,6 +52,40 @@ public class DNSMessage implements ProtocolContainer {
 					name.toString(), typeToString(type), classToString(cls));
 		}
 
+		
+	}
+	
+	public record Answer(DomainName name, IPAddress ip, short type, short cls, int ttl) {
+
+		byte[] toBytes() {
+			byte[] nameBytes = name.toBytes();
+			byte[] ipBytes = ip.getBytes();
+			
+			byte[] result = new byte[nameBytes.length + 10 + ipBytes.length];
+			System.arraycopy(nameBytes, 0, result, 0, nameBytes.length);
+			result[nameBytes.length] = (byte) ((type >> 8) & 0xFF);
+			result[nameBytes.length + 1] = (byte) (type & 0xFF);
+			result[nameBytes.length + 2] = (byte) ((cls >> 8) & 0xFF);
+			result[nameBytes.length + 3] = (byte) (cls & 0xFF);
+			result[nameBytes.length + 4] = (byte) ((ttl >> 24) & 0xFF);
+			result[nameBytes.length + 5] = (byte) ((ttl >> 16) & 0xFF);
+			result[nameBytes.length + 6] = (byte) ((ttl >> 8) & 0xFF);
+			result[nameBytes.length + 7] = (byte) (ttl & 0xFF);
+			result[nameBytes.length + 8] = (byte) ((ipBytes.length >> 8) & 0xFF);
+			result[nameBytes.length + 9] = (byte) (ipBytes.length & 0xFF);
+			System.arraycopy(ipBytes, 0, result, nameBytes.length + 10, ipBytes.length);
+			
+			return result;
+		}
+
+		@Override
+		public String toString() {
+			return String.format("Answer[name=%s, ip=%s, type=%s, class=%s, ttl=%d]", 
+					name.toString(), ip.toString(),
+					typeToString(type), classToString(cls),
+					ttl);
+		}
+
 	}
 	
 	public DNSMessage(Question question) {
@@ -61,8 +97,19 @@ public class DNSMessage implements ProtocolContainer {
 		this.numAuth = 0;
 		this.numAdd = 0;
 		this.questions = new Question[] { question };
+		this.answers = new Answer[0];
 	}
 
+	public DNSMessage(Question question, Answer answer, short id) {
+		this.id = id;
+		this.flags = (short) 0x8180; // standard query response, no error
+		this.numQuest = 1;
+		this.numAns = 1;
+		this.numAuth = 0;
+		this.numAdd = 0;
+		this.questions = new Question[] { question };
+		this.answers = new Answer[] { answer };
+	}
 
 
 	private DNSMessage() {
@@ -71,10 +118,15 @@ public class DNSMessage implements ProtocolContainer {
 	@Override
 	public byte[] getBytes() {
 		byte[][] questBytes = new byte[questions.length][];
+		byte[][] ansBytes = new byte[answers.length][];
 		int totalLength = 12; // header length
 		for (int i = 0; i < questions.length; i++) {
 			questBytes[i] = questions[i].toBytes();
 			totalLength += questBytes[i].length;
+		}
+		for (int i = 0; i < answers.length; i++) {
+			ansBytes[i] = answers[i].toBytes();
+			totalLength += ansBytes[i].length;
 		}
 		byte[] result = new byte[totalLength];
 		result[0] = (byte) ((id >> 8) & 0xFF);
@@ -93,6 +145,10 @@ public class DNSMessage implements ProtocolContainer {
 		for (int i = 0; i < questions.length; i++) {
 			System.arraycopy(questBytes[i], 0, result, offset, questBytes[i].length);
 			offset += questBytes[i].length;
+		}
+		for (int i = 0; i < answers.length; i++) {
+			System.arraycopy(ansBytes[i], 0, result, offset, ansBytes[i].length);
+			offset += ansBytes[i].length;
 		}
 		return result;
 	}
@@ -122,6 +178,9 @@ public class DNSMessage implements ProtocolContainer {
 		sb.append(toHeaderString()).append("\n");
 		for (Question question : questions) {
 			sb.append("  ").append(question.toString()).append("\n");
+		}
+		for (Answer answer : answers) {
+			sb.append("  ").append(answer.toString()).append("\n");
 		}
 		return sb.toString();
 	}
@@ -197,11 +256,6 @@ public class DNSMessage implements ProtocolContainer {
 	}
 	
 
-	public static DNSMessage createAQuery(ProtocolDevice device, String name) {
-		DomainName domain = DomainName.fromString(device, name);
-		Question question = new Question(domain, TYPE_A, CLASS_IN);
-		return new DNSMessage(question);
-	}
 
 
 	public short getFlags() {
@@ -240,6 +294,31 @@ public class DNSMessage implements ProtocolContainer {
 			offset += 2;
 			msg.questions[i] = new Question(domain, type, cls);
 		}
+		
+		msg.answers = new Answer[msg.numAns];
+		for (int i = 0; i < msg.numAns; i++) {
+			DomainName domain = DomainName.fromBytes(device, actualBytes, offset);
+			if (domain == null) {
+				return null;
+			}
+			offset += domain.toBytes().length;
+			short type = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
+			offset += 2;
+			short cls = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
+			offset += 2;
+			int ttl = ((actualBytes[offset] & 0xFF) << 24) | ((actualBytes[offset + 1] & 0xFF) << 16)
+					| ((actualBytes[offset + 2] & 0xFF) << 8) | (actualBytes[offset + 3] & 0xFF);
+			offset += 4;
+			int rdlength = ((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF);
+			offset += 2;
+			byte[] rdata = new byte[rdlength];
+			System.arraycopy(actualBytes, offset, rdata, 0, rdlength);
+			offset += rdlength;
+			
+			IPAddress ip = new IPAddress(rdata);
+			
+			msg.answers[i] = new Answer(domain, ip, type, cls, ttl);
+		}
 
 		return msg;
 	}
@@ -249,4 +328,24 @@ public class DNSMessage implements ProtocolContainer {
 	public List<Question> getQuestions() {
 		return Arrays.asList(questions);
 	}
+
+
+	
+	public static DNSMessage createAQuery(ProtocolDevice device, String name) {
+		DomainName domain = DomainName.fromString(device, name);
+		Question question = new Question(domain, TYPE_A, CLASS_IN);
+		return new DNSMessage(question);
+	}
+
+	public static DNSMessage createAResponse(ProtocolDevice device, DomainName dname, IPAddress ip,int id) {
+		Question question = new Question(dname, TYPE_A, CLASS_IN);
+		Answer answer = new Answer(dname, ip, TYPE_A, CLASS_IN, 3600);
+		
+		return new DNSMessage(question, answer, (short) id);
+	}
+
+	public Answer getAnswer(int i) {
+		return (i < 0 || i >= answers.length) ? null : answers[i];
+	}
+
 }
