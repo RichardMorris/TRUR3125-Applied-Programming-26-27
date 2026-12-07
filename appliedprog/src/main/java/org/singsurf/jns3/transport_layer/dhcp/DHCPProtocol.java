@@ -87,16 +87,6 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 		if(!isServer) {
 			multicast_socket.connect(IPProtocol.LIMITED_MULTICAST_ADDRESS, DHCP_SERVER_PORT);
 		}
-		
-		
-		var nullSocket = (DatagramSocket) factory.createSocket("DHCP Null Socket", new ProtocolReceiver<UDPDatagram>() {
-
-			@Override
-			public void receive(UDPDatagram container) {
-				Jns3Logger.logInfo(device.getName()+"-DHCP", "Null socket received message from " + container.getPsudoHeader().sourceIP() + ":" + container.getSourcePort());	
-			}} );
-		nullSocket.bind(IPProtocol.LIMITED_MULTICAST_ADDRESS, 
-				(short) (isServer ? DHCP_CLIENT_PORT : DHCP_SERVER_PORT));
 	}
 
 	/**
