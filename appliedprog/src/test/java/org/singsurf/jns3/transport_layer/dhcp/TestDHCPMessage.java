@@ -10,6 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.hardware.DeviceFactory;
+import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage.DHCPOption;
 
 class TestDHCPMessage {
@@ -88,7 +89,6 @@ class TestDHCPMessage {
 	@Test
 	void message_creation_with_options_toString() {
 		var mac = DeviceFactory.getInstance().createMACAddress();
-		var shaddr = DeviceFactory.getInstance().createMACAddress();
 		var ciaddr = DeviceFactory.getInstance().createLocalIPAddress();
 		var yiaddr = DeviceFactory.getInstance().createLocalIPAddress();
 		var siaddr = DeviceFactory.getInstance().createLocalIPAddress();
@@ -102,9 +102,12 @@ class TestDHCPMessage {
 		options.add(new DHCPOption(DHCPMessage.OPT_MSG_TYPE, (byte) 1, new byte[] { (byte) DHCPMessage.DHCP_OP_DISCOVER }));
 		options.add(new DHCPOption(DHCPMessage.OPT_SERVER_IP, (byte) 4, siaddr.getBytes()));
 
-		byte[] macBytes = new byte[16];
-		System.arraycopy(shaddr.getBytes(), 0, macBytes, 0, 6);
-		options.add(new DHCPOption(DHCPMessage.OPT_SERVER_MAC, (byte) 14, macBytes));
+		var dns1 = new IPAddress("192.168.1.53");
+		var dns2 = new IPAddress("192.168.1.54");
+		byte[] dnsBytes = new byte[8];
+		System.arraycopy(dns1.getBytes(), 0, dnsBytes, 0, 4);
+		System.arraycopy(dns2.getBytes(), 0, dnsBytes, 4, 4);
+		options.add(new DHCPOption(DHCPMessage.OPT_DNS_IPS, (byte) 8, dnsBytes));
 		
 		var message = new DHCPMessage(op, xid, secs, flags, addresses, options);
 		assertNotNull(message);
@@ -123,7 +126,8 @@ class TestDHCPMessage {
 		var expectedOption2Str = "DHCPOption[code=54, length=4, data="+siaddr.toString()+"]";
 		assertEquals(expectedOption2Str, retrievedOptions.get(1).toString());
 		
-		var expectedOption3Str = "DHCPOption[code=6, length=14, data="+shaddr.toString()+"]";
+		var expectedOption3Str = "DHCPOption[code=6, length=8, data=["
+				+ dns1 + ", "+ dns2 +"]]";
 		assertEquals(expectedOption3Str, retrievedOptions.get(2).toString());
 	}
 

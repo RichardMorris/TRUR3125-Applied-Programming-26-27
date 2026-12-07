@@ -45,7 +45,8 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 				device.getIPAddress(), 
 				offerIP,
 				message,
-				device.getSubnetMask());
+				device.getSubnetMask(),
+				device.getDnsServer());
 		UDPDatagram datagram = new UDPDatagram(
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				DHCPProtocol.DHCP_CLIENT_PORT,  

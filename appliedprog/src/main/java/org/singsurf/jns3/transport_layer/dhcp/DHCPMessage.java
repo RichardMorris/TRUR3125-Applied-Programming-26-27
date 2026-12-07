@@ -38,7 +38,7 @@ public class DHCPMessage implements ProtocolContainer {
 
 	static final byte OPT_SUBNET_MASK = (byte) 1;
 	static final byte OP_ROUTER_IP = (byte) 3;
-	static final byte OPT_SERVER_MAC = (byte) 6;
+	static final byte OPT_DNS_IPS = (byte) 6;
 	static final byte OPT_REQ_IP = 50;
 	static final byte OP_ADDRESS_TIME = (byte) 51;
 	static final byte OPT_MSG_TYPE = 53;
@@ -144,8 +144,16 @@ public class DHCPMessage implements ProtocolContainer {
 			case OPT_MSG_TYPE:
 				sb.append(", data=").append(data[0] & 0xFF);
 				break;
-			case OPT_SERVER_MAC:
-				sb.append(", data=").append(getDataAsMACAddress());
+			case OPT_DNS_IPS:
+				var ips = getDatatAsIPList();
+				sb.append(", data=[");
+				for(int i = 0; i < ips.size(); i++) {
+					sb.append(ips.get(i));
+					if(i < ips.size() - 1) {
+						sb.append(", ");
+					}
+				}
+				sb.append("]");
 				break;
 			default:
 				sb.append(", data=0x");
@@ -156,6 +164,16 @@ public class DHCPMessage implements ProtocolContainer {
 			}
 			sb.append("]");
 			return sb.toString();
+		}
+		private List<IPAddress> getDatatAsIPList() {
+			int numIPs = length / 4;
+			List<IPAddress> ips = new ArrayList<>();
+			for (int i = 0; i < numIPs; i++) {
+				int offset = i * 4;
+				ips.add(new IPAddress(
+					data[offset],data[offset+1],data[offset+2],data[offset+3]));
+			}
+			return ips;
 		}
 	}
 	
@@ -355,7 +373,7 @@ public class DHCPMessage implements ProtocolContainer {
 
 	public static DHCPMessage createOfferMessage(
 			MACAddress serverMac, IPAddress serverIP, IPAddress offerIP, 
-			DHCPMessage orig, IPAddress subnetMask) {
+			DHCPMessage orig, IPAddress subnetMask, IPAddress dnsIP) {
 		
 		MACAddress clientMac = orig.getMacAddress();
 		
@@ -377,9 +395,7 @@ public class DHCPMessage implements ProtocolContainer {
 		// Fourth option: 0x330400015080: Option 51 (Address time) 4 octets (a 86400 second lease time)
 		options.add(new DHCPOption(OP_ADDRESS_TIME, (byte) 4, new byte[] { 0x00, 0x01, 0x50, (byte) 0x80 }));
 		//Fifth option: 0x060c09070a0f09070a1009070a13:	Option 6 (Domain Server) 14 octets (containing 9.7.10.15,9.7.10.16,9.7.10.18)
-		byte[] macBytes = new byte[16];
-		System.arraycopy(serverMac.getBytes(), 0, macBytes, 0, 6);
-		options.add(new DHCPOption(OPT_SERVER_MAC, (byte) 14, macBytes));
+		options.add(new DHCPOption(OPT_DNS_IPS, dnsIP));
 		
 		var message = new DHCPMessage(op, orig.xid, secs, flags, addr, options);
 
@@ -405,11 +421,12 @@ public class DHCPMessage implements ProtocolContainer {
 		options.add(new DHCPOption(OPT_REQ_IP, yiaddr));
 		// Third option: 0x3604c0a801601: Option: 54 (DHCP Server) 4 octets (containing 192.168.1.1)
 		options.add(new DHCPOption(OPT_SERVER_IP, siaddr));
+//		options.add(new DHCPOption(OPT_DNS_SERVER, siaddr));
 		var message = new DHCPMessage(op, xid, secs, flags, addresses, options);
 		return message;
 	}
 
-	public static DHCPMessage createAckMessage(MACAddress serverMac, DHCPMessage orig, IPAddress subnetMask) {
+	public static DHCPMessage createAckMessage(MACAddress serverMac, DHCPMessage orig, IPAddress subnetMask, IPAddress dnsIP) {
 		var ciaddr = IPProtocol.ANY_ADDRESS;
 		var yiaddr =  orig.getYiaddr();
 		var siaddr = orig.getSiaddr();
@@ -429,9 +446,8 @@ public class DHCPMessage implements ProtocolContainer {
 		// Fourth option: 0x330400015080: Option 51 (Address time) 4 octets (a 86400 second lease time)
 		options.add(new DHCPOption(OP_ADDRESS_TIME, (byte) 4, new byte[] { 0x00, 0x01, 0x50, (byte) 0x80 }));
 		//Fifth option: 0x060c09070a0f09070a1009070a13:	Option 6 (Domain Server) 14 octets (containing 9.7.10.15,9.7.10.16,9.7.10.18)
-		byte[] macBytes = new byte[16];
-		System.arraycopy(serverMac.getBytes(), 0, macBytes, 0, 6);
-		options.add(new DHCPOption(OPT_SERVER_MAC, (byte) 14, macBytes));
+		options.add(new DHCPOption(OPT_DNS_IPS, dnsIP));
+
 		var message = new DHCPMessage(op, xid, secs, flags, addresses, options);
 		return message;
 	}

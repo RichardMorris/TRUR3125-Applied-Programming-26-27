@@ -3,7 +3,6 @@ package org.singsurf.jns3.transport_layer.dhcp;
 import java.util.ArrayList;
 
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.hardware.ProtocolDevice;
@@ -42,11 +41,19 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 		}
 
 		Jns3Logger.logInfo(name, "Received DHCP Offer message YIADDR "+ message.getYiaddr().toString());
-		MACAddress mac = message.getOption(DHCPMessage.OPT_SERVER_MAC).getDataAsMACAddress();
-		if(mac == null) {
-			return HandlerStatus.invalid("No server MAC address in DHCP Offer message");
+		
+		var dnsOpt = message.getOption(DHCPMessage.OPT_DNS_IPS);
+		if(dnsOpt != null) {
+			var dnsIP = dnsOpt.getDataAsIPAddress();
+			dhcpProtocol.device.setDnsServer(dnsIP);
+		} else {
+			Jns3Logger.logError(name, "No DNS IP address in DHCP Offer message");
 		}
-		device.getArpProtocol().put(message.siaddr, mac);
+//		MACAddress mac = message.getOption(DHCPMessage.OPT_SERVER_MAC).getDataAsMACAddress();
+//		if(mac == null) {
+//			return HandlerStatus.invalid("No server MAC address in DHCP Offer message");
+//		}
+//		device.getArpProtocol().put(message.siaddr, mac);
 
 		var offers = dhcpProtocol.offerMessages.computeIfAbsent(message.getXid(), k ->
 			new ArrayList<>());

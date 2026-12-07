@@ -67,7 +67,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		Jns3Logger.logSend(name, message.toHeaderString());
 		var socket = (DatagramSocket) factory.createSocket(name);
 		socket.bind(device.getIPAddress(), privPort);
-		socket.connect(device.getDefaultGateway(), DNS_PORT);
+		socket.connect(device.getDnsServer(), DNS_PORT);
 		sockets.add(socket);
 		socket.send(datagram);
 

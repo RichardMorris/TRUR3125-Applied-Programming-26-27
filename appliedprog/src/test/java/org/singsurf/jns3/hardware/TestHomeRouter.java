@@ -2,6 +2,7 @@ package org.singsurf.jns3.hardware;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -269,6 +270,8 @@ class TestHomeRouter {
 		System.out.println(pc2);
 		System.out.println(pc3);
 		System.out.println(pc4);
+		
+		assertNull(pc1.getDnsServer());
 
 		System.out.println(Jns3Logger.asString());
 		Jns3Logger.clearLog();
@@ -314,12 +317,15 @@ class TestHomeRouter {
 				.getPrivateIP(publicIP);
 		assertEquals(pc1.getIPAddress(), privateIP);
 		
+		assertEquals(router.getDnsServer(), pc1.getDnsServer());
+
 		assertTrue(Jns3Logger.isErrorFree());
 		System.out.println(router);
 		System.out.println(pc1);
 		System.out.println(pc2);
 		System.out.println(pc3);
 		System.out.println(pc4);
+		
 		PolledSocket.LOG_MESSAGES = true;
 	}
 

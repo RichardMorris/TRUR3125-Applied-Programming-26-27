@@ -182,6 +182,7 @@ public class DeviceFactory {
 				DeviceFactory.getInstance().createMACAddress(),
 				new IPAddress("192.168.1.1"),
 				DeviceFactory.getInstance().createPublicPrefix());
+    	router.setDnsServer(router.getIPAddress());
 
 		var phys = new PhysicalProtocol(router);
 		router.addProtocol(phys);

@@ -38,7 +38,7 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 		Jns3Logger.logInfo(name, "Received DHCP request message");
 
 		DHCPMessage reply = DHCPMessage.createAckMessage(
-				device.getMACAddress(), message, device.getSubnetMask());
+				device.getMACAddress(), message, device.getSubnetMask(), device.getDnsServer());
 
 		UDPDatagram datagram = new UDPDatagram(
 				DHCPProtocol.DHCP_SERVER_PORT, 

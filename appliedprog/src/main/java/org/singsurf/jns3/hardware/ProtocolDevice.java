@@ -31,6 +31,7 @@ public abstract class ProtocolDevice implements AddressableDevice {
 	IPAddress multiCastIP;
 	SubnetMask subnetMask;
 	IPAddress defaultGateway;
+	IPAddress dnsServer;
 	int numInternalPorts;
 	int numExternalPorts;
 	
@@ -206,5 +207,15 @@ public abstract class ProtocolDevice implements AddressableDevice {
 	public int getNumPorts() {
 		return numInternalPorts + numExternalPorts;
 	}
+
+	public IPAddress getDnsServer() {
+		return dnsServer;
+	}
+
+	public void setDnsServer(IPAddress dnsServer) {
+		this.dnsServer = dnsServer;
+	}
+
+
 	
 }
