@@ -9,7 +9,6 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.visitors.ValidityChecker;
-import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -25,7 +24,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
  * Controller for incoming/outbound data
  * sent via a {@link DatagramSocket} using the UDP protocol.
  */
-public class UDPController implements PacketHandler, NamedDevice {
+public class UDPController implements PacketHandler {
 	static boolean LOG_MESSAGES = false;
 	String name;
 	ProtocolDevice device;
@@ -135,11 +134,6 @@ public class UDPController implements PacketHandler, NamedDevice {
 		if(table != null) {
 			table.remove(datagramSocket);
 		}		
-	}
-
-	@Override
-	public String getName() {
-		return name;
 	}
 
 	@Override

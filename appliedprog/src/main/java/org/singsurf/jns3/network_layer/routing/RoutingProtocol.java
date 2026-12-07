@@ -37,9 +37,7 @@ public class RoutingProtocol implements Protocol, LowerAdapter<IPPacket> {
 	byte seqNumber = 0;
 
 	RoutingHandler routingHandler;
-	
-	record MacAndPrefix(MACAddress mac, IPPrefix prefix) {}
-	
+		
 	public RoutingProtocol(RoutingDevice device) {
 		this.name = device.getName() + "-NAT";
 		this.device = device;

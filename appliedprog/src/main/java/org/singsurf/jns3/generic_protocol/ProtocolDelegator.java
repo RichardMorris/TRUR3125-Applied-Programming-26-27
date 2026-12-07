@@ -46,18 +46,7 @@ public class ProtocolDelegator<T extends ProtocolContainer> implements ProtocolR
 			Jns3Logger.logError(name, "Failed to add handler: " + handler);
 		}
 	}
-	
-	public void removeHandler(ProtocolHandler<T> handler) {
-		var b = handlers.remove(handler);
-		if(!b) {
-			Jns3Logger.logError(name, "Failed to remove handler: " + handler);
-		}
-	}
-	
-	public void clear() {
-		handlers.clear();
-	}
-
+		
 	public List<ProtocolHandler<T>> getHandlers() {
 		return handlers;
 	}

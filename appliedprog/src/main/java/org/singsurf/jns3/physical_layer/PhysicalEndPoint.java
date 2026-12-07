@@ -1,12 +1,10 @@
 package org.singsurf.jns3.physical_layer;
 
-import org.singsurf.jns3.hardware.NamedDevice;
-
 /**
  * Represents a socket that a physical connection can be
  * plugged into.
  */
-public abstract class PhysicalEndPoint implements NamedDevice, ByteSender, ByteReceiver {
+public abstract class PhysicalEndPoint implements ByteSender, ByteReceiver {
     PhysicalConnection connection;
     boolean reversed;
     String name;
@@ -40,8 +38,6 @@ public abstract class PhysicalEndPoint implements NamedDevice, ByteSender, ByteR
         return connection != null;
     }
 
-
-    @Override
     public String getName() {
         return name;
     }

@@ -56,10 +56,6 @@ public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		adapter.setSocketFactory(socketFactory);
 		childProtocols.add(adapter);
 	}
-
-	public UDPSocketFactory getSocketFactory() {
-		return socketFactory;
-	}
 	
 	@Override
 	public String getName() {
