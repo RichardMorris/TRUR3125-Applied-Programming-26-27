@@ -104,8 +104,11 @@ public class UDPController implements PacketHandler {
 		var pseudo = datagram.getPsudoHeader();
 
 		var remIP = quartet.remoteIP() != null ? quartet.remoteIP() : pseudo.destinationIP();
+		var locIP = quartet.localIP().equals(IPProtocol.ANY_ADDRESS) ? device.getIPAddress() : quartet.localIP();
+//		IPPacket packet = datagram.toIPPacket(
+//				device.getIPAddress(), remIP, 64);
 		IPPacket packet = datagram.toIPPacket(
-				device.getIPAddress(), remIP, 64);
+				locIP, remIP, 64);
 		var check = datagram.calculateHeaderChecksum();
 		if(!check.equals(OnesComplementNumber.MINUS_ZERO)) {
 			Jns3Logger.logError(name, "Sending UDP datagram with invalid checksum from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());

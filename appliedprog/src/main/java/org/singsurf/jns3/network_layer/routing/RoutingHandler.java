@@ -31,6 +31,9 @@ public class RoutingHandler implements ProtocolHandler<IPPacket> {
 		if(device.isLocalAddress(destIP)) {
 					return HandlerStatus.CONTINUE;
 		}
+		if(destIP.equals(device.getPublicIP())) {
+			return HandlerStatus.CONTINUE;
+		}
 		
 		if(device.getPrefix().matches(destIP)) {
 			var privateIP = routingProtocol.getPrivateIP(destIP);

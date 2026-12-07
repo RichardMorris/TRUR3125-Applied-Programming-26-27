@@ -14,6 +14,7 @@ import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.generic_protocol.visitors.ToStringVisitor;
 import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.ProtocolDevice;
+import org.singsurf.jns3.hardware.RoutingDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
@@ -27,6 +28,8 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	public enum Type {
 		CLIENT, SERVER
 	}
+	
+	public record SockQuartet(DatagramSocket socket, AddressQuartet quartet) {}
 	Type type;
 	String name;
 	ProtocolDevice device;
@@ -34,7 +37,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	Map<DomainName, IPAddress> dnsCache = new HashMap<>();
 	private SocketFactory<UDPDatagram> factory;
 
-	List<DatagramSocket> sockets = new ArrayList<>();
+	Map<Short,SockQuartet> sockets = new HashMap<>();
 	DatagramSocket multicast_socket;
 	ToStringVisitor toStringVisitor;
 	List<DNSMessage> responses = new ArrayList<>();
@@ -68,7 +71,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		var socket = (DatagramSocket) factory.createSocket(name);
 		socket.bind(device.getIPAddress(), privPort);
 		socket.connect(device.getDnsServer(), DNS_PORT);
-		sockets.add(socket);
+		sockets.put(message.getId(),new SockQuartet(socket,socket.getAddressQuartet()));
 		socket.send(datagram);
 
 	}
@@ -81,6 +84,12 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		var quartet = container.getAddressQuartet();
 		Jns3Logger.logRec(name, dnsMessage.toHeaderString());
 		Jns3Logger.logInfo(name,quartet.toString());
+		var id = dnsMessage.getId();
+		var sockQ = sockets.get(id);
+		if(sockQ != null) {
+			forwardResponse(dnsMessage, sockQ);
+			return;
+		}
 		var queries = dnsMessage.getQuestions();
 		for(var query: queries) {
 			Jns3Logger.logInfo(name, query.toString());
@@ -91,13 +100,15 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				respondToQuery(dname, ip, quartet, dnsMessage.getId());
 			} else {
 				Jns3Logger.logInfo(name, "No IP found for " + dname);
+				forwardQuery(quartet, dnsMessage);
 			}
 		}
 			
 	}
 
 
-	private void respondToQuery(DomainName dname, IPAddress ip, AddressQuartet quartet, int id) {
+
+	void respondToQuery(DomainName dname, IPAddress ip, AddressQuartet quartet, int id) {
 		DNSMessage message = DNSMessage.createAResponse(device, dname, ip, id);
 		
 		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
@@ -110,6 +121,36 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		multicast_socket.send(datagram);
 	}
 
+	void forwardResponse(DNSMessage message, SockQuartet sockQ) {
+		var quartet = sockQ.quartet();
+		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
+				quartet.localIP(), UDPProtocol.UDP_PROTOCOL , (short) 0);
+		UDPDatagram datagram = new UDPDatagram(
+				DNS_PORT, quartet.localPort(), message.getBytes(), pseudo);
+
+		responses.add(message);
+		Jns3Logger.logSend(name, datagram.toExtenedHeaderString());
+		multicast_socket.send(datagram);
+	}
+
+	void forwardQuery(AddressQuartet quartet, DNSMessage message) {
+		var socket = (DatagramSocket) factory.createSocket(name, this);
+		var privPort = device.getUDPProtocol().getNewPrivatePort();
+		var publicIP = ((RoutingDevice)device).getPublicIP();
+		var upstreamGateway = ((RoutingDevice)device).getUpstreamGateway();
+
+		
+		var pseudo = new UDPDatagram.PseudoHeader(publicIP, upstreamGateway, UDPProtocol.UDP_PROTOCOL , (short) 0);
+		UDPDatagram datagram = new UDPDatagram(
+				privPort,
+				DNS_PORT, message.getBytes(), pseudo);
+
+		socket.bind(publicIP, privPort);
+		socket.connect(upstreamGateway, DNS_PORT);
+		sockets.put(message.getId(),new SockQuartet(socket, quartet));
+		socket.send(datagram);
+		
+	}
 
 	public IPAddress getAddressByName(String key) {
 		return dnsCache.get(DomainName.fromString(device, key));
@@ -141,7 +182,8 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 
 	@Override
 	public void onTick() {
-		for(var socket: sockets) {
+		for(var sockQ: sockets.values()) {
+			var socket = sockQ.socket();
 			if(!socket.isEmpty()) {
 				var datagram = socket.poll();
 				var dnsMessage = DNSMessage.fromBytes(device,datagram.getContents());

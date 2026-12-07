@@ -224,7 +224,54 @@ public class DeviceFactory {
 
 		return router;
     }
-    
+
+    public ISP createISP(String name, IPAddress ipAddress, IPPrefix prefix) {
+    	ISP router = new ISP(name, 
+				DeviceFactory.getInstance().createMACAddress(),
+				ipAddress, prefix, 10);
+    	router.setDnsServer(router.getIPAddress());
+
+		var phys = new PhysicalProtocol(router);
+		router.addProtocol(phys);
+		
+		var eth = new EthernetProtocol(router);
+		router.addProtocol(eth);
+		phys.register(eth);
+		
+		var arpProtocol= new ARPProtocol(router,true);
+		router.addProtocol(arpProtocol);
+		eth.register(arpProtocol);
+		
+		var ipProtocol = new IPProtocol(router,true);
+		router.addProtocol(ipProtocol);
+		eth.register(ipProtocol);
+
+		var routingProtocol = new RoutingProtocol(router);
+		router.addProtocol(routingProtocol);
+		ipProtocol.register(routingProtocol);
+		
+		var imcp = new ICMPProtocol(router);
+		ipProtocol.register(imcp);
+		router.addProtocol(imcp);
+		
+		var udp = new UDPProtocol(router);
+		ipProtocol.register(udp);
+		router.addProtocol(udp);
+		
+		var dhcp = new DHCPProtocol(router,true);
+		udp.register(dhcp);
+		router.addProtocol(dhcp);
+
+        DNSProtocol dnsProtocol = new DNSProtocol(router, DNSProtocol.Type.SERVER);
+        udp.register(dnsProtocol);
+        router.addProtocol(dnsProtocol);
+
+		router.setMulticastAddress(new IPAddress("192.168.1.255"));
+		router.setSubnetMask(new SubnetMask("255.255.255.0"));
+
+		return router;
+    }
+
     public TheInternet createTheInternet(String name) {
 
     	TheInternet internet = new TheInternet(name, 
