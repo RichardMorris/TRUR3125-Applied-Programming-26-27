@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
@@ -26,7 +27,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	public static final short DNS_PORT = 53;
 	
 	public enum Type {
-		CLIENT, SERVER
+		CLIENT, SERVER, RESOLVER, NAME_SERVER
 	}
 	
 	public record SockQuartet(DatagramSocket socket, AddressQuartet quartet) {}
@@ -204,7 +205,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		for(var answer: answers) {
 			if(answer.type() == DNSMessage.TYPE_A) {
 				var dname = answer.name();
-				var ip = answer.ip();
+				var ip = ((ResponseIP) answer).ip();
 				Jns3Logger.logInfo(name, "Received A record for " + dname + ": " + ip);
 				dnsCache.put(dname, ip);
 			}
