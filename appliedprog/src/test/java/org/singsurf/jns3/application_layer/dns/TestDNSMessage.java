@@ -96,19 +96,19 @@ class TestDNSMessage {
 		var domain = DomainName.fromString(router,"en.wikipedia.org");
 		var ip = new IPAddress("185.15.59.240");
 		short id = 12345;
-		var msg = DNSMessage.createAResponse(pc,domain,ip,id);
+		var msg = DNSMessage.createAResponse(pc,domain,ip,id, true);
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
 		assertEquals(DNSMessage.OPCODE_QUERY, msg.getOpcode());
 		assertFalse(msg.isTruncated());
-		assertFalse(msg.isAuthoritative());
+		assertTrue(msg.isAuthoritative());
 		assertTrue(msg.isRecursionAvailable());
 		assertTrue(msg.isRecursionDesired());
 		assertFalse(msg.isAuthenticatedData());
 		assertFalse(msg.isCheckingDisabled());
 		assertEquals(DNSMessage.RCODE_NOERROR, msg.getResponseCode());
-		assertEquals((short) 0x8180, msg.getFlags());
+		assertEquals((short) 0x8580, msg.getFlags());
 		assertEquals(1, msg.getNumQuestions());
 		assertEquals(1, msg.getNumAnswers());
 		assertEquals(0, msg.getNumAuthorities());
@@ -134,7 +134,7 @@ class TestDNSMessage {
 		assertEquals(ansExpected, answer.toString());
 		
 		var expected = "DNSMessage[id=" + Short.toUnsignedInt(id) 
-			+ ", flags=0x8180, numQuest=1, numAns=1, numAuth=0, numAdd=0]";
+			+ ", flags=0x8580, numQuest=1, numAns=1, numAuth=0, numAdd=0]";
 		assertEquals(expected, msg.toHeaderString());
 		
 		var fullExpected = expected + "\n  " + qestExpteded + "\n" +
@@ -145,7 +145,7 @@ class TestDNSMessage {
 		
 		byte[] expectedBytes = new byte[] {
 				(byte) ((id >> 8) & 0xFF), (byte) (id & 0xFF), // ID
-				(byte) 0x81, (byte) 0x80, // Flags
+				(byte) 0x85, (byte) 0x80, // Flags
 				0x00, 0x01, // QDCOUNT
 				0x00, 0x01, // ANCOUNT
 				0x00, 0x00, // NSCOUNT
@@ -200,19 +200,19 @@ class TestDNSMessage {
 		var domain = DomainName.fromString(pc,"en.wikipedia.org");
 		var ns1 = DomainName.fromString(pc, "dyna.wikimedia.org");
 		short id = 12345;
-		var msg = DNSMessage.createCnameResponse(pc,domain,ns1,id);
+		var msg = DNSMessage.createCnameResponse(pc,domain,ns1, id, true);
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
 		assertEquals(DNSMessage.OPCODE_QUERY, msg.getOpcode());
 		assertFalse(msg.isTruncated());
-		assertFalse(msg.isAuthoritative());
+		assertTrue(msg.isAuthoritative());
 		assertTrue(msg.isRecursionAvailable());
 		assertTrue(msg.isRecursionDesired());
 		assertFalse(msg.isAuthenticatedData());
 		assertFalse(msg.isCheckingDisabled());
 		assertEquals(DNSMessage.RCODE_NOERROR, msg.getResponseCode());
-		assertEquals((short) 0x8180, msg.getFlags());
+		assertEquals((short) 0x8580, msg.getFlags());
 		assertEquals(1, msg.getNumQuestions());
 		assertEquals(1, msg.getNumAnswers());
 		assertEquals(0, msg.getNumAuthorities());
@@ -238,7 +238,7 @@ class TestDNSMessage {
 		assertEquals(ansExpected, answer.toString());
 		
 		var expected = "DNSMessage[id=" + Short.toUnsignedInt(id) 
-			+ ", flags=0x8180, numQuest=1, numAns=1, numAuth=0, numAdd=0]";
+			+ ", flags=0x8580, numQuest=1, numAns=1, numAuth=0, numAdd=0]";
 		assertEquals(expected, msg.toHeaderString());
 		
 		var fullExpected = expected + "\n  " + qestExpteded + "\n" +
@@ -249,7 +249,7 @@ class TestDNSMessage {
 		
 		byte[] expectedBytes = new byte[] {
 				(byte) ((id >> 8) & 0xFF), (byte) (id & 0xFF), // ID
-				(byte) 0x81, (byte) 0x80, // Flags
+				(byte) 0x85, (byte) 0x80, // Flags
 				0x00, 0x01, // QDCOUNT
 				0x00, 0x01, // ANCOUNT
 				0x00, 0x00, // NSCOUNT
