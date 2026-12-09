@@ -32,7 +32,13 @@ public class DomainName {
 		return labels;
 	}
 	
-	boolean partialMatch(DomainName queryName) {
+	/**
+	 * Whether this name matches the tail of the query.
+	 * So "org".matchTail("wikipedia.org") is true.
+	 * @param queryName
+	 * @return
+	 */
+	boolean matchTail(DomainName queryName) {
 		int myParts = labels.size();
 		var queryLabels = queryName.labels;
 		int queryParts = queryLabels.size();
@@ -40,8 +46,9 @@ public class DomainName {
 			return false;
 		}
 		for(int rpos=0; rpos < myParts; ++rpos) {
-			if(!labels.get(myParts-rpos-1).equals(
-				queryLabels.get(queryParts-rpos-1))) {
+			var myPart = labels.get(myParts-rpos-1);
+			var qPart = queryLabels.get(queryParts-rpos-1);
+			if(!myPart.equals(qPart)) {
 				return false;
 			}
 		}

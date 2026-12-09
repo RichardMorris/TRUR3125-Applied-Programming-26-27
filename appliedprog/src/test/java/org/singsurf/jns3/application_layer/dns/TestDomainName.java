@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -198,5 +199,40 @@ class TestDomainName {
 		assertFalse(Jns3Logger.isErrorFree());
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
+	}
+	
+	@Test
+	void test_match_tail() {
+		var root = DomainName.emptyName();
+		var org = DomainName.fromString(pc, "org");
+		var com = DomainName.fromString(pc, "com");
+		var wiki_org = DomainName.fromString(pc, "wikipedia.org");
+		var en_wiki_org = DomainName.fromString(pc, "en.wikipedia.org");
+		
+		assertTrue(root.matchTail(root));
+		assertTrue(root.matchTail(org));
+		assertTrue(root.matchTail(com));
+		assertTrue(root.matchTail(wiki_org));
+		assertTrue(root.matchTail(en_wiki_org));
+		
+		assertFalse(org.matchTail(root));
+		assertTrue(org.matchTail(org));
+		assertFalse(org.matchTail(com));
+		assertTrue(org.matchTail(wiki_org));
+		assertTrue(org.matchTail(en_wiki_org));
+		
+		assertFalse(wiki_org.matchTail(root));
+		assertFalse(wiki_org.matchTail(org));
+		assertFalse(wiki_org.matchTail(com));
+		assertTrue(wiki_org.matchTail(wiki_org));
+		assertTrue(wiki_org.matchTail(en_wiki_org));
+		
+		assertFalse(en_wiki_org.matchTail(root));
+		assertFalse(en_wiki_org.matchTail(org));
+		assertFalse(en_wiki_org.matchTail(com));
+		assertFalse(en_wiki_org.matchTail(wiki_org));
+		assertTrue(en_wiki_org.matchTail(en_wiki_org));
+		
+		
 	}
 }
