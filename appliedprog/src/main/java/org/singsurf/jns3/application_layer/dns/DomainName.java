@@ -23,10 +23,32 @@ public class DomainName {
 			labels.add(new DNSLabel(part));
 		}
 	}
-	
+
+	private DomainName() {
+		this.name = "";
+	}
+
 	List<DNSLabel> getLabels() {
 		return labels;
 	}
+	
+	boolean partialMatch(DomainName queryName) {
+		int myParts = labels.size();
+		var queryLabels = queryName.labels;
+		int queryParts = queryLabels.size();
+		if(myParts > queryParts) {
+			return false;
+		}
+		for(int rpos=0; rpos < myParts; ++rpos) {
+			if(!labels.get(myParts-rpos-1).equals(
+				queryLabels.get(queryParts-rpos-1))) {
+				return false;
+			}
+		}
+		return true;
+	}
+	
+	
 	
 	byte[] toBytes() {
 		List<byte[]> labelBytesList = new ArrayList<>();
@@ -58,6 +80,23 @@ public class DomainName {
 	@Override
 	public String toString() {
 		return name;
+	}
+	
+	@Override
+	public int hashCode() {
+		return Objects.hash(name);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		DomainName other = (DomainName) obj;
+		return Objects.equals(name, other.name);
 	}
 	
 	static DomainName fromString(ProtocolDevice device,String name) {
@@ -112,23 +151,9 @@ public class DomainName {
 		}
 		return fromString(device, nameBuilder.toString());
 	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(name);
+	
+	static DomainName emptyName() {
+		return new DomainName();
 	}
 
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		DomainName other = (DomainName) obj;
-		return Objects.equals(name, other.name);
-	}
-	
-	
 }

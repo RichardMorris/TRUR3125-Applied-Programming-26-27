@@ -31,11 +31,22 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	}
 	
 	public record SockQuartet(DatagramSocket socket, AddressQuartet quartet) {}
+
+	public record NameServerEntry(
+			DomainName host, DomainName ns, IPAddress nsip,
+			int ttl) {}
+	
+	
 	Type type;
 	String name;
 	ProtocolDevice device;
 
 	Map<DomainName, IPAddress> dnsCache = new HashMap<>();
+	List<NameServerEntry> nameServers;
+	NameServerEntry rootNameServer = new NameServerEntry(DomainName.emptyName(),
+			DomainName.fromString(device,"a.root-servers.net"), 
+			new IPAddress("198.41.0.4"), 172800);
+	
 	private SocketFactory<UDPDatagram> factory;
 
 	Map<Short,SockQuartet> sockets = new HashMap<>();
@@ -110,7 +121,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 
 
 	void respondToQuery(DomainName dname, IPAddress ip, AddressQuartet quartet, int id) {
-		DNSMessage message = DNSMessage.createAResponse(device, dname, ip, id);
+		DNSMessage message = DNSMessage.createAResponse(device, dname, ip, id, false);
 		
 		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
 				quartet.localIP(), UDPProtocol.UDP_PROTOCOL , (short) 0);
