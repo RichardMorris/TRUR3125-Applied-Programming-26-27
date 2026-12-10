@@ -1,11 +1,11 @@
-package org.singsurf.jns3.application_layer.http;
+package org.singsurf.jns3;
 
 import java.io.InputStream;
 
 /**
  * Interface for loading files requested by the HTTP server.
  */
-public interface PageLoader {
+public interface FileLoader {
 	/**
 	 * Load a file from the given path.
 	 * @param path The path to the file to load.

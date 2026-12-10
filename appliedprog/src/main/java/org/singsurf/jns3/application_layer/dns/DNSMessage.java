@@ -16,7 +16,9 @@ public class DNSMessage implements ProtocolContainer {
 	public static final short CLASS_IN = 1;
 	
 	public static final short OPCODE_QUERY = 0;
+	
 	public static final short RCODE_NOERROR = 0;
+	public static final short RCODE_NO_SUCH_ENTRY = 3;
 	
 	short id;
 	short flags;

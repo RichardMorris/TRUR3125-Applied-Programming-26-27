@@ -32,6 +32,10 @@ public class DomainName {
 		return labels;
 	}
 	
+	int numLabels() {
+		return labels.size();
+	}
+	
 	/**
 	 * Whether this name matches the tail of the query.
 	 * So "org".matchTail("wikipedia.org") is true.
@@ -89,6 +93,16 @@ public class DomainName {
 		return name;
 	}
 	
+
+	public String asEmail() {
+		if(labels.size() < 2) {
+			return null;
+		}
+		var localPart = labels.get(0).toString();
+		var domainPart = name.substring(localPart.length()+1);
+		return localPart + "@" + domainPart;
+	}
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(name);
@@ -112,8 +126,7 @@ public class DomainName {
 			return null;
 		}
 		if (name.isEmpty()) {
-			Jns3Logger.logError(device.getName(), "Domain name is empty");
-			return null;
+			return emptyName();
 		}
 		if (!pattern.matcher(name).matches()) {
 			Jns3Logger.logError(device.getName(), "Domain name is invalid: " + name);
@@ -161,6 +174,22 @@ public class DomainName {
 	
 	static DomainName emptyName() {
 		return new DomainName();
+	}
+
+	static DomainName fromDotString(ProtocolDevice dev, String string) {
+		if(string == null || string.isEmpty()) {
+			Jns3Logger.logError(dev.getName(), "Domain name is null or empty");
+			return null;
+		}
+		if(!string.endsWith(".")) {
+			Jns3Logger.logError(dev.getName(), "Domain name does not end with a dot: " + string);
+			return null;
+		}
+		string = string.substring(0, string.length() - 1);
+		if(string.isEmpty()) {
+			return emptyName();
+		}
+		return fromString(dev, string);
 	}
 
 }

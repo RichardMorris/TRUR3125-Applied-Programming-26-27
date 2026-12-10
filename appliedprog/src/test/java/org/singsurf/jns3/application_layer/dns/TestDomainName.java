@@ -106,14 +106,7 @@ class TestDomainName {
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
-		
-		Jns3Logger.clearLog();
-		domainName = DomainName.fromString(pc, "");
-		assertNull(domainName);
-		Jns3Logger.println();
-		assertEquals(1, Jns3Logger.size());
-		assertFalse(Jns3Logger.isErrorFree());
-		
+				
 		Jns3Logger.clearLog();
 		domainName = DomainName.fromString(pc, "invalid_domain_name");
 		assertNull(domainName);
@@ -232,7 +225,35 @@ class TestDomainName {
 		assertFalse(en_wiki_org.matchTail(com));
 		assertFalse(en_wiki_org.matchTail(wiki_org));
 		assertTrue(en_wiki_org.matchTail(en_wiki_org));
-		
-		
 	}
+	
+	@Test
+	void parseEmpty() {
+		Jns3Logger.clearLog();
+		var domainName = DomainName.fromString(pc, "");
+		assertNotNull(domainName);
+		assertEquals(0,domainName.numLabels());
+		assertTrue(Jns3Logger.isErrorFree());
+	}
+	
+	@Test
+	void parseDottedName() {
+		var domainName = DomainName.fromDotString(pc, "en.wikipedia.org.");
+		assertNotNull(domainName);
+		assertEquals("en.wikipedia.org", domainName.toString());
+		assertEquals(3, domainName.numLabels());
+		
+		var empty = DomainName.fromDotString(pc, ".");
+		assertNotNull(empty);
+		assertEquals(0, empty.numLabels());
+		assertEquals("", empty.toString());
+	}
+
+	@Test
+	void parseEmailName() {
+		var domainName = DomainName.fromDotString(pc, "hostmaster.wikimedia.org.");
+		assertNotNull(domainName);
+		assertEquals("hostmaster@wikimedia.org", domainName.asEmail());
+	}
+
 }

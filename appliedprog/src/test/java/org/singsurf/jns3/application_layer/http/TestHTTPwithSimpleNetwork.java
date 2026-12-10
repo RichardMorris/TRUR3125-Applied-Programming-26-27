@@ -10,6 +10,7 @@ import java.io.InputStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.GlobalWallClock;
@@ -41,7 +42,7 @@ class TestHTTPwithSimpleNetwork {
 		tcp2 = pc2.getTCPProtocol();
 		tcp2.setWindowSize(windowSize);
 		pc2.getIPProtocol().register(tcp2);
-		var pl = new PageLoader() {
+		var pl = new FileLoader() {
 			@Override
 			public InputStream loadFile(String path) {
 				if(path.startsWith("/")) {

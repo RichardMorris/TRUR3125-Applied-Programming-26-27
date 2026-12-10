@@ -1,12 +1,20 @@
 package org.singsurf.jns3.application_layer.dns;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.Response;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseName;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
@@ -32,20 +40,59 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	
 	public record SockQuartet(DatagramSocket socket, AddressQuartet quartet) {}
 
-	public record NameServerEntry(
-			DomainName host, DomainName ns, IPAddress nsip,
-			int ttl) {}
+	public interface ZoneEntry {
+		DomainName key();
+		Response response();
+	}
+	public record NameServerEntry (DomainName host, DomainName ns,	int ttl) 
+			implements ZoneEntry {
+		@Override
+		public DomainName key() {
+			return host;
+		}
+		@Override
+		public Response response() {
+			return new ResponseName(host, ns, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, ttl);
+		}
+	}
 	
+	public record ARecordEntry(DomainName host, IPAddress ip, int ttl) 
+			implements ZoneEntry {
+		@Override
+		public DomainName key() {
+			return host;
+		}
+		@Override
+		public Response response() {
+			return new ResponseIP(host, ip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, ttl);
+		}
+	}
 	
 	Type type;
 	String name;
 	ProtocolDevice device;
 
+	DomainName origin;
+	
+	FileLoader pageLoader;
+
+	public FileLoader getPageLoader() {
+		return pageLoader;
+	}
+
+	public void setPageLoader(FileLoader pageLoader) {
+		this.pageLoader = pageLoader;
+	}
+
 	Map<DomainName, IPAddress> dnsCache = new HashMap<>();
-	List<NameServerEntry> nameServers;
-	NameServerEntry rootNameServer = new NameServerEntry(DomainName.emptyName(),
-			DomainName.fromString(device,"a.root-servers.net"), 
-			new IPAddress("198.41.0.4"), 172800);
+
+	List<ZoneEntry> zoneEntries = new ArrayList<>();
+	
+	//	List<NameServerEntry> nameServers;
+	
+//	NameServerEntry rootNameServer = new NameServerEntry(DomainName.emptyName(),
+//			DomainName.fromString(device,"a.root-servers.net"), 
+//			new IPAddress("198.41.0.4"), 172800);
 	
 	private SocketFactory<UDPDatagram> factory;
 
@@ -223,6 +270,101 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		}		
 	}
 
+	public void parseZoneFile(String name) {
+		InputStream is = pageLoader.loadFile(name);
+		try(var in = new BufferedReader(new InputStreamReader(is)) ) {
+			String line;
+			while((line = in.readLine()) != null) {
+				line = line.trim();
+				System.out.println("Parsing line [" + line+"]");
+				if(line.isEmpty() ) {
+					continue; // Skip empty lines and comments
+				}
+				var parts = line.split("\\s+");
+				
+				if(line.startsWith("$ORIGIN")) {
+					if(parts.length < 2) {
+						Jns3Logger.logError(name, "Invalid $ORIGIN directive: " + line);
+						return;
+					}
+					origin = DomainName.fromDotString(device, parts[1]);
+					Jns3Logger.logInfo(name, "Set origin to: " + origin);
+					continue;
+				}
+				if(parts.length < 3) {
+					Jns3Logger.logError(name, "Invalid zone file entry: " + line);
+					return;
+				}
+				var dname = DomainName.fromDotString(device, parts[0]);
+				int ttl;
+				try {
+					ttl = Integer.valueOf(parts[1]);
+				} catch (NumberFormatException e) {
+					Jns3Logger.logError(name, "Invalid TTL value in zone file entry: [" + parts[1]+"]");
+					return;
+				}
+				var cls = parts[2];
+				if(!cls.equalsIgnoreCase("IN")) {
+					Jns3Logger.logError(name, "Unsupported class in zone file entry: " + line);
+					return;
+				}
+				switch(parts[3].toUpperCase()) {
+				case "A":
+						if(parts.length < 5) {
+							Jns3Logger.logError(name, "Invalid A record in zone file entry: " + line);
+							return;
+						}
+						var ip = new IPAddress(parts[4]);
+						var aEntry = new ARecordEntry(dname, ip, ttl);
+						zoneEntries.add(aEntry);
+						Jns3Logger.logInfo(name, "Loaded A record: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
+						break;
+				case "NS":
+						if(parts.length < 5) {
+							Jns3Logger.logError(name, "Invalid NS record in zone file entry: " + line);
+							return;
+						}
+						var ns = DomainName.fromDotString(device, parts[4]);
+						var nsEntry = new NameServerEntry(dname, ns, ttl);
+						zoneEntries.add(nsEntry);
+						Jns3Logger.logInfo(name, "Loaded NS record: " + dname + " -> " + ns );
+						break;
+				case "SOA":
+					Jns3Logger.logIgn(name, line);
+					break;
+					default:
+						Jns3Logger.logError(name, "Unsupported record type in zone file entry: " + line);
+						return;
+				}
+//				dnsCache.put(dname, ip);
+//				Jns3Logger.logInfo(name, "Loaded zone entry: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
+			}
+		} catch (IOException e) {
+			Jns3Logger.logError(name, "Error reading zone file: " + e.getMessage());
+		}
+	}
+	
+	List<Response> getResponses(Question question) {
+		var qname = question.name();
+		List<Response> matchingResponses = new ArrayList<>();
+		for(var entry: zoneEntries) {
+			boolean isOrigin = origin != null && origin.equals(entry.key());
+			boolean matches = isOrigin 
+					? entry.key().equals(qname)
+					: entry.key().matchTail(qname);
+			
+			if(matches) {
+				var response = entry.response();
+				if(response.type() == question.type()) {
+					matchingResponses.add(response);
+				}
+			}
+		}
+		return matchingResponses;
+	}
 
+	public List<ZoneEntry> getZoneEntries() {
+		return zoneEntries;
+	}
 	
 }

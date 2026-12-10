@@ -1,0 +1,11 @@
+$ORIGIN wikimedia.org.
+wikimedia.org.      600     IN  SOA   ns0.wikimedia.org. hostmaster.wikimedia.org. 2026120914 43200 7200 1209600 600
+ns0.wikimedia.org.  3600    IN  A   208.80.154.238
+wikimedia.org.      3600    IN  NS  ns0.wikimedia.org.
+dyna.wikimedia.org.  180     IN  A     185.15.59.224
+$ORIGIN wikipedia.org.
+wikipedia.org.      3600    IN  NS  ns0.wikimedia.org.
+en.wikipedia.org.   86400   IN  CNAME dyna.wikimedia.org.
+$ORIGIN wmcloud.org.
+wmcloud.org.        3600    IN  NS  ns0.wikimedia.org.
+meta.wikimedia.beta.wmcloud.org. 3600 IN A 185.15.56.36

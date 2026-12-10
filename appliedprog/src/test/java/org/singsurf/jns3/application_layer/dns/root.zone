@@ -1,0 +1,6 @@
+$ORIGIN .
+.                    86400  IN  SOA a.root-servers.net. nstld.verisign-grs.com. 2026120902  1800   900 604800 86400
+.                   518400  IN  NS  a.root-servers.net.
+a.root-servers.net. 518400  IN  A   198.41.0.4
+org.                172800  IN  NS  v0n0.pir-ns.org.
+v0n0.pir-ns.org.    172800  IN  A   199.19.57.1

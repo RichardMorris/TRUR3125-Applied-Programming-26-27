@@ -2,6 +2,8 @@ package org.singsurf.jns3.application_layer.http;
 
 import java.io.InputStream;
 
+import org.singsurf.jns3.FileLoader;
+
 /**
  * A helper class to provide access to package-private methods 
  * and classes for testing purposes.
@@ -16,8 +18,8 @@ public class HTTPVisibilityHelper {
 		return http.getRequestString(string);
 	}
 
-	public PageLoader getPageLoader() {
-		return new PageLoader() {
+	public FileLoader getPageLoader() {
+		return new FileLoader() {
 			@Override
 			public InputStream loadFile(String path) {
 				if(path.startsWith("/")) {

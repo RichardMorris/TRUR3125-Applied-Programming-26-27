@@ -5,6 +5,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Messages;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
@@ -34,7 +35,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 
 	TCPSocketFactory socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
-	PageLoader pageLoader;
+	FileLoader pageLoader;
 	List<String> requests = new ArrayList<>();
 	List<String> responses = new ArrayList<>();
 
@@ -44,7 +45,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param device     The ProtocolDevice associated with this server.
 	 * @param pageLoader The PageLoader used to load requested pages.
 	 */
-	public HTTPServer(ProtocolDevice device, PageLoader pageLoader) {
+	public HTTPServer(ProtocolDevice device, FileLoader pageLoader) {
 		this.device = device;
 		name = device.getName() + "-HTD"; //$NON-NLS-1$
 		this.pageLoader = pageLoader;
@@ -233,7 +234,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		return responses;
 	}
 	
-	public PageLoader getPageLoader() {
+	public FileLoader getPageLoader() {
 		return pageLoader;
 	}
 
