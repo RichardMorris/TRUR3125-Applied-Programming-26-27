@@ -189,11 +189,12 @@ public class DNSMessage implements ProtocolContainer {
 
 		@Override
 		public String toString() {
-			return String.format("Response[name=%s, ns=%s, email=%s, type=%s, class=%s, ttl=%d, "
+			return String.format("Response[name=%s, ttl=%d, type=%s, class=%s, ns=%s, email=%s, "
 					+ "serial=%s, refresh=%d, retry=%d, expire=%d, minttl=%d]", 
-					name.toString(), ns.toString(), email.asEmail(),
-					typeToString(type()), classToString(cls()),
-					ttl(), Integer.toUnsignedLong(serial), 
+					name.toString(), 
+					ttl(), typeToString(type()), classToString(cls()),
+					ns.toString(), email.asEmail(),
+					Integer.toUnsignedLong(serial), 
 					refresh, retry, expire, minttl);
 		}
 	}

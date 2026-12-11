@@ -510,9 +510,9 @@ class TestDNSMessage {
 //				+ "serial=%s refresh=%d, retry=%d, expire=%d, minttl=%d]", 
 
 		var authExpected = "Response[name=" + domain.toString() 
+			+ ", ttl=86400, type=SOA, class=IN"
 			+ ", ns=" + ns.toString() 
-			+ ", email=" + emailstr 			
-			+ ", type=SOA, class=IN, ttl=86400"
+			+ ", email=" + emailstr
 			+ ", serial=" + serial
 			+ ", refresh=" + refresh
 			+ ", retry=" + retry

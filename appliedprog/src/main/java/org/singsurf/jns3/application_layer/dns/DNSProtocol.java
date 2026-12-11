@@ -348,6 +348,20 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 						Jns3Logger.logInfo(name, "Loaded NS record: " + dname + " -> " + ns );
 						break;
 				case "SOA":
+					// . 86400  IN  SOA a.root-servers.net. nstld.verisign-grs.com. 2026120902  1800   900 604800 86400
+					if(parts.length < 11) {
+						Jns3Logger.logError(name, "Invalid SOA record in zone file entry: " + line);
+						return;
+					}
+					var soans = DomainName.fromDotString(device, parts[4]);
+					var email = DomainName.fromDotString(device, parts[5]);
+					int serial = Integer.valueOf(parts[6]);
+					int refresh = Integer.valueOf(parts[7]);
+					int retry = Integer.valueOf(parts[8]);
+					int expire = Integer.valueOf(parts[9]);
+					int minttl = Integer.valueOf(parts[10]);
+					var soaEntry = new SOARecordEntry(dname, ttl, soans, email, serial, refresh, retry, expire, minttl);
+					zoneEntries.add(soaEntry);
 					Jns3Logger.logIgn(name, line);
 					break;
 					default:

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseSOA;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 
@@ -45,11 +46,50 @@ class TestZoneFile {
 		void test_root_zone() {
 			Jns3Logger.println();
 			assertTrue(Jns3Logger.isErrorFree());
-			assertEquals(4, dnsProtocol.getZoneEntries().size());
+			assertEquals(5, dnsProtocol.getZoneEntries().size());
 		}
 
 		@Test
-		void query_tld_ns_zone_for_en_wikipedia_org() {
+		void query_root_soa() {
+			// .  86400  IN  SOA a.root-servers.net. nstld.verisign-grs.com. 2026120902  1800   900 604800 86400
+
+			Question question = new Question(
+					DomainName.emptyName(), 
+					DNSMessage.TYPE_SOA);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = (ResponseSOA) entries.get(0);
+			assertEquals("", entry.name().toString());
+			assertEquals(86400, entry.ttl());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+			assertEquals(DNSMessage.TYPE_SOA, entry.type());
+			assertEquals("a.root-servers.net", entry.ns().toString());
+			assertEquals("nstld.verisign-grs.com", entry.email().toString());
+			assertEquals(2026120902, entry.serial());
+			assertEquals(1800, entry.refresh());
+			assertEquals(900, entry.retry());
+			assertEquals(604800, entry.expire());
+			assertEquals(86400, entry.minttl());
+		}
+
+		@Test
+		void query_root_ns_dot() {
+			Question question = new Question(
+					DomainName.emptyName(), 
+					DNSMessage.TYPE_NS);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = entries.get(0);
+			assertEquals("", entry.name().toString());
+			assertEquals("a.root-servers.net", entry.rname().toString());
+			assertEquals(DNSMessage.TYPE_NS, entry.type());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+		}
+
+		@Test
+		void query_tld_ns_for_en_wikipedia_org() {
 			Question question = new Question(
 					DomainName.fromString(pc, "en.wikipedia.org"), 
 					DNSMessage.TYPE_NS);
@@ -74,6 +114,21 @@ class TestZoneFile {
 			var entry = entries.get(0);
 			assertEquals("v0n0.pir-ns.org", entry.name().toString());
 			assertEquals("199.19.57.1", entry.ip().toString());
+			assertEquals(DNSMessage.TYPE_A, entry.type());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+		}
+
+		@Test
+		void query_root_ns_ip() {
+			Question question = new Question(
+					DomainName.fromString(pc, "a.root-servers.net"), 
+					DNSMessage.TYPE_A);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = entries.get(0);
+			assertEquals("a.root-servers.net", entry.name().toString());
+			assertEquals("198.41.0.4", entry.ip().toString());
 			assertEquals(DNSMessage.TYPE_A, entry.type());
 			assertEquals(DNSMessage.CLASS_IN, entry.cls());
 		}
