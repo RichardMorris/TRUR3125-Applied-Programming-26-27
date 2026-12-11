@@ -15,6 +15,7 @@ import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Response;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseName;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseSOA;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
@@ -67,7 +68,24 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			return new ResponseIP(host, ip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, ttl);
 		}
 	}
-	
+
+	public record SOARecordEntry(DomainName host, int ttl, DomainName ns, DomainName email,
+	int serial, int refresh, int retry, int expire, int minttl) implements ZoneEntry {
+		@Override
+		public DomainName key() {
+			return host;
+		}
+
+//		public record ResponseSOA(DomainName name, int ttl, DomainName ns, DomainName email,
+//				int serial, int refresh, int retry, int expire, int minttl) implements Response {
+
+		@Override
+		public Response response() {
+			return new ResponseSOA(host, ttl, ns, email,
+					serial, refresh, retry, expire, minttl);
+		}
+	}
+
 	Type type;
 	String name;
 	ProtocolDevice device;
@@ -366,5 +384,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	public List<ZoneEntry> getZoneEntries() {
 		return zoneEntries;
 	}
+
 	
 }

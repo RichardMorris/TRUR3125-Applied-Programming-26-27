@@ -3,6 +3,7 @@ package org.singsurf.jns3.application_layer.dns;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -429,6 +430,193 @@ class TestDNSMessage {
 		assertEquals(domain.toString(), question.name().toString());
 		assertEquals(DNSMessage.TYPE_NS, question.type());
 		assertEquals(DNSMessage.CLASS_IN, question.cls());
+	}
+
+	@Test
+	void an_SOA_response() {
+		// org. 3600    IN  SOA v0n0.pir-ns.org hostmaster.donuts.email 1796882233 7200 900 1209600 3600
+
+		var domain = DomainName.fromString(pc,"org");
+		int soattl = 86400;
+		var ns = DomainName.fromString(pc, "v0n0.pir-ns.org");
+		var email = DomainName.fromString(pc, "hostmaster.donuts.email");
+		var emailstr = "hostmaster@donuts.email";
+		int serial = 1796882233;
+		int refresh = 7200;
+		int retry = 900;
+		int expire = 1209600;
+		int minttl = 3600;
+		short id = 12345;
+		var nsip = new IPAddress("199.19.57.1");
+		var nsttl = 518400;
+		
+//		a.root-servers.net. 518400  IN  A   198.41.0.4
+
+
+		var msg = DNSMessage.createSOAResponse(pc,domain,id,soattl,ns,nsip,nsttl,email,
+				serial,refresh,retry,expire,minttl);
+		assertNotNull(msg);
+		assertEquals(id, msg.getId());
+		assertTrue(msg.isResponse());
+		assertEquals(DNSMessage.OPCODE_QUERY, msg.getOpcode());
+		assertFalse(msg.isTruncated());
+		assertTrue(msg.isAuthoritative());
+		assertFalse(msg.isRecursionAvailable());
+		assertFalse(msg.isRecursionDesired());
+		assertFalse(msg.isAuthenticatedData());
+		assertFalse(msg.isCheckingDisabled());
+		assertEquals(DNSMessage.RCODE_NOERROR, msg.getResponseCode());
+		assertEquals((short) 0x8400, msg.getFlags());
+		assertEquals(1, msg.getNumQuestions());
+		assertEquals(1, msg.getNumAnswers());
+		assertEquals(0, msg.getNumAuthorities());
+		assertEquals(1, msg.getNumAdditionals());
+		
+		var question = msg.getQuestion(0);
+		assertNotNull(question);
+		assertEquals(domain.toString(), question.name().toString());
+		assertEquals(DNSMessage.TYPE_SOA, question.type());
+		assertEquals(DNSMessage.CLASS_IN, question.cls());
+		
+		var qestExpteded = "Question[name=" + domain.toString() + ", type=SOA, class=IN]";
+		assertEquals(qestExpteded, question.toString());
+		
+		var ans = msg.getAnswer(0);
+		assertNotNull(ans);
+		assertInstanceOf(DNSMessage.ResponseSOA.class, ans);
+		var soa = (DNSMessage.ResponseSOA) ans;
+		
+		assertEquals(domain.toString(), soa.name().toString());
+		assertEquals(DNSMessage.TYPE_SOA, soa.type());
+		assertEquals(DNSMessage.CLASS_IN, soa.cls());
+		assertEquals(ns, soa.ns());
+		assertEquals(email, soa.email());
+		assertEquals(serial, soa.serial());
+		assertEquals(refresh, soa.refresh());
+		assertEquals(retry, soa.retry());
+		assertEquals(expire, soa.expire());
+		assertEquals(minttl, soa.minttl());
+		
+
+		var add = msg.getAdditional(0);
+		assertNotNull(add);
+		assertEquals(ns.toString(), add.name().toString());
+		assertEquals(DNSMessage.TYPE_A, add.type());
+		assertEquals(DNSMessage.CLASS_IN, add.cls());
+		assertEquals(nsip, add.ip());
+//
+		
+//		return String.format("Response[name=%s, email=%s, type=%s, class=%s, ttl=%d, "
+//				+ "serial=%s refresh=%d, retry=%d, expire=%d, minttl=%d]", 
+
+		var authExpected = "Response[name=" + domain.toString() 
+			+ ", ns=" + ns.toString() 
+			+ ", email=" + emailstr 			
+			+ ", type=SOA, class=IN, ttl=86400"
+			+ ", serial=" + serial
+			+ ", refresh=" + refresh
+			+ ", retry=" + retry
+			+ ", expire=" + expire
+			+ ", minttl=" + minttl
+			+ "]";
+		assertEquals(authExpected, ans.toString());
+		
+		var addExpected = "Response[name=" + ns.toString() + ", ip=" + nsip.toString() + ", type=A, class=IN, ttl=518400]";
+		assertEquals(addExpected, add.toString());
+
+		
+		var expected = "DNSMessage[id=" + Short.toUnsignedInt(id) 
+			+ ", flags=0x8400, numQuest=1, numAns=1, numAuth=0, numAdd=1]";
+		assertEquals(expected, msg.toHeaderString());
+		
+		var fullExpected = expected + "\n  " + qestExpteded + "\n" +
+				"  " + authExpected + "\n" +
+				"  " + addExpected + "\n";
+		assertEquals(fullExpected, msg.toString());
+		
+		System.out.println("DNSMessage: " + msg.toString());
+		
+		byte[] expectedBytes = new byte[] {
+				(byte) ((id >> 8) & 0xFF), (byte) (id & 0xFF), // ID
+				(byte) 0x84, (byte) 0x00, // Flags
+				0x00, 0x01, // QDCOUNT
+				0x00, 0x01, // ANCOUNT
+				0x00, 0x00, // NSCOUNT
+				0x00, 0x01, // ADCOUNT
+				// Question section
+				3, 'o', 'r', 'g', 
+				0,
+				0x00, 0x06, // RTYPE SOA
+				0x00, 0x01, // QCLASS IN
+				// SOA section
+				3, 'o', 'r', 'g',
+				0,
+				0x00, 0x06, // QTYPE SOA
+				0x00, 0x01, // QCLASS IN
+				0x00, 0x01, 0x51, (byte) 0x80, // TTL 86400 seconds
+				0x00, 0x3e, // RDLENGTH 4 bytes
+				
+//					var ns = DomainName.fromString(pc, "v0n0.pir-ns.org");
+//				var email = DomainName.fromString(pc, "hostmaster.donuts.email");
+				// ns
+				4, 'v', '0', 'n', '0', 
+				6, 'p', 'i', 'r', '-', 'n', 's',
+				3, 'o', 'r', 'g',
+				0,
+				// email
+				10, 'h', 'o', 's', 't', 'm', 'a', 's', 't', 'e', 'r',
+				6, 'd', 'o', 'n', 'u', 't', 's',
+				5, 'e', 'm', 'a', 'i', 'l',
+				0,
+				// serial
+				(byte) ((serial >> 24) & 0xFF), (byte) ((serial >> 16) & 0xFF), (byte) ((serial >> 8) & 0xFF), (byte) (serial & 0xFF),
+				// refresh
+				(byte) ((refresh >> 24) & 0xFF), (byte) ((refresh >> 16) & 0xFF), (byte) ((refresh >> 8) & 0xFF), (byte) (refresh & 0xFF),
+				// retry
+				(byte) ((retry >> 24) & 0xFF), (byte) ((retry >> 16) & 0xFF), (byte) ((retry >> 8) & 0xFF), (byte) (retry & 0xFF),
+				// expire
+				(byte) ((expire >> 24) & 0xFF), (byte) ((expire >> 16) & 0xFF), (byte) ((expire >> 8) & 0xFF), (byte) (expire & 0xFF),
+				// minttl
+				(byte) ((minttl >> 24) & 0xFF), (byte) ((minttl >> 16) & 0xFF), (byte) ((minttl >> 8) & 0xFF), (byte) (minttl & 0xFF),
+				
+				// Additional section
+				4, 'v', '0', 'n', '0', 
+				6, 'p', 'i', 'r', '-', 'n', 's',
+				3, 'o', 'r', 'g',
+				0,
+				0x00, 0x01, // QTYPE A
+				0x00, 0x01, // QCLASS IN
+				0x00, 0x07, (byte) 0xE9, 0x00, // TTL 518400 seconds
+				0x00, 0x04, // RDLENGTH 4 bytes
+				(byte) 199, (byte) 19, (byte) 57, (byte) 1 // RDATA
+				//199.19.57.1
+		};
+		
+		byte[] actualBytes = msg.getBytes();
+		System.out.println(Jns3Logger.odc(actualBytes));
+		System.out.println(Jns3Logger.odx(actualBytes));
+		System.out.println(Jns3Logger.odi(actualBytes));
+		System.out.println(Jns3Logger.odw(actualBytes));
+		System.out.println(Jns3Logger.odl(actualBytes));
+
+		assertEquals(expectedBytes.length, actualBytes.length);
+		assertArrayEquals(expectedBytes, actualBytes);
+		
+		DNSMessage parsedMsg = DNSMessage.fromBytes(pc, actualBytes);
+		assertNotNull(parsedMsg);
+		assertEquals(expected, parsedMsg.toHeaderString());
+
+		byte[] parsedBytes = parsedMsg.getBytes();
+		assertEquals(expectedBytes.length, parsedBytes.length);
+		assertArrayEquals(expectedBytes, parsedBytes);
+
+		question = parsedMsg.getQuestion(0);
+		assertNotNull(question);
+		assertEquals(domain.toString(), question.name().toString());
+		assertEquals(DNSMessage.TYPE_SOA, question.type());
+		assertEquals(DNSMessage.CLASS_IN, question.cls());
+		
+		System.out.println("Parsed DNSMessage: " + parsedMsg.toString());
 	}
 
 }

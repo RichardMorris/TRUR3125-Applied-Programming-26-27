@@ -3,6 +3,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
+import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 
@@ -95,7 +96,6 @@ public class DNSMessage implements ProtocolContainer {
 	
 	public record ResponseIP(DomainName name, IPAddress ip, short type, short cls, int ttl) implements Response {
 
-
 		@Override
 		public String toString() {
 			return String.format("Response[name=%s, ip=%s, type=%s, class=%s, ttl=%d]", 
@@ -121,6 +121,82 @@ public class DNSMessage implements ProtocolContainer {
 
 	}
 
+	/**
+	 * #                   TTL     CLS TYP primary-NS          
+	 * email nstld@ver...      serial-num rfrsh retry expire minttl
+
+	 */
+	public record ResponseSOA(DomainName name, int ttl, DomainName ns, DomainName email,
+			int serial, int refresh, int retry, int expire, int minttl) implements Response {
+
+
+		@Override
+		public Object rname() {
+			return null;
+		}
+
+		@Override
+		public int rdlength() {
+			return email.toBytes().length + 20;
+		}
+
+		@Override
+		public byte[] rdata() {
+			byte[] nsBytes = ns.toBytes();
+			byte[] emailBytes = email.toBytes();
+			byte[] result = new byte[nsBytes.length+ emailBytes.length + 20];
+			System.arraycopy(nsBytes, 0, result, 0, nsBytes.length);
+			System.arraycopy(emailBytes, 0, result, nsBytes.length, emailBytes.length);
+			int offset = nsBytes.length + emailBytes.length;
+			result[offset] = (byte) ((serial >> 24) & 0xFF);
+			result[offset + 1] = (byte) ((serial >> 16) & 0xFF);
+			result[offset + 2] = (byte) ((serial >> 8) & 0xFF);
+			result[offset + 3] = (byte) (serial & 0xFF);
+			result[offset + 4] = (byte) ((refresh >> 24) & 0xFF);
+			result[offset + 5] = (byte) ((refresh >> 16) & 0xFF);
+			result[offset + 6] = (byte) ((refresh >> 8) & 0xFF);
+			result[offset + 7] = (byte) (refresh & 0xFF);
+			result[offset + 8] = (byte) ((retry >> 24) & 0xFF);
+			result[offset + 9] = (byte) ((retry >> 16) & 0xFF);
+			result[offset + 10] = (byte) ((retry >> 8) & 0xFF);
+			result[offset + 11] = (byte) (retry & 0xFF);
+			result[offset + 12] = (byte) ((expire >> 24) & 0xFF);
+			result[offset + 13] = (byte) ((expire >> 16) & 0xFF);
+			result[offset + 14] = (byte) ((expire >> 8) & 0xFF);
+			result[offset + 15] = (byte) (expire & 0xFF);
+			result[offset + 16] = (byte) ((minttl >> 24) & 0xFF);
+			result[offset + 17] = (byte) ((minttl >> 16) & 0xFF);
+			result[offset + 18] = (byte) ((minttl >> 8) & 0xFF);
+			result[offset + 19] = (byte) (minttl & 0xFF);
+			
+			return result;
+		}
+
+		@Override
+		public short type() {
+			return TYPE_SOA;
+		}
+
+		@Override
+		public short cls() {
+			return CLASS_IN;
+		}
+
+		@Override
+		public IPAddress ip() {
+			return null;
+		}
+
+		@Override
+		public String toString() {
+			return String.format("Response[name=%s, ns=%s, email=%s, type=%s, class=%s, ttl=%d, "
+					+ "serial=%s, refresh=%d, retry=%d, expire=%d, minttl=%d]", 
+					name.toString(), ns.toString(), email.asEmail(),
+					typeToString(type()), classToString(cls()),
+					ttl(), Integer.toUnsignedLong(serial), 
+					refresh, retry, expire, minttl);
+		}
+	}
 	
 	public record ResponseName(DomainName name, DomainName rname, short type, short cls, int ttl) implements Response {
 
@@ -178,6 +254,21 @@ public class DNSMessage implements ProtocolContainer {
 		this.answers = new Response[] { answer };
 		this.authorities = new Response[0];
 		this.additionals = new Response[0];
+	}
+
+	public DNSMessage(short id, Question question, Response answer, Response add) {
+		this.id = id;
+		this.flags = (short) 0x8400; // standard query response, authorative, no error
+
+
+		this.numQuest = 1;
+		this.numAns = 1;
+		this.numAuth = 0;
+		this.numAdd = 1;
+		this.questions = new Question[] { question };
+		this.answers = new Response[] { answer };
+		this.authorities = new Response[0];
+		this.additionals = new Response[] { add };
 	}
 
 	public DNSMessage(Question question, Response auth, Response add, short id, boolean authorative) {
@@ -362,14 +453,10 @@ public class DNSMessage implements ProtocolContainer {
 	public short getNumAdditionals() {
 		return numAdd;
 	}
-	
-
-
 
 	public short getFlags() {
 		return flags;
 	}
-
 
 	public Question getQuestion(int i) {
 		if (i < 0 || i >= questions.length) {
@@ -377,7 +464,6 @@ public class DNSMessage implements ProtocolContainer {
 		}
 		return questions[i];
 	}
-
 
 	public static DNSMessage fromBytes(ProtocolDevice device, byte[] actualBytes) {
 		var msg = new DNSMessage();
@@ -428,6 +514,27 @@ public class DNSMessage implements ProtocolContainer {
 			} else if (type == TYPE_NS) {
 				DomainName ns = DomainName.fromBytes(device, rdata, 0);
 				msg.answers[i] = new ResponseName(domain, ns, type, cls, ttl);
+			} else if (type == TYPE_SOA) {
+				DomainName ns = DomainName.fromBytes(device, rdata, 0);
+				int offset2 = ns.toBytes().length;
+				DomainName email = DomainName.fromBytes(device, rdata, offset2);
+				offset2 += email.toBytes().length;
+				int serial = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				offset2 += 4;
+				int refresh = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				offset2 += 4;
+				int retry = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				offset2 += 4;
+				int expire = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				offset2 += 4;
+				int minttl = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				
+				msg.answers[i] = new ResponseSOA(domain, ttl, ns, email, serial, refresh, retry, expire, minttl);
 			}
 		}
 		
@@ -530,6 +637,19 @@ public class DNSMessage implements ProtocolContainer {
 		return new DNSMessage(question, answer, (short) id, authorative);
 	}
 
+	public static DNSMessage createSOAResponse(PC pc, DomainName dname, short id, 
+			int ttl, 
+			DomainName ns, IPAddress nsip, int nsttl, 
+			DomainName email,
+			int serial, int refresh, int retry, int expire, int minttl) {
+
+		Question question = new Question(dname, TYPE_SOA, CLASS_IN);
+		Response answer = new ResponseSOA(dname, ttl, ns, email, serial, refresh, retry, expire, minttl);
+		Response add = new ResponseIP(ns, nsip, TYPE_A, CLASS_IN, nsttl);
+		
+		return new DNSMessage(id, question, answer, add);
+	}
+
 	public Response getAnswer(int i) {
 		return (i < 0 || i >= answers.length) ? null : answers[i];
 	}
@@ -553,4 +673,5 @@ public class DNSMessage implements ProtocolContainer {
 	public List<Response> getAdditionals() {
 		return Arrays.asList(additionals);
 	}
+
 }
