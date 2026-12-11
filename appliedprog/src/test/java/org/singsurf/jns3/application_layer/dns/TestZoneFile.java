@@ -40,6 +40,7 @@ class TestZoneFile {
 	class TestRootZone {
 		@BeforeEach
 		void setUp() throws Exception {
+			Jns3Logger.clearLog();
 			dnsProtocol.parseZoneFile("/root.zone");
 		}
 		
@@ -172,6 +173,28 @@ class TestZoneFile {
 					+ "  Response[name=org, ttl=172800, type=NS, class=IN, rname=v0n0.pir-ns.org]\n"
 					+ "  Response[name=v0n0.pir-ns.org, ip=199.19.57.1, type=A, class=IN, ttl=172800]\n";
 			System.out.println(rmsg.toString());
+			assertEquals(expected, rmsg.toString());
+		}
+
+		@Test
+		void build_response_message_SOA() {
+			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_SOA, "" );
+			var rmsg = dnsProtocol.buildResponse(qmsg);
+			assertNotNull(rmsg);
+			System.out.println(rmsg.toString());
+			assertEquals((short) 0x8400, rmsg.getFlags());
+			assertEquals(1, rmsg.getNumQuestions());
+			assertEquals(1, rmsg.getNumAnswers());
+			assertEquals(1, rmsg.getNumAuthorities());
+			assertEquals(1, rmsg.getNumAdditionals());
+			
+			var expected = "DNSMessage[id="+Short.toUnsignedInt(qmsg.getId())+", flags=0x8400, numQuest=1, numAns=1, numAuth=1, numAdd=1]\n"
+					+ "  Question[name=<Root>, type=SOA, class=IN]\n"
+					+ "  Response[name=<Root>, ttl=86400, type=SOA, class=IN, ns=a.root-servers.net, email=nstld@verisign-grs.com, "
+						+ "serial=2026120902, refresh=1800, retry=900, expire=604800, minttl=86400]\n"
+					+ "  Response[name=<Root>, ttl=518400, type=NS, class=IN, rname=a.root-servers.net]\n"
+					+ "  Response[name=a.root-servers.net, ip=198.41.0.4, type=A, class=IN, ttl=518400]\n";
+
 			assertEquals(expected, rmsg.toString());
 		}
 

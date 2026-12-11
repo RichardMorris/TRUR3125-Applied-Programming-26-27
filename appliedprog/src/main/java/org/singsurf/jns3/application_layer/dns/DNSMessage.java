@@ -3,7 +3,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
-import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 
@@ -289,6 +288,22 @@ public class DNSMessage implements ProtocolContainer {
 	}
 
 	private DNSMessage() {
+	}
+
+	public DNSMessage(short id, Question question, Response answer, Response auth, Response add) {
+		this.id = id;
+		this.flags = (short) 0x8400; // standard query response, authorative, no error
+//		if(authorative) {
+//			this.flags |= 0x0400; // set authorative bit
+//		}
+		this.numQuest = 1;
+		this.numAns = 1;
+		this.numAuth = 1;
+		this.numAdd = 1;
+		this.questions = new Question[] { question };
+		this.answers = new Response[] { answer };;
+		this.authorities = new Response[] { auth };
+		this.additionals = new Response[] { add };
 	}
 
 	@Override
@@ -638,7 +653,7 @@ public class DNSMessage implements ProtocolContainer {
 		return new DNSMessage(question, answer, (short) id, authorative);
 	}
 
-	public static DNSMessage createSOAResponse(PC pc, DomainName dname, short id, 
+	public static DNSMessage createSOAResponse(ProtocolDevice pc, DomainName dname, short id, 
 			int ttl, 
 			DomainName ns, IPAddress nsip, int nsttl, 
 			DomainName email,
@@ -646,9 +661,10 @@ public class DNSMessage implements ProtocolContainer {
 
 		Question question = new Question(dname, TYPE_SOA, CLASS_IN);
 		Response answer = new ResponseSOA(dname, ttl, ns, email, serial, refresh, retry, expire, minttl);
+		Response aut = new ResponseName(dname, ns, TYPE_NS, CLASS_IN, nsttl);
 		Response add = new ResponseIP(ns, nsip, TYPE_A, CLASS_IN, nsttl);
 		
-		return new DNSMessage(id, question, answer, add);
+		return new DNSMessage(id, question, answer, aut, add);
 	}
 
 	public Response getAnswer(int i) {
@@ -674,5 +690,6 @@ public class DNSMessage implements ProtocolContainer {
 	public List<Response> getAdditionals() {
 		return Arrays.asList(additionals);
 	}
+
 
 }

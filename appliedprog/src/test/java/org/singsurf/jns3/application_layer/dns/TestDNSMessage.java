@@ -338,17 +338,17 @@ class TestDNSMessage {
 		var qestExpteded = "Question[name=" + domain.toString() + ", type=NS, class=IN]";
 		assertEquals(qestExpteded, question.toString());
 		
-		var auth = msg.getAuthority(0);
+
+		var add = msg.getAdditional(0);
+		assertNotNull(add);
+		assertEquals(ns1.toString(), add.name().toString());
+		assertEquals(DNSMessage.TYPE_A, add.type());		var auth = msg.getAuthority(0);
 		assertNotNull(auth);
 		assertEquals(rdomain.toString(), auth.name().toString());
 		assertEquals(DNSMessage.TYPE_NS, auth.type());
 		assertEquals(DNSMessage.CLASS_IN, auth.cls());
 		assertEquals(ns1, auth.rname());
 
-		var add = msg.getAdditional(0);
-		assertNotNull(add);
-		assertEquals(ns1.toString(), add.name().toString());
-		assertEquals(DNSMessage.TYPE_A, add.type());
 		assertEquals(DNSMessage.CLASS_IN, add.cls());
 		assertEquals(nsip, add.ip());
 
@@ -470,7 +470,7 @@ class TestDNSMessage {
 		assertEquals((short) 0x8400, msg.getFlags());
 		assertEquals(1, msg.getNumQuestions());
 		assertEquals(1, msg.getNumAnswers());
-		assertEquals(0, msg.getNumAuthorities());
+		assertEquals(1, msg.getNumAuthorities());
 		assertEquals(1, msg.getNumAdditionals());
 		
 		var question = msg.getQuestion(0);
@@ -498,6 +498,12 @@ class TestDNSMessage {
 		assertEquals(expire, soa.expire());
 		assertEquals(minttl, soa.minttl());
 		
+		var auth = msg.getAuthority(0);
+		assertNotNull(auth);
+		assertEquals(domain.toString(), auth.name().toString());
+		assertEquals(DNSMessage.TYPE_NS, auth.type());
+		assertEquals(DNSMessage.CLASS_IN, auth.cls());
+		assertEquals(ns, auth.rname());
 
 		var add = msg.getAdditional(0);
 		assertNotNull(add);
@@ -510,7 +516,7 @@ class TestDNSMessage {
 //		return String.format("Response[name=%s, email=%s, type=%s, class=%s, ttl=%d, "
 //				+ "serial=%s refresh=%d, retry=%d, expire=%d, minttl=%d]", 
 
-		var authExpected = "Response[name=" + domain.toString() 
+		var ansExpected = "Response[name=" + domain.toString() 
 			+ ", ttl=86400, type=SOA, class=IN"
 			+ ", ns=" + ns.toString() 
 			+ ", email=" + emailstr
@@ -520,17 +526,21 @@ class TestDNSMessage {
 			+ ", expire=" + expire
 			+ ", minttl=" + minttl
 			+ "]";
-		assertEquals(authExpected, ans.toString());
-		
+		assertEquals(ansExpected, ans.toString());
+
+		var authExpected = "Response[name=" + domain.toString() + ", ttl=518400, type=NS, class=IN, rname=" + ns.toString() + "]";
+		assertEquals(authExpected, auth.toString());
+
 		var addExpected = "Response[name=" + ns.toString() + ", ip=" + nsip.toString() + ", type=A, class=IN, ttl=518400]";
 		assertEquals(addExpected, add.toString());
 
 		
 		var expected = "DNSMessage[id=" + Short.toUnsignedInt(id) 
-			+ ", flags=0x8400, numQuest=1, numAns=1, numAuth=0, numAdd=1]";
+			+ ", flags=0x8400, numQuest=1, numAns=1, numAuth=1, numAdd=1]";
 		assertEquals(expected, msg.toHeaderString());
 		
 		var fullExpected = expected + "\n  " + qestExpteded + "\n" +
+				"  " + ansExpected + "\n" +
 				"  " + authExpected + "\n" +
 				"  " + addExpected + "\n";
 		assertEquals(fullExpected, msg.toString());
@@ -542,7 +552,7 @@ class TestDNSMessage {
 				(byte) 0x84, (byte) 0x00, // Flags
 				0x00, 0x01, // QDCOUNT
 				0x00, 0x01, // ANCOUNT
-				0x00, 0x00, // NSCOUNT
+				0x00, 0x01, // NSCOUNT
 				0x00, 0x01, // ADCOUNT
 				// Question section
 				3, 'o', 'r', 'g', 
@@ -579,6 +589,19 @@ class TestDNSMessage {
 				(byte) ((expire >> 24) & 0xFF), (byte) ((expire >> 16) & 0xFF), (byte) ((expire >> 8) & 0xFF), (byte) (expire & 0xFF),
 				// minttl
 				(byte) ((minttl >> 24) & 0xFF), (byte) ((minttl >> 16) & 0xFF), (byte) ((minttl >> 8) & 0xFF), (byte) (minttl & 0xFF),
+
+				
+				// Authorative Name server section
+				3, 'o', 'r', 'g',
+				0,
+				0x00, 0x02, // QTYPE NS
+				0x00, 0x01, // QCLASS IN
+				0x00, 0x07, (byte) 0xE9, 0x00, // TTL 3600 seconds
+				0x00, 0x11, // RDLENGTH 4 bytes
+				4, 'v', '0', 'n', '0', 
+				6, 'p', 'i', 'r', '-', 'n', 's',
+				3, 'o', 'r', 'g',
+				0,
 				
 				// Additional section
 				4, 'v', '0', 'n', '0', 

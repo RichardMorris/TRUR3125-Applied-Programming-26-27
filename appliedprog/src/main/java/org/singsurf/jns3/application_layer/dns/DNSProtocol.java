@@ -435,6 +435,41 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 					rsp.name(), rsp.rname(), r2.ip(), qmsg.getId(), r2.ttl(), authorative);
 			return msg;
 		}
+		case DNSMessage.TYPE_SOA: {
+			if(responses.size() != 1) {
+				Jns3Logger.logError(name, "Expected 1 SOA record for " + question.name() + ", but found " + responses.size());
+			}
+			var rsp = (ResponseSOA) responses.get(0);
+
+			var q2 = new Question(rsp.name(), DNSMessage.TYPE_NS, DNSMessage.CLASS_IN);
+			var resp2 = getResponses(q2);
+			if(resp2.size() != 1) {
+				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				return null;
+			}
+			var r2 = resp2.get(0);
+
+			var q3 = new Question(rsp.ns(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
+			var resp3 = getResponses(q3);
+			if(resp3.size() != 1) {
+				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				return null;
+			}
+			var r3 = resp3.get(0);
+
+//			public static DNSMessage createSOAResponse(PC pc, DomainName dname, short id, 
+//					int ttl, 
+//					DomainName ns, IPAddress nsip, int nsttl, 
+//					DomainName email,
+//					int serial, int refresh, int retry, int expire, int minttl) {
+
+			var msg = DNSMessage.createSOAResponse(device, question.name(), qmsg.getId(),
+					rsp.ttl(),
+					rsp.ns(), r3.ip(), r2.ttl(),
+					rsp.email(), 
+					rsp.serial(), rsp.refresh(), rsp.retry(), rsp.expire(), rsp.minttl());
+			return msg;
+		}
 		}		
 		Jns3Logger.logError(name, "Unsupported query type: " + question.type());
 		return null;
