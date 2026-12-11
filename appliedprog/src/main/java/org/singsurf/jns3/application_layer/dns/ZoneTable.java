@@ -205,8 +205,8 @@ public class ZoneTable {
 		case DNSMessage.TYPE_A: {
 			var authorative = isAuthorative(rsp.name());
 			var msg = DNSMessage.createAResponse(device, 
-					question.name(), rsp.ip(), 
-					qmsg.getId(), authorative);
+					qmsg.getId(), question.name(), 
+					rsp.ip(), authorative);
 			Jns3Logger.logInfo(name, "Building A response for " + question.name());
 			return msg;
 			}
@@ -219,13 +219,15 @@ public class ZoneTable {
 			}
 			var r2 = resp2.get(0);
 			var authorative = isAuthorative(rsp.name());
-			var msg = DNSMessage.createNSResponse(device, question.name(), 
-					rsp.name(), rsp.rname(), r2.ip(), qmsg.getId(), r2.ttl(), authorative);
+//			var msg = DNSMessage.createNSResponse(device, qmsg.getId(), 
+//					question, rsp.name(), rsp.rname(), r2.ip(), r2.ttl(), authorative);
+			var msg = DNSMessage.createNSResponse(device, qmsg.getId(), 
+					question, rsp, r2, authorative);
 			return msg;
 		}
 		case DNSMessage.TYPE_CNAME: {
 			var msg = DNSMessage.createCnameResponse(device, qmsg.getId(),
-					question.name(), question.type(), rsp.rname(), 
+					question, rsp.rname(), 
 					rsp.ttl());
 			Jns3Logger.logInfo(name, "Building A response for " + question.name());
 			return msg;
@@ -248,11 +250,7 @@ public class ZoneTable {
 			}
 			var r3 = resp3.get(0);
 
-			var msg = DNSMessage.createSOAResponse(device, question.name(), qmsg.getId(),
-					soa.ttl(),
-					soa.ns(), r3.ip(), r2.ttl(),
-					soa.email(), 
-					soa.serial(), soa.refresh(), soa.retry(), soa.expire(), soa.minttl());
+			var msg = DNSMessage.createSOAResponse(device, qmsg.getId(), question, soa, r2, r3);
 			return msg;
 		}
 		}		

@@ -6,6 +6,9 @@ import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 
+/**
+ * Represents a DNS message.,
+ */
 public class DNSMessage implements ProtocolContainer {
 	public static final short TYPE_A = 1;
 	public static final short TYPE_NS = 2;
@@ -32,11 +35,13 @@ public class DNSMessage implements ProtocolContainer {
 	Response[] authorities;
 	Response[] additionals;
 	
+	/**
+	 * Represents a DNS question.
+	 * @param name the domain name being queried
+	 * @param type the type of query (e.g., A, NS, CNAME)
+	 * @param cls the class of the query (e.g., IN)
+	 */
 	public record Question(DomainName name, short type, short cls) {
-		Question(DomainName name) {
-			this(name, TYPE_A, CLASS_IN);
-		}
-		
 		Question(DomainName name, short type) {
 			this(name, type, CLASS_IN);
 		}
@@ -57,18 +62,51 @@ public class DNSMessage implements ProtocolContainer {
 			return String.format("Question[name=%s, type=%s, class=%s]", 
 					name.toString(), typeToString(type), classToString(cls));
 		}
-
-		
 	}
 	
+	/**
+	 * Represents a DNS response.
+	 */
 	interface Response {
+		/**
+		 * Returns the domain name key associated with this response.
+		 * @return the domain name
+		 */
 		DomainName name();
+		/**
+		 * Returns the type of this response (e.g., A, NS, CNAME).
+		 * @return the response type
+		 */
 		short type();
+		/**
+		 * Returns the class of this response (e.g., IN).
+		 * @return always CLASS_IN for Internet
+		 */
 		short cls();
+		/**
+		 * Returns the time-to-live (TTL) value for this response.
+		 * @return the TTL value
+		 */
 		int ttl();
+		/**
+		 * Returns the length of the resource data (RDATA) for this response.
+		 * @return the RDATA length
+		 */
 		int rdlength();
+		/**
+		 * Returns the resource data (RDATA) for this response as a byte array.
+		 * @return the RDATA bytes
+		 */
 		byte[] rdata();
+		/**
+		 * Returns the IP address associated with this response, if applicable.
+		 * @return for A records the IP address or null
+		 */
 		IPAddress ip();
+		/**
+		 * Returns the domain name associated with this response, if applicable.
+		 * @return for NS and CNAME records the domain name or null
+		 */
 		DomainName rname();
 		
 		public default byte[] toBytes() {
@@ -87,14 +125,15 @@ public class DNSMessage implements ProtocolContainer {
 			result[nameBytes.length + 7] = (byte) (ttl() & 0xFF);
 			result[nameBytes.length + 8] = (byte) ((ipBytes.length >> 8) & 0xFF);
 			result[nameBytes.length + 9] = (byte) (ipBytes.length & 0xFF);
-			System.arraycopy(ipBytes, 0, result, nameBytes.length + 10, ipBytes.length);
-			
+			System.arraycopy(ipBytes, 0, result, nameBytes.length + 10, ipBytes.length);		
 			return result;
 		}
-
 	}
 	
-	public record ResponseIP(DomainName name, IPAddress ip, short type, short cls, int ttl) implements Response {
+	/**
+	 * Represents a DNS response for A records.
+	 */
+	record ResponseIP(DomainName name, IPAddress ip, short type, short cls, int ttl) implements Response {
 
 		@Override
 		public String toString() {
@@ -122,11 +161,9 @@ public class DNSMessage implements ProtocolContainer {
 	}
 
 	/**
-	 * #                   TTL     CLS TYP primary-NS          
-	 * email nstld@ver...      serial-num rfrsh retry expire minttl
-
+	 * Represents a DNS response for SOA records.
 	 */
-	public record ResponseSOA(DomainName name, int ttl, DomainName ns, DomainName email,
+	record ResponseSOA(DomainName name, int ttl, DomainName ns, DomainName email,
 			int serial, int refresh, int retry, int expire, int minttl) implements Response {
 
 
@@ -199,6 +236,9 @@ public class DNSMessage implements ProtocolContainer {
 		}
 	}
 	
+	/**
+	 * Represents a DNS response for NS and CNAME records.
+	 */
 	public record ResponseName(DomainName name, DomainName rname, short type, short cls, int ttl) implements Response {
 
 		@Override
@@ -226,7 +266,11 @@ public class DNSMessage implements ProtocolContainer {
 
 	}
 
-	public DNSMessage(Question question) {
+	/**
+	 * Constructs a DNS message with a single question.
+	 * @param question the DNS question
+	 */
+	DNSMessage(Question question) {
 		
 		this.id = (short) (Math.random() * 0xFFFF);
 		this.flags = 0x0100; // standard query
@@ -240,24 +284,15 @@ public class DNSMessage implements ProtocolContainer {
 		this.additionals = new Response[0];
 	}
 
-	public DNSMessage(Question question, Response answer, short id, boolean authorative) {
-		this.id = id;
-		this.flags = (short) 0x8180; // standard query response, no error
-		if(authorative) {
-			this.flags |= 0x0400; // set authorative bit
-		}
-
-		this.numQuest = 1;
-		this.numAns = 1;
-		this.numAuth = 0;
-		this.numAdd = 0;
-		this.questions = new Question[] { question };
-		this.answers = new Response[] { answer };
-		this.authorities = new Response[0];
-		this.additionals = new Response[0];
-	}
-
-	public DNSMessage(Question question, Response answer, short flags, short id) {
+	/**
+	 * Constructs a DNS message with a single question, and a single answer.
+	 * Typically for an A record.
+	 * @param id the message ID
+	 * @param question the DNS question
+	 * @param answer the DNS answer
+	 * @param flag flags for the message
+	 */
+	DNSMessage(short id, Question question, Response answer, short flags) {
 		this.id = id;
 		this.flags = flags; // standard query response, no error
 		this.numQuest = 1;
@@ -270,27 +305,19 @@ public class DNSMessage implements ProtocolContainer {
 		this.additionals = new Response[0];
 	}
 
-	public DNSMessage(short id, Question question, Response answer, Response add) {
+
+	/**
+	 * Constructs a DNS message with a single question, and a single answer, authority, and additional record.
+	 * Used for NS records.
+ 	 * @param id the message ID
+	 * @param question the DNS question
+	 * @param auth the authority response
+	 * @param add the additional response
+	 * @param authorative
+	 */
+	public DNSMessage(short id, short flags, Question question, Response auth, Response add) {
 		this.id = id;
-		this.flags = (short) 0x8400; // standard query response, authorative, no error
-
-
-		this.numQuest = 1;
-		this.numAns = 1;
-		this.numAuth = 0;
-		this.numAdd = 1;
-		this.questions = new Question[] { question };
-		this.answers = new Response[] { answer };
-		this.authorities = new Response[0];
-		this.additionals = new Response[] { add };
-	}
-
-	public DNSMessage(Question question, Response auth, Response add, short id, boolean authorative) {
-		this.id = id;
-		this.flags = (short) 0x8000; // standard query response, no error
-		if(authorative) {
-			this.flags |= 0x0400; // set authorative bit
-		}
+		this.flags = flags;
 		this.numQuest = 1;
 		this.numAns = 0;
 		this.numAuth = 1;
@@ -304,12 +331,19 @@ public class DNSMessage implements ProtocolContainer {
 	private DNSMessage() {
 	}
 
+	/**
+	 * Constructs a DNS message with a single question, and a single answer, authority, and additional record.
+	 * Used for SOA records.
+	 * @param id the message ID
+	 * @param question the DNS question
+	 * @param answer the DNS answer
+	 * @param auth the authority
+	 *  response
+	 * @param add the additional response
+	 */
 	public DNSMessage(short id, Question question, Response answer, Response auth, Response add) {
 		this.id = id;
 		this.flags = (short) 0x8400; // standard query response, authorative, no error
-//		if(authorative) {
-//			this.flags |= 0x0400; // set authorative bit
-//		}
 		this.numQuest = 1;
 		this.numAns = 1;
 		this.numAuth = 1;
@@ -320,8 +354,15 @@ public class DNSMessage implements ProtocolContainer {
 		this.additionals = new Response[] { add };
 	}
 
+	/**
+	 * Constructs a error response DNS message with a single question, and a single answer, authority, and additional record.
+	 * Used for SOA records.
+	 * @param id the message ID
+	 * @param question the DNS question
+	 * @param rcode the response code
+	 * @param soa the SOA response
+	 */
 	public DNSMessage(short id, Question question, short rcode, ResponseSOA soa) {
-
 		this.id = id;
 		this.flags = (short) (0x8400 | rcode); // standard query response, no error
 		this.numQuest = 1;
@@ -428,20 +469,6 @@ public class DNSMessage implements ProtocolContainer {
 		return sb.toString();
 	}
 	
-	public static String typeToString(short type) {
-		return switch (type) {
-			case TYPE_A -> "A";
-			case TYPE_NS -> "NS";
-			case TYPE_CNAME -> "CNAME";
-			case TYPE_SOA -> "SOA";
-			default -> "UNKNOWN";
-		};
-	}
-	
-	private static String classToString(short cls2) {
-		return cls2 == CLASS_IN ? "IN" : "UNKNOWN";
-	}
-
 	public short getId() {
 		return id;
 	}
@@ -646,84 +673,135 @@ public class DNSMessage implements ProtocolContainer {
 	public List<Question> getQuestions() {
 		return Arrays.asList(questions);
 	}
-
-
 	
-	public static DNSMessage createAQuery(ProtocolDevice device, String name) {
-		DomainName domain = DomainName.fromString(device, name);
-		Question question = new Question(domain, TYPE_A, CLASS_IN);
-		return new DNSMessage(question);
-	}
-
-	public static DNSMessage createAQuery(ProtocolDevice device, short type, String name) {
-		DomainName domain = DomainName.fromString(device, name);
-		Question question = new Question(domain, type, CLASS_IN);
-		return new DNSMessage(question);
-	}
-	
-	public static DNSMessage createAResponse(ProtocolDevice device, DomainName dname, IPAddress ip,int id, boolean authorative) {
-		Question question = new Question(dname, TYPE_A, CLASS_IN);
-		Response answer = new ResponseIP(dname, ip, TYPE_A, CLASS_IN, 3600);
-		
-		return new DNSMessage(question, answer, (short) id, authorative);
-	}
-
-	public static DNSMessage createNSResponse(ProtocolDevice device, DomainName qname, DomainName rname, 
-			DomainName nameServer, IPAddress ip,int id, int ttl, boolean authorative) {
-		Question question = new Question(qname, TYPE_NS, CLASS_IN);
-		Response auth = new ResponseName(rname, nameServer, TYPE_NS, CLASS_IN, ttl);
-		Response add = new ResponseIP(nameServer, ip, TYPE_A, CLASS_IN, ttl);
-		
-		return new DNSMessage(question, auth, add, (short) id, authorative);
-	}
-
-	public static DNSMessage createCnameResponse(ProtocolDevice device, short id, DomainName dname, short qtype, 
-			DomainName cname, int ttl) {
-		Question question = new Question(dname, qtype, CLASS_IN);
-		Response answer = new ResponseName(dname, cname, TYPE_CNAME, CLASS_IN, ttl);
-		
-		return new DNSMessage(question, answer, (short) 0x8400, (short) id);
-	}
-
-	public static DNSMessage createSOAResponse(ProtocolDevice pc, DomainName dname, short id, 
-			int ttl, 
-			DomainName ns, IPAddress nsip, int nsttl, 
-			DomainName email,
-			int serial, int refresh, int retry, int expire, int minttl) {
-
-		Question question = new Question(dname, TYPE_SOA, CLASS_IN);
-		Response answer = new ResponseSOA(dname, ttl, ns, email, serial, refresh, retry, expire, minttl);
-		Response aut = new ResponseName(dname, ns, TYPE_NS, CLASS_IN, nsttl);
-		Response add = new ResponseIP(ns, nsip, TYPE_A, CLASS_IN, nsttl);
-		
-		return new DNSMessage(id, question, answer, aut, add);
-	}
-
-	public static DNSMessage createErrorResponse(ProtocolDevice device, short id, Question question, short rcode, ResponseSOA soa) {
-		return new DNSMessage(id, question, rcode, soa);
-	}
-	
-	public Response getAnswer(int i) {
-		return (i < 0 || i >= answers.length) ? null : answers[i];
-	}
-
 	public List<Response> getAnswers() {
 		return Arrays.asList(answers);
-	}
-
-	public Response getAuthority(int i) {
-		return (i < 0 || i >= authorities.length) ? null : authorities[i];
 	}
 
 	public List<Response> getAuthorities() {
 		return Arrays.asList(authorities);
 	}
 	
-	public Response getAdditional(int i) {
-		return (i < 0 || i >= additionals.length) ? null : additionals[i];
-	}
-	
 	public List<Response> getAdditionals() {
 		return Arrays.asList(additionals);
 	}
+
+
+	/**
+	 * Creates a DNS query message for the specified domain name and query type.
+	 * @param device the protocol device
+	 * @param type the query type (e.g., TYPE_A, TYPE_NS)
+	 * @param name the domain name to query
+	 * @return a DNSMessage representing the query
+	 */
+	static DNSMessage createQuery(ProtocolDevice device, short type, String name) {
+		DomainName domain = DomainName.fromString(device, name);
+		Question question = new Question(domain, type, CLASS_IN);
+		return new DNSMessage(question);
+	}
+	
+	/**
+	 * Creates a DNS response message for an A record query.
+	 * @param device the protocol device
+	 * @param id the message ID
+	 * @param qname the domain name being queried
+	 * @param ip the IP address to respond with
+	 * @param authorative whether the response is authoritative
+	 * @return a DNSMessage representing the response
+	 */
+	static DNSMessage createAResponse(ProtocolDevice device, int id, DomainName qname,
+			IPAddress ip, boolean authorative) {
+		Question question = new Question(qname, TYPE_A, CLASS_IN);
+		Response answer = new ResponseIP(qname, ip, TYPE_A, CLASS_IN, 3600);
+		var flags = (short) 0x8180; // standard query response, no error
+		if(authorative) {
+			flags |= 0x0400; // set authorative bit
+		}
+		return new DNSMessage((short) id, question, answer, flags);
+	}
+
+	/**
+	 * Creates a DNS response message for an NS record query.
+	 * @param device the protocol device
+	 * @param id the message ID
+	 * @param question the DNS question
+	 * @param auth the authority response with the NS record
+	 * @param add the additional response with the corresponding A record
+	 * @param authorative whether the response is authoritative
+	 * @return a DNSMessage representing the response
+	 */
+	static DNSMessage createNSResponse(ProtocolDevice device, int id, Question question, 
+			Response auth, Response add, boolean authorative) {
+		var flags = (short) 0x8000; // standard query response, no error
+		if(authorative) {
+			flags |= 0x0400; // set authorative bit
+		}
+		
+		return new DNSMessage((short) id, flags, question, auth, add);
+	}
+
+	/**
+	 * Creates a DNS response message for a CNAME record query.
+	 * @param device the protocol device
+	 * @param id the message ID
+	 * @param dname the domain name being queried
+	 * @param qtype the query type (e.g., TYPE_CNAME)
+	 * @param cname the canonical name
+	 * @param ttl the time-to-live value for the response
+	 * @return a DNSMessage representing the response
+	 */
+	static DNSMessage createCnameResponse(ProtocolDevice device, short id,
+			Question question, 
+			DomainName cname, int ttl) {
+		var dname = question.name();
+		Response answer = new ResponseName(dname, cname, TYPE_CNAME, CLASS_IN, ttl);
+		
+		return new DNSMessage((short) id, question, answer, (short) 0x8400);
+	}
+
+
+	/**
+	 * Creates a DNS response message for an SOA record query.
+	 * @param device the protocol device
+	 * @param id the message ID
+	 * @param question the DNS question
+	 * @param soa the SOA response
+	 * @param aut the authority response with authorative name server
+	 * @param add the additional response with the corresponding A record
+	 * @return a DNSMessage representing the response
+	 */
+	static DNSMessage createSOAResponse(ProtocolDevice device, short id, 
+			Question question, ResponseSOA soa, Response aut, Response add) {
+		return new DNSMessage(id, question, soa, aut, add);
+	}
+
+	/**
+	 * Creates a DNS error response message for a given question.
+	 * @param device the protocol device
+	 * @param id the message ID
+	 * @param question the DNS question
+	 * @param rcode the response code indicating the error
+	 * @param soa the SOA response providing authoritative information
+	 * @return a DNSMessage representing the error response
+	 */
+	static DNSMessage createErrorResponse(ProtocolDevice device, short id, Question question, short rcode, ResponseSOA soa) {
+		return new DNSMessage(id, question, rcode, soa);
+	}
+	
+	static String typeToString(short type) {
+		return switch (type) {
+			case TYPE_A -> "A";
+			case TYPE_NS -> "NS";
+			case TYPE_CNAME -> "CNAME";
+			case TYPE_SOA -> "SOA";
+			default -> "UNKNOWN";
+		};
+	}
+	
+	static String classToString(short cls2) {
+		return cls2 == CLASS_IN ? "IN" : "UNKNOWN";
+	}
+
+
+
 }

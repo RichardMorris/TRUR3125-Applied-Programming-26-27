@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.application_layer.dns.DNSMessage;
 import org.singsurf.jns3.application_layer.dns.DNSProtocol;
+import org.singsurf.jns3.application_layer.dns.DNSVisibilityHelper;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
 import org.singsurf.jns3.application_layer.http.HTTPServer;
 import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
@@ -34,6 +35,7 @@ class TestToStringVisitor {
 	PC pc1;
 	PC pc2;
 	HTTPVisibilityHelper helper = new HTTPVisibilityHelper();
+	DNSVisibilityHelper dnshelper = new DNSVisibilityHelper(); 
 	
 	@BeforeEach
 	void setUp() throws Exception {
@@ -498,7 +500,7 @@ class TestToStringVisitor {
 	@Test
 	void A_query_inside_a_packet() {
 		String domainStr = "en.wikipedia.org";
-		var msg = DNSMessage.createAQuery(pc1,domainStr);
+		var msg = dnshelper.createQuery(pc1,DNSMessage.TYPE_A, domainStr);
 
 		var datagram = new UDPDatagram((short) 1234, 
 				DNSProtocol.DNS_PORT, 
@@ -520,7 +522,7 @@ class TestToStringVisitor {
 	@Test
 	void DNS_A_query() {
 		String domainStr = "en.wikipedia.org";
-		var msg = DNSMessage.createAQuery(pc1,domainStr);
+		var msg = dnshelper.createQuery(pc1,DNSMessage.TYPE_A, domainStr);
 
 		String result = visitor.toString(msg);
 		System.out.println(result);

@@ -81,7 +81,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	}
 	
 	public void loopup(String domainName) {
-		DNSMessage message = DNSMessage.createAQuery(device, domainName);
+		DNSMessage message = DNSMessage.createQuery(device, DNSMessage.TYPE_A, domainName);
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
 		UDPDatagram datagram = new UDPDatagram(
 				privPort,
@@ -126,7 +126,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	}
 
 	void respondToQuery(DomainName dname, IPAddress ip, AddressQuartet quartet, int id) {
-		DNSMessage message = DNSMessage.createAResponse(device, dname, ip, id, false);
+		DNSMessage message = DNSMessage.createAResponse(device, id, dname, ip, false);
 		
 		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
 				quartet.localIP(), UDPProtocol.UDP_PROTOCOL , (short) 0);

@@ -5,11 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseName;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.HomeRouter;
 import org.singsurf.jns3.hardware.PC;
@@ -26,7 +29,7 @@ class TestDNSMessage {
 	@Test
 	void an_A_query_to_wikipedia() {
 		String domainStr = "en.wikipedia.org";
-		var msg = DNSMessage.createAQuery(pc,domainStr);
+		var msg = DNSMessage.createQuery(pc,DNSMessage.TYPE_A, domainStr);
 		assertNotNull(msg);
 		var id = msg.getId();
 		assertFalse(msg.isResponse());
@@ -97,7 +100,7 @@ class TestDNSMessage {
 		var domain = DomainName.fromString(router,"en.wikipedia.org");
 		var ip = new IPAddress("185.15.59.240");
 		short id = 12345;
-		var msg = DNSMessage.createAResponse(pc,domain,ip,id, true);
+		var msg = DNSMessage.createAResponse(pc,id,domain,ip, true);
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
@@ -124,7 +127,7 @@ class TestDNSMessage {
 		var qestExpteded = "Question[name=" + domain.toString() + ", type=A, class=IN]";
 		assertEquals(qestExpteded, question.toString());
 		
-		var answer = msg.getAnswer(0);
+		var answer = msg.getAnswers().getFirst();
 		assertNotNull(answer);
 		assertEquals(domain.toString(), answer.name().toString());
 		assertEquals(DNSMessage.TYPE_A, answer.type());
@@ -202,7 +205,8 @@ class TestDNSMessage {
 		var ns1 = DomainName.fromString(pc, "dyna.wikimedia.org");
 		short id = 12345;
 		int ttl = 3600;
-		var msg = DNSMessage.createCnameResponse(pc,id, domain, DNSMessage.CLASS_IN, ns1, ttl);
+		var question = new DNSMessage.Question(domain,DNSMessage.TYPE_A);
+		var msg = DNSMessage.createCnameResponse(pc,id, question, ns1, ttl);
 
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
@@ -221,7 +225,7 @@ class TestDNSMessage {
 		assertEquals(0, msg.getNumAuthorities());
 		assertEquals(0, msg.getNumAdditionals());
 		
-		var question = msg.getQuestion(0);
+		assertSame(question,msg.getQuestion(0));
 		assertNotNull(question);
 		assertEquals(domain.toString(), question.name().toString());
 		assertEquals(DNSMessage.TYPE_A, question.type());
@@ -230,7 +234,7 @@ class TestDNSMessage {
 		var qestExpteded = "Question[name=" + domain.toString() + ", type=A, class=IN]";
 		assertEquals(qestExpteded, question.toString());
 		
-		var answer = msg.getAnswer(0);
+		var answer = msg.getAnswers().getFirst();
 		assertNotNull(answer);
 		assertEquals(domain.toString(), answer.name().toString());
 		assertEquals(DNSMessage.TYPE_CNAME, answer.type());
@@ -312,7 +316,12 @@ class TestDNSMessage {
 		var nsip = new IPAddress("208.80.153.231");
 		short id = 12345;
 		int ttl = 3600;
-		var msg = DNSMessage.createNSResponse(pc,domain,rdomain,ns1,nsip,id, ttl, true);
+		
+		var question = new DNSMessage.Question(domain,DNSMessage.TYPE_NS);
+		var auth = new ResponseName(rdomain, ns1, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, ttl);
+		var add = new ResponseIP(ns1, nsip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, ttl);
+		var msg = DNSMessage.createNSResponse(pc,id,question,auth, add, true);
+		
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
@@ -330,7 +339,7 @@ class TestDNSMessage {
 		assertEquals(1, msg.getNumAuthorities());
 		assertEquals(1, msg.getNumAdditionals());
 		
-		var question = msg.getQuestion(0);
+		assertSame(question, msg.getQuestion(0));
 		assertNotNull(question);
 		assertEquals(domain.toString(), question.name().toString());
 		assertEquals(DNSMessage.TYPE_NS, question.type());
@@ -340,10 +349,11 @@ class TestDNSMessage {
 		assertEquals(qestExpteded, question.toString());
 		
 
-		var add = msg.getAdditional(0);
+		assertSame(add, msg.getAdditionals().getFirst());
 		assertNotNull(add);
 		assertEquals(ns1.toString(), add.name().toString());
-		assertEquals(DNSMessage.TYPE_A, add.type());		var auth = msg.getAuthority(0);
+		assertEquals(DNSMessage.TYPE_A, add.type());		
+		assertSame(auth, msg.getAuthorities().getFirst());
 		assertNotNull(auth);
 		assertEquals(rdomain.toString(), auth.name().toString());
 		assertEquals(DNSMessage.TYPE_NS, auth.type());
@@ -452,11 +462,12 @@ class TestDNSMessage {
 		var nsip = new IPAddress("199.19.57.1");
 		var nsttl = 518400;
 		
-//		a.root-servers.net. 518400  IN  A   198.41.0.4
+		var question = new DNSMessage.Question(domain,DNSMessage.TYPE_SOA);
+		var soa = new DNSMessage.ResponseSOA(domain, soattl, ns, email, serial, refresh, retry, expire, minttl);	
+		var auth = new ResponseName(domain, ns, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, nsttl);
+		var add = new ResponseIP(ns, nsip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, nsttl);
 
-
-		var msg = DNSMessage.createSOAResponse(pc,domain,id,soattl,ns,nsip,nsttl,email,
-				serial,refresh,retry,expire,minttl);
+		var msg = DNSMessage.createSOAResponse(pc,id, question, soa, auth, add);
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
@@ -474,7 +485,7 @@ class TestDNSMessage {
 		assertEquals(1, msg.getNumAuthorities());
 		assertEquals(1, msg.getNumAdditionals());
 		
-		var question = msg.getQuestion(0);
+		assertSame(question, msg.getQuestion(0));
 		assertNotNull(question);
 		assertEquals(domain.toString(), question.name().toString());
 		assertEquals(DNSMessage.TYPE_SOA, question.type());
@@ -483,10 +494,10 @@ class TestDNSMessage {
 		var qestExpteded = "Question[name=" + domain.toString() + ", type=SOA, class=IN]";
 		assertEquals(qestExpteded, question.toString());
 		
-		var ans = msg.getAnswer(0);
+		var ans = msg.getAnswers().getFirst();
 		assertNotNull(ans);
 		assertInstanceOf(DNSMessage.ResponseSOA.class, ans);
-		var soa = (DNSMessage.ResponseSOA) ans;
+		assertSame(soa, ans);
 		
 		assertEquals(domain.toString(), soa.name().toString());
 		assertEquals(DNSMessage.TYPE_SOA, soa.type());
@@ -499,24 +510,20 @@ class TestDNSMessage {
 		assertEquals(expire, soa.expire());
 		assertEquals(minttl, soa.minttl());
 		
-		var auth = msg.getAuthority(0);
+		assertSame(auth,msg.getAuthorities().getFirst());
 		assertNotNull(auth);
 		assertEquals(domain.toString(), auth.name().toString());
 		assertEquals(DNSMessage.TYPE_NS, auth.type());
 		assertEquals(DNSMessage.CLASS_IN, auth.cls());
 		assertEquals(ns, auth.rname());
 
-		var add = msg.getAdditional(0);
+		assertSame(add, msg.getAdditionals().getFirst());
 		assertNotNull(add);
 		assertEquals(ns.toString(), add.name().toString());
 		assertEquals(DNSMessage.TYPE_A, add.type());
 		assertEquals(DNSMessage.CLASS_IN, add.cls());
 		assertEquals(nsip, add.ip());
-//
 		
-//		return String.format("Response[name=%s, email=%s, type=%s, class=%s, ttl=%d, "
-//				+ "serial=%s refresh=%d, retry=%d, expire=%d, minttl=%d]", 
-
 		var ansExpected = "Response[name=" + domain.toString() 
 			+ ", ttl=86400, type=SOA, class=IN"
 			+ ", ns=" + ns.toString() 

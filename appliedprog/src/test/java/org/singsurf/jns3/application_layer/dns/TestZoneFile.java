@@ -138,7 +138,7 @@ class TestZoneFile {
 		
 		@Test
 		void build_response_message_root_ns() {
-			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_NS, "" );
+			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "" );
 			var rmsg = dnsProtocol.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
@@ -158,7 +158,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_wikipedia_ns() {
-			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.buildResponse(qmsg);
 			Jns3Logger.println();
 			assertNotNull(rmsg);
@@ -179,7 +179,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_SOA() {
-			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_SOA, "" );
+			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_SOA, "" );
 			var rmsg = dnsProtocol.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			System.out.println(rmsg.toString());
@@ -305,7 +305,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_wikipedia_ns() {
-			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8000, rmsg.getFlags());
@@ -431,7 +431,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_wikipedia_ns() {
-			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
@@ -466,7 +466,7 @@ class TestZoneFile {
 		
 		@Test
 		void build_response_message_wikipedia_cname() {
-			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_A, "en.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
@@ -485,7 +485,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_unknowm() {
-			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_A, "dyna.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "dyna.wikipedia.org" );
 			var rmsg = dnsProtocol.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			System.out.println(rmsg.toString());
