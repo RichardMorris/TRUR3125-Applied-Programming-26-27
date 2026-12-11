@@ -18,24 +18,24 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 
 public class ZoneTable {
-	public List<DomainName> origins = new ArrayList<>();
-	public FileLoader pageLoader;
-	public List<ZoneEntry> zoneEntries = new ArrayList<>();
 	ProtocolDevice device;
 	String name;
 
-	
+	public List<DomainName> origins = new ArrayList<>();
+	public FileLoader pageLoader;
+	public List<ZoneEntry> zoneEntries = new ArrayList<>();
+
 	public ZoneTable(ProtocolDevice device, String name) {
 		super();
 		this.device = device;
 		this.name = name;
 	}
 
-
 	public interface ZoneEntry {
 		DomainName key();
 		Response response();
 	}
+
 	public record NameServerEntry(DomainName host, DomainName ns,	int ttl) 
 			implements ZoneEntry {
 		@Override
@@ -78,9 +78,6 @@ public class ZoneTable {
 		public DomainName key() {
 			return host;
 		}
-
-//		public record ResponseSOA(DomainName name, int ttl, DomainName ns, DomainName email,
-//				int serial, int refresh, int retry, int expire, int minttl) implements Response {
 
 		@Override
 		public Response response() {
@@ -190,13 +187,17 @@ public class ZoneTable {
 	public DNSMessage buildResponse(DNSMessage qmsg) {
 		if(qmsg.getQuestions().size() != 1) {
 			Jns3Logger.logError(name, "Only single question queries are supported."+qmsg.toString());
-			return null;
-//			return DNSMessage.createErrorResponse(device, qmesg.getId(), DNSMessage.RCODE_NOT_IMPLEMENTED);
+			return buildErrorResponse(qmsg.getId(), qmsg.getQuestions().getFirst(), DNSMessage.RCODE_NOT_IMP);
 		}
 		var question = qmsg.getQuestions().get(0);
 		var responses = getResponses(question);
+		if(responses.isEmpty()) {
+			Jns3Logger.logWarn(name, "No responses found for " + question.name());
+			return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NO_SUCH_ENTRY);
+		}
 		if(responses.size() != 1) {
 			Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
+			return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 		}
 		var rsp = responses.get(0);
 		
@@ -214,7 +215,7 @@ public class ZoneTable {
 			var resp2 = getResponses(q2);
 			if(resp2.size() != 1) {
 				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
-				return null;
+				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 			}
 			var r2 = resp2.get(0);
 			var authorative = isAuthorative(rsp.name());
@@ -223,7 +224,6 @@ public class ZoneTable {
 			return msg;
 		}
 		case DNSMessage.TYPE_CNAME: {
-//			var authorative = isAuthorative(rsp.name());
 			var msg = DNSMessage.createCnameResponse(device, qmsg.getId(),
 					question.name(), question.type(), rsp.rname(), 
 					rsp.ttl());
@@ -236,7 +236,7 @@ public class ZoneTable {
 			var resp2 = getResponses(q2);
 			if(resp2.size() != 1) {
 				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
-				return null;
+				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 			}
 			var r2 = resp2.get(0);
 
@@ -244,7 +244,7 @@ public class ZoneTable {
 			var resp3 = getResponses(q3);
 			if(resp3.size() != 1) {
 				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
-				return null;
+				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 			}
 			var r3 = resp3.get(0);
 
@@ -257,15 +257,15 @@ public class ZoneTable {
 		}
 		}		
 		Jns3Logger.logError(name, "Unsupported query type: " + question.type());
-		return null;
+		return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 	}
 
-	public boolean isAuthorative(DomainName domainName) {
-		return origins.contains(domainName);
-//		return origin != null && origin.equals(domainName);
+	DNSMessage buildErrorResponse(short id, Question question, short rcode) {
+		var soa = (ResponseSOA) zoneEntries.getFirst().response();
+		var msg = DNSMessage.createErrorResponse(device, id, question, rcode, soa);
+		return msg;
 	}
 
-	
 	List<Response> getResponses(Question question) {
 		var qname = question.name();
 		List<Response> matchingResponses = new ArrayList<>();
@@ -292,5 +292,7 @@ public class ZoneTable {
 		return zoneEntries;
 	}
 
-
+	public boolean isAuthorative(DomainName domainName) {
+		return origins.contains(domainName);
+	}
 }

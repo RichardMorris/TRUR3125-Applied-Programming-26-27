@@ -125,8 +125,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			
 	}
 
-
-
 	void respondToQuery(DomainName dname, IPAddress ip, AddressQuartet quartet, int id) {
 		DNSMessage message = DNSMessage.createAResponse(device, dname, ip, id, false);
 		

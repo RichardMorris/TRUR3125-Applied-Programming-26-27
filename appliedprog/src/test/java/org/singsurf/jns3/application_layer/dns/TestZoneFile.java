@@ -483,6 +483,35 @@ class TestZoneFile {
 			assertEquals(expected, rmsg.toString());
 		}
 
+		@Test
+		void build_response_message_unknowm() {
+			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_A, "dyna.wikipedia.org" );
+			var rmsg = dnsProtocol.buildResponse(qmsg);
+			assertNotNull(rmsg);
+			System.out.println(rmsg.toString());
+			assertEquals((short) 0x8403, rmsg.getFlags());
+			assertEquals(1, rmsg.getNumQuestions());
+			assertEquals(0, rmsg.getNumAnswers());
+			assertEquals(1, rmsg.getNumAuthorities());
+			assertEquals(0, rmsg.getNumAdditionals());
+			
+			var expected = "DNSMessage[id=" + Short.toUnsignedInt(rmsg.getId()) 
+					+ ", flags=0x8403, numQuest=1, numAns=0, numAuth=1, numAdd=0]\n"
+					+ "  Question[name=dyna.wikipedia.org, type=A, class=IN]\n"
+					+ "  Response[name=wikimedia.org, ttl=600, type=SOA, class=IN, ns=ns0.wikimedia.org, email=hostmaster@wikimedia.org, "
+					+ "serial=2026120914, refresh=43200, retry=7200, expire=1209600, minttl=600]\n";
+			assertEquals(expected, rmsg.toString());
+		}
+
+		@Test
+		void query_unknown() {
+			Question question = new Question(
+					DomainName.fromString(pc, "dyna.wikipedia.org"), 
+					DNSMessage.TYPE_A);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(0, entries.size());
+		}
 
 	}
 

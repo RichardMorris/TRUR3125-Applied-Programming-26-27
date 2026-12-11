@@ -19,6 +19,7 @@ public class DNSMessage implements ProtocolContainer {
 	
 	public static final short RCODE_NOERROR = 0;
 	public static final short RCODE_NO_SUCH_ENTRY = 3;
+	public static final short RCODE_NOT_IMP = 4;
 	
 	short id;
 	short flags;
@@ -317,6 +318,20 @@ public class DNSMessage implements ProtocolContainer {
 		this.answers = new Response[] { answer };;
 		this.authorities = new Response[] { auth };
 		this.additionals = new Response[] { add };
+	}
+
+	public DNSMessage(short id, Question question, short rcode, ResponseSOA soa) {
+
+		this.id = id;
+		this.flags = (short) (0x8400 | rcode); // standard query response, no error
+		this.numQuest = 1;
+		this.numAns = 0;
+		this.numAuth = 1;
+		this.numAdd = 0;
+		this.questions = new Question[] { question };
+		this.answers = new Response[0];
+		this.authorities = new Response[] { soa };
+		this.additionals = new Response[0];
 	}
 
 	@Override
@@ -684,6 +699,10 @@ public class DNSMessage implements ProtocolContainer {
 		return new DNSMessage(id, question, answer, aut, add);
 	}
 
+	public static DNSMessage createErrorResponse(ProtocolDevice device, short id, Question question, short rcode, ResponseSOA soa) {
+		return new DNSMessage(id, question, rcode, soa);
+	}
+	
 	public Response getAnswer(int i) {
 		return (i < 0 || i >= answers.length) ? null : answers[i];
 	}
@@ -707,6 +726,4 @@ public class DNSMessage implements ProtocolContainer {
 	public List<Response> getAdditionals() {
 		return Arrays.asList(additionals);
 	}
-
-
 }
