@@ -45,7 +45,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		DomainName key();
 		Response response();
 	}
-	public record NameServerEntry (DomainName host, DomainName ns,	int ttl) 
+	public record NameServerEntry(DomainName host, DomainName ns,	int ttl) 
 			implements ZoneEntry {
 		@Override
 		public DomainName key() {
@@ -56,7 +56,19 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			return new ResponseName(host, ns, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, ttl);
 		}
 	}
-	
+
+	public record CNameEntry(DomainName host, DomainName cname,	int ttl) 
+		implements ZoneEntry {
+		@Override
+		public DomainName key() {
+			return host;
+		}
+		@Override
+		public Response response() {
+			return new ResponseName(host, cname, DNSMessage.TYPE_CNAME, DNSMessage.CLASS_IN, ttl);
+		}
+	}
+
 	public record ARecordEntry(DomainName host, IPAddress ip, int ttl) 
 			implements ZoneEntry {
 		@Override
@@ -90,7 +102,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	String name;
 	ProtocolDevice device;
 
-	DomainName origin;
+	List<DomainName> origins = new ArrayList<>();
 	
 	FileLoader pageLoader;
 
@@ -305,7 +317,8 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 						Jns3Logger.logError(name, "Invalid $ORIGIN directive: " + line);
 						return;
 					}
-					origin = DomainName.fromDotString(device, parts[1]);
+					var origin = DomainName.fromDotString(device, parts[1]);
+					origins.add(origin);
 					Jns3Logger.logInfo(name, "Set origin to: " + origin);
 					continue;
 				}
@@ -347,6 +360,16 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 						zoneEntries.add(nsEntry);
 						Jns3Logger.logInfo(name, "Loaded NS record: " + dname + " -> " + ns );
 						break;
+				case "CNAME":
+					if(parts.length < 5) {
+						Jns3Logger.logError(name, "Invalid CNAME record in zone file entry: " + line);
+						return;
+					}
+					var cname = DomainName.fromDotString(device, parts[4]);
+					var cnameEntry = new CNameEntry(dname, cname, ttl);
+					zoneEntries.add(cnameEntry);
+					Jns3Logger.logInfo(name, "Loaded CNAME record: " + dname + " -> " + cname );
+					break;
 				case "SOA":
 					// . 86400  IN  SOA a.root-servers.net. nstld.verisign-grs.com. 2026120902  1800   900 604800 86400
 					if(parts.length < 11) {
@@ -368,8 +391,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 						Jns3Logger.logError(name, "Unsupported record type in zone file entry: " + line);
 						return;
 				}
-//				dnsCache.put(dname, ip);
-//				Jns3Logger.logInfo(name, "Loaded zone entry: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
 			}
 		} catch (IOException e) {
 			Jns3Logger.logError(name, "Error reading zone file: " + e.getMessage());
@@ -380,18 +401,28 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		var qname = question.name();
 		List<Response> matchingResponses = new ArrayList<>();
 		for(var entry: zoneEntries) {
-			boolean isOrigin = origin != null && origin.equals(entry.key());
-			boolean matches = isOrigin 
-					? entry.key().equals(qname)
-					: entry.key().matchTail(qname);
+
+//			boolean matches = question.type() == DNSMessage.TYPE_NS
+//			boolean matches = isAuthorative(entry.key())
+//					? entry.key().equals(qname)
+//					: entry.key().matchTail(qname);
+			boolean matches = entry.key().matchTail(qname);
 			
 			if(matches) {
 				var response = entry.response();
-				if(response.type() == question.type()) {
+				if(response.type() == question.type()
+					|| (response.type() == DNSMessage.TYPE_CNAME
+						&& question.type() == DNSMessage.TYPE_A) ) {
 					matchingResponses.add(response);
 				}
 			}
 		}
+		if(matchingResponses.size() <2) {
+			return matchingResponses;
+		}
+		int maxlen = matchingResponses.stream()
+				.mapToInt(r -> r.name().numLabels()).max().orElse(0);
+		matchingResponses.removeIf(r -> r.name().numLabels() < maxlen);
 		return matchingResponses;
 	}
 
@@ -407,23 +438,21 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		}
 		var question = qmsg.getQuestions().get(0);
 		var responses = getResponses(question);
-		switch(question.type()) {
+		if(responses.size() != 1) {
+			Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
+		}
+		var rsp = responses.get(0);
+		
+		switch(rsp.type()) {
 		case DNSMessage.TYPE_A: {
-			if(responses.size() != 1) {
-				Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
-			}
+			var authorative = isAuthorative(rsp.name());
 			var msg = DNSMessage.createAResponse(device, 
-					question.name(), responses.get(0).ip(), 
-					qmsg.getId(), true);
+					question.name(), rsp.ip(), 
+					qmsg.getId(), authorative);
 			Jns3Logger.logInfo(name, "Building A response for " + question.name());
 			return msg;
 			}
 		case DNSMessage.TYPE_NS: {
-			if(responses.size() != 1) {
-				Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
-				return null;
-			}
-			var rsp = (ResponseName) responses.get(0);
 			var q2 = new Question(rsp.rname(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
 			var resp2 = getResponses(q2);
 			if(resp2.size() != 1) {
@@ -431,18 +460,22 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				return null;
 			}
 			var r2 = resp2.get(0);
-			var authorative = origin != null && origin.equals(rsp.name());
+			var authorative = isAuthorative(rsp.name());
 			var msg = DNSMessage.createNSResponse(device, question.name(), 
 					rsp.name(), rsp.rname(), r2.ip(), qmsg.getId(), r2.ttl(), authorative);
 			return msg;
 		}
-		case DNSMessage.TYPE_SOA: {
-			if(responses.size() != 1) {
-				Jns3Logger.logError(name, "Expected 1 SOA record for " + question.name() + ", but found " + responses.size());
+		case DNSMessage.TYPE_CNAME: {
+//			var authorative = isAuthorative(rsp.name());
+			var msg = DNSMessage.createCnameResponse(device, qmsg.getId(),
+					question.name(), question.type(), rsp.rname(), 
+					rsp.ttl());
+			Jns3Logger.logInfo(name, "Building A response for " + question.name());
+			return msg;
 			}
-			var rsp = (ResponseSOA) responses.get(0);
-
-			var q2 = new Question(rsp.name(), DNSMessage.TYPE_NS, DNSMessage.CLASS_IN);
+		case DNSMessage.TYPE_SOA: {
+			var soa = (ResponseSOA) rsp;
+			var q2 = new Question(soa.name(), DNSMessage.TYPE_NS, DNSMessage.CLASS_IN);
 			var resp2 = getResponses(q2);
 			if(resp2.size() != 1) {
 				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
@@ -450,7 +483,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			}
 			var r2 = resp2.get(0);
 
-			var q3 = new Question(rsp.ns(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
+			var q3 = new Question(soa.ns(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
 			var resp3 = getResponses(q3);
 			if(resp3.size() != 1) {
 				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
@@ -458,22 +491,21 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			}
 			var r3 = resp3.get(0);
 
-//			public static DNSMessage createSOAResponse(PC pc, DomainName dname, short id, 
-//					int ttl, 
-//					DomainName ns, IPAddress nsip, int nsttl, 
-//					DomainName email,
-//					int serial, int refresh, int retry, int expire, int minttl) {
-
 			var msg = DNSMessage.createSOAResponse(device, question.name(), qmsg.getId(),
-					rsp.ttl(),
-					rsp.ns(), r3.ip(), r2.ttl(),
-					rsp.email(), 
-					rsp.serial(), rsp.refresh(), rsp.retry(), rsp.expire(), rsp.minttl());
+					soa.ttl(),
+					soa.ns(), r3.ip(), r2.ttl(),
+					soa.email(), 
+					soa.serial(), soa.refresh(), soa.retry(), soa.expire(), soa.minttl());
 			return msg;
 		}
 		}		
 		Jns3Logger.logError(name, "Unsupported query type: " + question.type());
 		return null;
+	}
+
+	public boolean isAuthorative(DomainName domainName) {
+		return origins.contains(domainName);
+//		return origin != null && origin.equals(domainName);
 	}
 
 	
