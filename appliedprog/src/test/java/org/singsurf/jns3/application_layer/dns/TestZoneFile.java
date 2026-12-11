@@ -1,6 +1,7 @@
 package org.singsurf.jns3.application_layer.dns;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
@@ -60,7 +61,7 @@ class TestZoneFile {
 			var entries = dnsProtocol.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = (ResponseSOA) entries.get(0);
-			assertEquals("", entry.name().toString());
+			assertEquals("<Root>", entry.name().toString());
 			assertEquals(86400, entry.ttl());
 			assertEquals(DNSMessage.CLASS_IN, entry.cls());
 			assertEquals(DNSMessage.TYPE_SOA, entry.type());
@@ -82,7 +83,7 @@ class TestZoneFile {
 			var entries = dnsProtocol.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
-			assertEquals("", entry.name().toString());
+			assertEquals("<Root>", entry.name().toString());
 			assertEquals("a.root-servers.net", entry.rname().toString());
 			assertEquals(DNSMessage.TYPE_NS, entry.type());
 			assertEquals(DNSMessage.CLASS_IN, entry.cls());
@@ -132,6 +133,28 @@ class TestZoneFile {
 			assertEquals(DNSMessage.TYPE_A, entry.type());
 			assertEquals(DNSMessage.CLASS_IN, entry.cls());
 		}
+		
+		
+		@Test
+		void build_response_message_root_ns() {
+			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_NS, "" );
+			var rmsg = dnsProtocol.buildResponse(qmsg);
+			assertNotNull(rmsg);
+			assertEquals((short) 0x8400, rmsg.getFlags());
+			assertEquals(1, rmsg.getNumQuestions());
+			assertEquals(0, rmsg.getNumAnswers());
+			assertEquals(1, rmsg.getNumAuthorities());
+			assertEquals(1, rmsg.getNumAdditionals());
+			
+			var expected = "DNSMessage[id=" + Short.toUnsignedInt(rmsg.getId()) 
+					+ ", flags=0x8400, numQuest=1, numAns=0, numAuth=1, numAdd=1]\n"
+					+ "  Question[name=<Root>, type=NS, class=IN]\n"
+					+ "  Response[name=<Root>, ttl=518400, type=NS, class=IN, rname=a.root-servers.net]\n"
+					+ "  Response[name=a.root-servers.net, ip=198.41.0.4, type=A, class=IN, ttl=518400]\n";
+			System.out.println(rmsg.toString());
+			assertEquals(expected, rmsg.toString());
+		}
+
 
 	}
 

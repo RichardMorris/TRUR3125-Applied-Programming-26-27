@@ -69,7 +69,7 @@ public class DNSMessage implements ProtocolContainer {
 		int rdlength();
 		byte[] rdata();
 		IPAddress ip();
-		Object rname();
+		DomainName rname();
 		
 		public default byte[] toBytes() {
 			byte[] nameBytes = name().toBytes();
@@ -105,7 +105,7 @@ public class DNSMessage implements ProtocolContainer {
 		}
 
 		@Override
-		public Object rname() {
+		public DomainName rname() {
 			return null;
 		}
 
@@ -131,7 +131,7 @@ public class DNSMessage implements ProtocolContainer {
 
 
 		@Override
-		public Object rname() {
+		public DomainName rname() {
 			return null;
 		}
 
@@ -203,10 +203,10 @@ public class DNSMessage implements ProtocolContainer {
 
 		@Override
 		public String toString() {
-			return String.format("Response[name=%s, rname=%s, type=%s, class=%s, ttl=%d]", 
-					name.toString(), rname.toString(),
+			return String.format("Response[name=%s, ttl=%d, type=%s, class=%s, rname=%s]", 
+					name.toString(), ttl,
 					typeToString(type), classToString(cls),
-					ttl);
+					rname.toString());
 		}
 
 		@Override
@@ -274,7 +274,7 @@ public class DNSMessage implements ProtocolContainer {
 
 	public DNSMessage(Question question, Response auth, Response add, short id, boolean authorative) {
 		this.id = id;
-		this.flags = (short) 0x8180; // standard query response, no error
+		this.flags = (short) 0x8000; // standard query response, no error
 		if(authorative) {
 			this.flags |= 0x0400; // set authorative bit
 		}
@@ -623,12 +623,12 @@ public class DNSMessage implements ProtocolContainer {
 	}
 
 	public static DNSMessage createNSResponse(ProtocolDevice device, DomainName qname, DomainName rname, 
-			DomainName nameServer, IPAddress ip,int id) {
+			DomainName nameServer, IPAddress ip,int id, int ttl, boolean authorative) {
 		Question question = new Question(qname, TYPE_NS, CLASS_IN);
-		Response auth = new ResponseName(rname, nameServer, TYPE_NS, CLASS_IN, 3600);
-		Response add = new ResponseIP(nameServer, ip, TYPE_A, CLASS_IN, 3600);
+		Response auth = new ResponseName(rname, nameServer, TYPE_NS, CLASS_IN, ttl);
+		Response add = new ResponseIP(nameServer, ip, TYPE_A, CLASS_IN, ttl);
 		
-		return new DNSMessage(question, auth, add, (short) id, false);
+		return new DNSMessage(question, auth, add, (short) id, authorative);
 	}
 
 	public static DNSMessage createCnameResponse(ProtocolDevice device, DomainName dname, DomainName cname,int id, boolean authorative) {

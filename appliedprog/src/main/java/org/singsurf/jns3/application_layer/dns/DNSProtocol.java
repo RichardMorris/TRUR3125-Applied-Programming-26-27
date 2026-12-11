@@ -399,5 +399,45 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		return zoneEntries;
 	}
 
+	public DNSMessage buildResponse(DNSMessage qmsg) {
+		if(qmsg.getQuestions().size() != 1) {
+			Jns3Logger.logError(name, "Only single question queries are supported."+qmsg.toString());
+			return null;
+//			return DNSMessage.createErrorResponse(device, qmesg.getId(), DNSMessage.RCODE_NOT_IMPLEMENTED);
+		}
+		var question = qmsg.getQuestions().get(0);
+		var responses = getResponses(question);
+		switch(question.type()) {
+		case DNSMessage.TYPE_A: {
+			if(responses.size() != 1) {
+				Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
+			}
+			var msg = DNSMessage.createAResponse(device, 
+					question.name(), responses.get(0).ip(), 
+					qmsg.getId(), true);
+			Jns3Logger.logInfo(name, "Building A response for " + question.name());
+			return msg;
+			}
+		case DNSMessage.TYPE_NS: {
+			if(responses.size() != 1) {
+				Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
+			}
+			var rsp = (ResponseName) responses.get(0);
+			var q2 = new Question(rsp.rname(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
+			var resp2 = getResponses(q2);
+			if(resp2.size() != 1) {
+				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				return null;
+			}
+			var r2 = resp2.get(0);
+			var msg = DNSMessage.createNSResponse(device, question.name(), 
+					rsp.name(), rsp.rname(), r2.ip(), qmsg.getId(), r2.ttl(), true);
+			return msg;
+		}
+		}		
+		Jns3Logger.logError(name, "Unsupported query type: " + question.type());
+		return null;
+	}
+
 	
 }

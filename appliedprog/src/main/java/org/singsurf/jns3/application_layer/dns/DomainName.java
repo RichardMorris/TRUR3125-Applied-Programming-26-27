@@ -90,7 +90,7 @@ public class DomainName {
 	
 	@Override
 	public String toString() {
-		return name;
+		return name == "" ? "<Root>" : name;
 	}
 	
 

@@ -242,11 +242,14 @@ class TestDomainName {
 		assertNotNull(domainName);
 		assertEquals("en.wikipedia.org", domainName.toString());
 		assertEquals(3, domainName.numLabels());
-		
+	}
+	
+	@Test
+	void parseSingleDotName() {
 		var empty = DomainName.fromDotString(pc, ".");
 		assertNotNull(empty);
 		assertEquals(0, empty.numLabels());
-		assertEquals("", empty.toString());
+		assertEquals("<Root>", empty.toString());
 	}
 
 	@Test
