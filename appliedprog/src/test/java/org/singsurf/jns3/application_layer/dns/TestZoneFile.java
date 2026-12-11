@@ -200,5 +200,127 @@ class TestZoneFile {
 
 	}
 
+	@Nested
+	class TestOrgZone {
+		@BeforeEach
+		void setUp() throws Exception {
+			Jns3Logger.clearLog();
+			dnsProtocol.parseZoneFile("/org.zone");
+		}
+		
+		@Test
+		void test_org_zone() {
+			Jns3Logger.println();
+			assertTrue(Jns3Logger.isErrorFree());
+			assertEquals(7, dnsProtocol.getZoneEntries().size());
+		}
 
+		@Test
+		void query_tld_soa() {
+			// org.  3600    IN  SOA 
+			// v0n0.pir-ns.org. hostmaster.donuts.email. 
+			// 1796882233 7200 900 1209600 3600
+
+			Question question = new Question(
+					DomainName.fromString(pc, "org"), 
+					DNSMessage.TYPE_SOA);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = (ResponseSOA) entries.get(0);
+			assertEquals("org", entry.name().toString());
+			assertEquals(3600, entry.ttl());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+			assertEquals(DNSMessage.TYPE_SOA, entry.type());
+			assertEquals("v0n0.pir-ns.org", entry.ns().toString());
+			assertEquals("hostmaster@donuts.email", entry.email().asEmail());
+			assertEquals(1796882233, entry.serial());
+			assertEquals(7200, entry.refresh());
+			assertEquals(900, entry.retry());
+			assertEquals(1209600, entry.expire());
+			assertEquals(3600, entry.minttl());
+		}
+
+		@Test
+		void query_tld_ns() {
+			// org. 172800  IN  NS  v0n0.pir-ns.org.
+			Question question = new Question(
+					DomainName.fromString(pc, "org"), 
+					DNSMessage.TYPE_NS);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = entries.get(0);
+			assertEquals("org", entry.name().toString());
+			assertEquals("v0n0.pir-ns.org", entry.rname().toString());
+			assertEquals(DNSMessage.TYPE_NS, entry.type());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+		}
+
+		@Test
+		void query_root_ns_ip() {
+			Question question = new Question(
+					DomainName.fromString(pc, "v0n0.pir-ns.org"), 
+					DNSMessage.TYPE_A);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = entries.get(0);
+			assertEquals("v0n0.pir-ns.org", entry.name().toString());
+			assertEquals("199.19.57.1", entry.ip().toString());
+			assertEquals(DNSMessage.TYPE_A, entry.type());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+		}
+
+		@Test
+		void query_auth_ns_for_en_wikipedia_org() {
+			Question question = new Question(
+					DomainName.fromString(pc, "en.wikipedia.org"), 
+					DNSMessage.TYPE_NS);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = entries.get(0);
+			assertEquals("wikipedia.org", entry.name().toString());
+			assertEquals("ns0.wikimedia.org", entry.rname().toString());
+			assertEquals(DNSMessage.TYPE_NS, entry.type());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+		}
+
+		@Test
+		void query_auth_ns_ip_for_en_wikipedia_org() {
+			Question question = new Question(
+					DomainName.fromString(pc, "ns0.wikimedia.org"), 
+					DNSMessage.TYPE_A);
+				
+			var entries = dnsProtocol.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = entries.get(0);
+			assertEquals("ns0.wikimedia.org", entry.name().toString());
+			assertEquals("208.80.154.238", entry.ip().toString());
+			assertEquals(DNSMessage.TYPE_A, entry.type());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+		}
+
+		@Test
+		void build_response_message_wikipedia_ns() {
+			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
+			var rmsg = dnsProtocol.buildResponse(qmsg);
+			assertNotNull(rmsg);
+			assertEquals((short) 0x8000, rmsg.getFlags());
+			assertEquals(1, rmsg.getNumQuestions());
+			assertEquals(0, rmsg.getNumAnswers());
+			assertEquals(1, rmsg.getNumAuthorities());
+			assertEquals(1, rmsg.getNumAdditionals());
+			
+			var expected = "DNSMessage[id=" + Short.toUnsignedInt(rmsg.getId()) 
+					+ ", flags=0x8000, numQuest=1, numAns=0, numAuth=1, numAdd=1]\n"
+					+ "  Question[name=en.wikipedia.org, type=NS, class=IN]\n"
+					+ "  Response[name=wikipedia.org, ttl=3600, type=NS, class=IN, rname=ns0.wikimedia.org]\n"
+					+ "  Response[name=ns0.wikimedia.org, ip=208.80.154.238, type=A, class=IN, ttl=3600]\n";
+			System.out.println(rmsg.toString());
+			assertEquals(expected, rmsg.toString());
+		}
+
+	}
 }

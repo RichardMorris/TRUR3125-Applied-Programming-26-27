@@ -1,8 +1,8 @@
 $ORIGIN org.
-org.                3600    IN  SOA v0n0.pir-ns.org hostmaster.donuts.email 1796882233 7200 900 1209600 3600
+org.                3600    IN  SOA v0n0.pir-ns.org. hostmaster.donuts.email. 1796882233 7200 900 1209600 3600
 org.                172800  IN  NS  v0n0.pir-ns.org.
-v0n3.pir-ns.org.    172800  IN  A   199.19.57.1
-wikipedia.org.      3600    IN  NS  ns0.wikimedia.org
-wikimedia.org.      3600    IN  NS  ns0.wikimedia.org
-wmcloud.org.        3600    IN  NS  ns0.wikimedia.org
+v0n0.pir-ns.org.    172800  IN  A   199.19.57.1
+wikipedia.org.      3600    IN  NS  ns0.wikimedia.org.
+wikimedia.org.      3600    IN  NS  ns0.wikimedia.org.
+wmcloud.org.        3600    IN  NS  ns0.wikimedia.org.
 ns0.wikimedia.org.  3600    IN  A   208.80.154.238

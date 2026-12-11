@@ -421,6 +421,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		case DNSMessage.TYPE_NS: {
 			if(responses.size() != 1) {
 				Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
+				return null;
 			}
 			var rsp = (ResponseName) responses.get(0);
 			var q2 = new Question(rsp.rname(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
