@@ -1,0 +1,296 @@
+package org.singsurf.jns3.application_layer.dns;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.singsurf.jns3.FileLoader;
+import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.Response;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseName;
+import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseSOA;
+import org.singsurf.jns3.hardware.ProtocolDevice;
+import org.singsurf.jns3.network_layer.IPAddress;
+
+public class ZoneTable {
+	public List<DomainName> origins = new ArrayList<>();
+	public FileLoader pageLoader;
+	public List<ZoneEntry> zoneEntries = new ArrayList<>();
+	ProtocolDevice device;
+	String name;
+
+	
+	public ZoneTable(ProtocolDevice device, String name) {
+		super();
+		this.device = device;
+		this.name = name;
+	}
+
+
+	public interface ZoneEntry {
+		DomainName key();
+		Response response();
+	}
+	public record NameServerEntry(DomainName host, DomainName ns,	int ttl) 
+			implements ZoneEntry {
+		@Override
+		public DomainName key() {
+			return host;
+		}
+		@Override
+		public Response response() {
+			return new ResponseName(host, ns, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, ttl);
+		}
+	}
+
+	public record CNameEntry(DomainName host, DomainName cname,	int ttl) 
+		implements ZoneEntry {
+		@Override
+		public DomainName key() {
+			return host;
+		}
+		@Override
+		public Response response() {
+			return new ResponseName(host, cname, DNSMessage.TYPE_CNAME, DNSMessage.CLASS_IN, ttl);
+		}
+	}
+
+	public record ARecordEntry(DomainName host, IPAddress ip, int ttl) 
+			implements ZoneEntry {
+		@Override
+		public DomainName key() {
+			return host;
+		}
+		@Override
+		public Response response() {
+			return new ResponseIP(host, ip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, ttl);
+		}
+	}
+
+	public record SOARecordEntry(DomainName host, int ttl, DomainName ns, DomainName email,
+	int serial, int refresh, int retry, int expire, int minttl) implements ZoneEntry {
+		@Override
+		public DomainName key() {
+			return host;
+		}
+
+//		public record ResponseSOA(DomainName name, int ttl, DomainName ns, DomainName email,
+//				int serial, int refresh, int retry, int expire, int minttl) implements Response {
+
+		@Override
+		public Response response() {
+			return new ResponseSOA(host, ttl, ns, email,
+					serial, refresh, retry, expire, minttl);
+		}
+	}
+
+	
+	public void parseZoneFile(String name) {
+		InputStream is = pageLoader.loadFile(name);
+		try(var in = new BufferedReader(new InputStreamReader(is)) ) {
+			String line;
+			while((line = in.readLine()) != null) {
+				line = line.trim();
+				System.out.println("Parsing line [" + line+"]");
+				if(line.isEmpty() ) {
+					continue; // Skip empty lines and comments
+				}
+				var parts = line.split("\\s+");
+				
+				if(line.startsWith("$ORIGIN")) {
+					if(parts.length < 2) {
+						Jns3Logger.logError(name, "Invalid $ORIGIN directive: " + line);
+						return;
+					}
+					var origin = DomainName.fromDotString(device, parts[1]);
+					origins.add(origin);
+					Jns3Logger.logInfo(name, "Set origin to: " + origin);
+					continue;
+				}
+				if(parts.length < 3) {
+					Jns3Logger.logError(name, "Invalid zone file entry: " + line);
+					return;
+				}
+				var dname = DomainName.fromDotString(device, parts[0]);
+				int ttl;
+				try {
+					ttl = Integer.valueOf(parts[1]);
+				} catch (NumberFormatException e) {
+					Jns3Logger.logError(name, "Invalid TTL value in zone file entry: [" + parts[1]+"]");
+					return;
+				}
+				var cls = parts[2];
+				if(!cls.equalsIgnoreCase("IN")) {
+					Jns3Logger.logError(name, "Unsupported class in zone file entry: " + line);
+					return;
+				}
+				switch(parts[3].toUpperCase()) {
+				case "A":
+						if(parts.length < 5) {
+							Jns3Logger.logError(name, "Invalid A record in zone file entry: " + line);
+							return;
+						}
+						var ip = new IPAddress(parts[4]);
+						var aEntry = new ARecordEntry(dname, ip, ttl);
+						zoneEntries.add(aEntry);
+						Jns3Logger.logInfo(name, "Loaded A record: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
+						break;
+				case "NS":
+						if(parts.length < 5) {
+							Jns3Logger.logError(name, "Invalid NS record in zone file entry: " + line);
+							return;
+						}
+						var ns = DomainName.fromDotString(device, parts[4]);
+						var nsEntry = new NameServerEntry(dname, ns, ttl);
+						zoneEntries.add(nsEntry);
+						Jns3Logger.logInfo(name, "Loaded NS record: " + dname + " -> " + ns );
+						break;
+				case "CNAME":
+					if(parts.length < 5) {
+						Jns3Logger.logError(name, "Invalid CNAME record in zone file entry: " + line);
+						return;
+					}
+					var cname = DomainName.fromDotString(device, parts[4]);
+					var cnameEntry = new CNameEntry(dname, cname, ttl);
+					zoneEntries.add(cnameEntry);
+					Jns3Logger.logInfo(name, "Loaded CNAME record: " + dname + " -> " + cname );
+					break;
+				case "SOA":
+					// . 86400  IN  SOA a.root-servers.net. nstld.verisign-grs.com. 2026120902  1800   900 604800 86400
+					if(parts.length < 11) {
+						Jns3Logger.logError(name, "Invalid SOA record in zone file entry: " + line);
+						return;
+					}
+					var soans = DomainName.fromDotString(device, parts[4]);
+					var email = DomainName.fromDotString(device, parts[5]);
+					int serial = Integer.valueOf(parts[6]);
+					int refresh = Integer.valueOf(parts[7]);
+					int retry = Integer.valueOf(parts[8]);
+					int expire = Integer.valueOf(parts[9]);
+					int minttl = Integer.valueOf(parts[10]);
+					var soaEntry = new SOARecordEntry(dname, ttl, soans, email, serial, refresh, retry, expire, minttl);
+					zoneEntries.add(soaEntry);
+					Jns3Logger.logIgn(name, line);
+					break;
+					default:
+						Jns3Logger.logError(name, "Unsupported record type in zone file entry: " + line);
+						return;
+				}
+			}
+		} catch (IOException e) {
+			Jns3Logger.logError(name, "Error reading zone file: " + e.getMessage());
+		}
+	}
+	
+	public DNSMessage buildResponse(DNSMessage qmsg) {
+		if(qmsg.getQuestions().size() != 1) {
+			Jns3Logger.logError(name, "Only single question queries are supported."+qmsg.toString());
+			return null;
+//			return DNSMessage.createErrorResponse(device, qmesg.getId(), DNSMessage.RCODE_NOT_IMPLEMENTED);
+		}
+		var question = qmsg.getQuestions().get(0);
+		var responses = getResponses(question);
+		if(responses.size() != 1) {
+			Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
+		}
+		var rsp = responses.get(0);
+		
+		switch(rsp.type()) {
+		case DNSMessage.TYPE_A: {
+			var authorative = isAuthorative(rsp.name());
+			var msg = DNSMessage.createAResponse(device, 
+					question.name(), rsp.ip(), 
+					qmsg.getId(), authorative);
+			Jns3Logger.logInfo(name, "Building A response for " + question.name());
+			return msg;
+			}
+		case DNSMessage.TYPE_NS: {
+			var q2 = new Question(rsp.rname(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
+			var resp2 = getResponses(q2);
+			if(resp2.size() != 1) {
+				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				return null;
+			}
+			var r2 = resp2.get(0);
+			var authorative = isAuthorative(rsp.name());
+			var msg = DNSMessage.createNSResponse(device, question.name(), 
+					rsp.name(), rsp.rname(), r2.ip(), qmsg.getId(), r2.ttl(), authorative);
+			return msg;
+		}
+		case DNSMessage.TYPE_CNAME: {
+//			var authorative = isAuthorative(rsp.name());
+			var msg = DNSMessage.createCnameResponse(device, qmsg.getId(),
+					question.name(), question.type(), rsp.rname(), 
+					rsp.ttl());
+			Jns3Logger.logInfo(name, "Building A response for " + question.name());
+			return msg;
+			}
+		case DNSMessage.TYPE_SOA: {
+			var soa = (ResponseSOA) rsp;
+			var q2 = new Question(soa.name(), DNSMessage.TYPE_NS, DNSMessage.CLASS_IN);
+			var resp2 = getResponses(q2);
+			if(resp2.size() != 1) {
+				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				return null;
+			}
+			var r2 = resp2.get(0);
+
+			var q3 = new Question(soa.ns(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
+			var resp3 = getResponses(q3);
+			if(resp3.size() != 1) {
+				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				return null;
+			}
+			var r3 = resp3.get(0);
+
+			var msg = DNSMessage.createSOAResponse(device, question.name(), qmsg.getId(),
+					soa.ttl(),
+					soa.ns(), r3.ip(), r2.ttl(),
+					soa.email(), 
+					soa.serial(), soa.refresh(), soa.retry(), soa.expire(), soa.minttl());
+			return msg;
+		}
+		}		
+		Jns3Logger.logError(name, "Unsupported query type: " + question.type());
+		return null;
+	}
+
+	public boolean isAuthorative(DomainName domainName) {
+		return origins.contains(domainName);
+//		return origin != null && origin.equals(domainName);
+	}
+
+	
+	List<Response> getResponses(Question question) {
+		var qname = question.name();
+		List<Response> matchingResponses = new ArrayList<>();
+		for(var entry: zoneEntries) {
+			if(entry.key().matchTail(qname)) {
+				var response = entry.response();
+				if(response.type() == question.type()
+					|| (response.type() == DNSMessage.TYPE_CNAME
+						&& question.type() == DNSMessage.TYPE_A) ) {
+					matchingResponses.add(response);
+				}
+			}
+		}
+		if(matchingResponses.size() <2) {
+			return matchingResponses;
+		}
+		int maxlen = matchingResponses.stream()
+				.mapToInt(r -> r.name().numLabels()).max().orElse(0);
+		matchingResponses.removeIf(r -> r.name().numLabels() < maxlen);
+		return matchingResponses;
+	}
+
+	public List<ZoneEntry> getZoneEntries() {
+		return zoneEntries;
+	}
+
+
+}

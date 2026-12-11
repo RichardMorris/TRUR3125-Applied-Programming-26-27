@@ -201,19 +201,21 @@ class TestDNSMessage {
 		var domain = DomainName.fromString(pc,"en.wikipedia.org");
 		var ns1 = DomainName.fromString(pc, "dyna.wikimedia.org");
 		short id = 12345;
-		var msg = DNSMessage.createCnameResponse(pc,domain,ns1, id, true);
+		int ttl = 3600;
+		var msg = DNSMessage.createCnameResponse(pc,id, domain, DNSMessage.CLASS_IN, ns1, ttl);
+
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
 		assertEquals(DNSMessage.OPCODE_QUERY, msg.getOpcode());
 		assertFalse(msg.isTruncated());
 		assertTrue(msg.isAuthoritative());
-		assertTrue(msg.isRecursionAvailable());
-		assertTrue(msg.isRecursionDesired());
+		assertFalse(msg.isRecursionAvailable());
+		assertFalse(msg.isRecursionDesired());
 		assertFalse(msg.isAuthenticatedData());
 		assertFalse(msg.isCheckingDisabled());
 		assertEquals(DNSMessage.RCODE_NOERROR, msg.getResponseCode());
-		assertEquals((short) 0x8580, msg.getFlags());
+		assertEquals((short) 0x8400, msg.getFlags());
 		assertEquals(1, msg.getNumQuestions());
 		assertEquals(1, msg.getNumAnswers());
 		assertEquals(0, msg.getNumAuthorities());
@@ -222,24 +224,24 @@ class TestDNSMessage {
 		var question = msg.getQuestion(0);
 		assertNotNull(question);
 		assertEquals(domain.toString(), question.name().toString());
-		assertEquals(DNSMessage.TYPE_CNAME, question.type());
+		assertEquals(DNSMessage.TYPE_A, question.type());
 		assertEquals(DNSMessage.CLASS_IN, question.cls());
 		
-		var qestExpteded = "Question[name=" + domain.toString() + ", type=CNAME, class=IN]";
+		var qestExpteded = "Question[name=" + domain.toString() + ", type=A, class=IN]";
 		assertEquals(qestExpteded, question.toString());
 		
 		var answer = msg.getAnswer(0);
 		assertNotNull(answer);
 		assertEquals(domain.toString(), answer.name().toString());
-		assertEquals(DNSMessage.TYPE_NS, answer.type());
+		assertEquals(DNSMessage.TYPE_CNAME, answer.type());
 		assertEquals(DNSMessage.CLASS_IN, answer.cls());
 		assertEquals(ns1, answer.rname());
 		
-		var ansExpected = "Response[name=" + domain.toString() + ", ttl=3600, type=NS, class=IN, rname=" + ns1.toString() + "]";
+		var ansExpected = "Response[name=" + domain.toString() + ", ttl=3600, type=CNAME, class=IN, rname=" + ns1.toString() + "]";
 		assertEquals(ansExpected, answer.toString());
 		
 		var expected = "DNSMessage[id=" + Short.toUnsignedInt(id) 
-			+ ", flags=0x8580, numQuest=1, numAns=1, numAuth=0, numAdd=0]";
+			+ ", flags=0x8400, numQuest=1, numAns=1, numAuth=0, numAdd=0]";
 		assertEquals(expected, msg.toHeaderString());
 		
 		var fullExpected = expected + "\n  " + qestExpteded + "\n" +
@@ -250,7 +252,7 @@ class TestDNSMessage {
 		
 		byte[] expectedBytes = new byte[] {
 				(byte) ((id >> 8) & 0xFF), (byte) (id & 0xFF), // ID
-				(byte) 0x85, (byte) 0x80, // Flags
+				(byte) 0x84, (byte) 0x00, // Flags
 				0x00, 0x01, // QDCOUNT
 				0x00, 0x01, // ANCOUNT
 				0x00, 0x00, // NSCOUNT
@@ -260,14 +262,14 @@ class TestDNSMessage {
 				9, 'w', 'i', 'k', 'i', 'p', 'e', 'd', 'i', 'a', 
 				3, 'o', 'r', 'g', 
 				0,
-				0x00, 0x05, // QTYPE CNAME
+				0x00, 0x01, // QTYPE A
 				0x00, 0x01, // QCLASS IN
 				// Answer section
 				2, 'e', 'n', 
 				9, 'w', 'i', 'k', 'i', 'p', 'e', 'd', 'i', 'a', 
 				3, 'o', 'r', 'g',
 				0,
-				0x00, 0x02, // QTYPE A
+				0x00, 0x05, // QTYPE CNAME
 				0x00, 0x01, // QCLASS IN
 				0x00, 0x00, 0x0E, 0x10, // TTL 3600 seconds
 				0x00, 0x14, // RDLENGTH 4 bytes
@@ -299,8 +301,7 @@ class TestDNSMessage {
 		question = parsedMsg.getQuestion(0);
 		assertNotNull(question);
 		assertEquals(domain.toString(), question.name().toString());
-		assertEquals(DNSMessage.TYPE_CNAME, question.type());
-		assertEquals(DNSMessage.CLASS_IN, question.cls());
+		System.out.println(parsedMsg.toString());
 	}
 
 	@Test

@@ -256,6 +256,19 @@ public class DNSMessage implements ProtocolContainer {
 		this.additionals = new Response[0];
 	}
 
+	public DNSMessage(Question question, Response answer, short flags, short id) {
+		this.id = id;
+		this.flags = flags; // standard query response, no error
+		this.numQuest = 1;
+		this.numAns = 1;
+		this.numAuth = 0;
+		this.numAdd = 0;
+		this.questions = new Question[] { question };
+		this.answers = new Response[] { answer };
+		this.authorities = new Response[0];
+		this.additionals = new Response[0];
+	}
+
 	public DNSMessage(short id, Question question, Response answer, Response add) {
 		this.id = id;
 		this.flags = (short) 0x8400; // standard query response, authorative, no error
@@ -530,6 +543,9 @@ public class DNSMessage implements ProtocolContainer {
 			} else if (type == TYPE_NS) {
 				DomainName ns = DomainName.fromBytes(device, rdata, 0);
 				msg.answers[i] = new ResponseName(domain, ns, type, cls, ttl);
+			} else if (type == TYPE_CNAME) {
+				DomainName ns = DomainName.fromBytes(device, rdata, 0);
+				msg.answers[i] = new ResponseName(domain, ns, type, cls, ttl);
 			} else if (type == TYPE_SOA) {
 				DomainName ns = DomainName.fromBytes(device, rdata, 0);
 				int offset2 = ns.toBytes().length;
@@ -646,11 +662,12 @@ public class DNSMessage implements ProtocolContainer {
 		return new DNSMessage(question, auth, add, (short) id, authorative);
 	}
 
-	public static DNSMessage createCnameResponse(ProtocolDevice device, DomainName dname, DomainName cname,int id, boolean authorative) {
-		Question question = new Question(dname, TYPE_CNAME, CLASS_IN);
-		Response answer = new ResponseName(dname, cname, TYPE_NS, CLASS_IN, 3600);
+	public static DNSMessage createCnameResponse(ProtocolDevice device, short id, DomainName dname, short qtype, 
+			DomainName cname, int ttl) {
+		Question question = new Question(dname, qtype, CLASS_IN);
+		Response answer = new ResponseName(dname, cname, TYPE_CNAME, CLASS_IN, ttl);
 		
-		return new DNSMessage(question, answer, (short) id, authorative);
+		return new DNSMessage(question, answer, (short) 0x8400, (short) id);
 	}
 
 	public static DNSMessage createSOAResponse(ProtocolDevice pc, DomainName dname, short id, 
