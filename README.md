@@ -77,3 +77,7 @@ algorithms that can work with a stack of nested containers.
 * Week 19 - Transmission Control Protocol - allows a reliable transmission across the internet
   * See [week 19](appliedprog/Week19.md)
   * Branch [wk19-tcp](https://github.com/RichardMorris/TRUR3125-Applied-Programming-26-27/tree/wk19-tcp)
+
+* Week 20 - Domain Name System - allows domain name to IP translation
+  * See [week 20](appliedprog/Week20.md)
+  * Branch [wk20-DNS](https://github.com/RichardMorris/TRUR3125-Applied-Programming-26-27/tree/wk20-DNS)
