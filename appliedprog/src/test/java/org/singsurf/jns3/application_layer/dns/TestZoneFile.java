@@ -155,6 +155,25 @@ class TestZoneFile {
 			assertEquals(expected, rmsg.toString());
 		}
 
+		@Test
+		void build_response_message_wikipedia_ns() {
+			var qmsg = DNSMessage.createAQuery(pc, DNSMessage.TYPE_NS, "en.wikedia.org" );
+			var rmsg = dnsProtocol.buildResponse(qmsg);
+			assertNotNull(rmsg);
+			assertEquals((short) 0x8000, rmsg.getFlags());
+			assertEquals(1, rmsg.getNumQuestions());
+			assertEquals(0, rmsg.getNumAnswers());
+			assertEquals(1, rmsg.getNumAuthorities());
+			assertEquals(1, rmsg.getNumAdditionals());
+			
+			var expected = "DNSMessage[id=" + Short.toUnsignedInt(rmsg.getId()) 
+					+ ", flags=0x8000, numQuest=1, numAns=0, numAuth=1, numAdd=1]\n"
+					+ "  Question[name=en.wikedia.org, type=NS, class=IN]\n"
+					+ "  Response[name=org, ttl=172800, type=NS, class=IN, rname=v0n0.pir-ns.org]\n"
+					+ "  Response[name=v0n0.pir-ns.org, ip=199.19.57.1, type=A, class=IN, ttl=172800]\n";
+			System.out.println(rmsg.toString());
+			assertEquals(expected, rmsg.toString());
+		}
 
 	}
 

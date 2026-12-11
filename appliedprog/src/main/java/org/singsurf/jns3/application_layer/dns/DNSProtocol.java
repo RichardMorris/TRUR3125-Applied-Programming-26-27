@@ -430,8 +430,9 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				return null;
 			}
 			var r2 = resp2.get(0);
+			var authorative = origin != null && origin.equals(rsp.name());
 			var msg = DNSMessage.createNSResponse(device, question.name(), 
-					rsp.name(), rsp.rname(), r2.ip(), qmsg.getId(), r2.ttl(), true);
+					rsp.name(), rsp.rname(), r2.ip(), qmsg.getId(), r2.ttl(), authorative);
 			return msg;
 		}
 		}		
