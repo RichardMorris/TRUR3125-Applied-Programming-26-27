@@ -36,6 +36,16 @@ public abstract class RoutingDevice extends ProtocolDevice implements PrefixDevi
 		rp.registerDevice(i, dev);
 	}
 
+	public void registerDevice(int i, ProtocolDevice dev, IPPrefix prefix) {
+		var rp = getRoutingProtocol();
+		rp.registerDevice(i, dev, prefix);
+	}
+
+	public void registerPrefix(ProtocolDevice dev, IPPrefix prefix) {
+		var rp = getRoutingProtocol();
+		rp.registerPrefix(dev, prefix);
+	}
+
 	@Override
 	public IPPrefix getPrefix() {
 		return prefix;
@@ -58,8 +68,8 @@ public abstract class RoutingDevice extends ProtocolDevice implements PrefixDevi
 		return upstreamGateway;
 	}
 
-	public void setUpstreamGateway(IPAddress upstreamGateway) {
-		this.upstreamGateway = upstreamGateway;
+	public void setUpstreamGateway(IPAddress ip) {
+		this.upstreamGateway = ip;
 	}
 
 	

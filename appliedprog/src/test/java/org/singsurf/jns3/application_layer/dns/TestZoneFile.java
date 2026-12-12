@@ -48,7 +48,7 @@ class TestZoneFile {
 		void test_root_zone() {
 			Jns3Logger.println();
 			assertTrue(Jns3Logger.isErrorFree());
-			assertEquals(5, dnsProtocol.getZoneEntries().size());
+			assertEquals(5, dnsProtocol.zoneTable.getZoneEntries().size());
 		}
 
 		@Test
@@ -58,8 +58,8 @@ class TestZoneFile {
 			Question question = new Question(
 					DomainName.emptyName(), 
 					DNSMessage.TYPE_SOA);
-				
-			var entries = dnsProtocol.getResponses(question);
+
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = (ResponseSOA) entries.get(0);
 			assertEquals("<Root>", entry.name().toString());
@@ -81,7 +81,7 @@ class TestZoneFile {
 					DomainName.emptyName(), 
 					DNSMessage.TYPE_NS);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("<Root>", entry.name().toString());
@@ -96,7 +96,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "en.wikipedia.org"), 
 					DNSMessage.TYPE_NS);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("org", entry.name().toString());
@@ -111,7 +111,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "v0n0.pir-ns.org"), 
 					DNSMessage.TYPE_A);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("v0n0.pir-ns.org", entry.name().toString());
@@ -126,7 +126,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "a.root-servers.net"), 
 					DNSMessage.TYPE_A);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("a.root-servers.net", entry.name().toString());
@@ -213,7 +213,7 @@ class TestZoneFile {
 		void test_org_zone() {
 			Jns3Logger.println();
 			assertTrue(Jns3Logger.isErrorFree());
-			assertEquals(7, dnsProtocol.getZoneEntries().size());
+			assertEquals(7, dnsProtocol.zoneTable.getZoneEntries().size());
 		}
 
 		@Test
@@ -226,7 +226,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "org"), 
 					DNSMessage.TYPE_SOA);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = (ResponseSOA) entries.get(0);
 			assertEquals("org", entry.name().toString());
@@ -249,7 +249,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "org"), 
 					DNSMessage.TYPE_NS);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("org", entry.name().toString());
@@ -264,7 +264,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "v0n0.pir-ns.org"), 
 					DNSMessage.TYPE_A);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("v0n0.pir-ns.org", entry.name().toString());
@@ -279,7 +279,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "en.wikipedia.org"), 
 					DNSMessage.TYPE_NS);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("wikipedia.org", entry.name().toString());
@@ -294,7 +294,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "ns0.wikimedia.org"), 
 					DNSMessage.TYPE_A);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("ns0.wikimedia.org", entry.name().toString());
@@ -338,7 +338,7 @@ class TestZoneFile {
 		void test_wikimedia_zone() {
 			Jns3Logger.println();
 			assertTrue(Jns3Logger.isErrorFree());
-			assertEquals(8, dnsProtocol.getZoneEntries().size());
+			assertEquals(8, dnsProtocol.zoneTable.getZoneEntries().size());
 		}
 
 		@Test
@@ -351,7 +351,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "wikimedia.org"), 
 					DNSMessage.TYPE_SOA);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = (ResponseSOA) entries.get(0);
 			assertEquals("wikimedia.org", entry.name().toString());
@@ -374,7 +374,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "wikimedia.org"), 
 					DNSMessage.TYPE_NS);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("wikimedia.org", entry.name().toString());
@@ -390,7 +390,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "ns0.wikimedia.org"), 
 					DNSMessage.TYPE_A);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("ns0.wikimedia.org", entry.name().toString());
@@ -405,7 +405,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "en.wikipedia.org"), 
 					DNSMessage.TYPE_NS);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("wikipedia.org", entry.name().toString());
@@ -420,7 +420,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "ns0.wikimedia.org"), 
 					DNSMessage.TYPE_A);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("ns0.wikimedia.org", entry.name().toString());
@@ -455,7 +455,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "en.wikipedia.org"), 
 					DNSMessage.TYPE_A);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(1, entries.size());
 			var entry = entries.get(0);
 			assertEquals("en.wikipedia.org", entry.name().toString());
@@ -509,7 +509,7 @@ class TestZoneFile {
 					DomainName.fromString(pc, "dyna.wikipedia.org"), 
 					DNSMessage.TYPE_A);
 				
-			var entries = dnsProtocol.getResponses(question);
+			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(0, entries.size());
 		}
 

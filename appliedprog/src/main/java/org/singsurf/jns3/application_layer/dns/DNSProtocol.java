@@ -8,10 +8,7 @@ import java.util.Map;
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
-import org.singsurf.jns3.application_layer.dns.DNSMessage.Response;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
-import org.singsurf.jns3.application_layer.dns.ZoneTable.ZoneEntry;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
@@ -232,20 +229,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		zoneTable.parseZoneFile(string);
 	}
 
-	public List<Response> getResponses(Question question) {
-		return zoneTable.getResponses(question);
-	}
-
-	public List<ZoneEntry> getZoneEntries() {
-		return zoneTable.getZoneEntries();
-	}
-
 	public DNSMessage buildResponse(DNSMessage qmsg) {
 		return zoneTable.buildResponse(qmsg);
 	}
-
-
-
-
-	
 }

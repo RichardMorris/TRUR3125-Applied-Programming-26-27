@@ -178,10 +178,15 @@ public class DeviceFactory {
 
     public HomeRouter createHomeRouter(String name) {
 
-    	HomeRouter router = new HomeRouter(name, 
+    	var prefix = DeviceFactory.getInstance().createPublicPrefix();
+    	return createHomeRouter(name, prefix);
+    }
+    	
+    public HomeRouter createHomeRouter(String name, IPPrefix prefix) {
+		HomeRouter router = new HomeRouter(name, 
 				DeviceFactory.getInstance().createMACAddress(),
 				new IPAddress("192.168.1.1"),
-				DeviceFactory.getInstance().createPublicPrefix());
+				prefix);
     	router.setDnsServer(router.getIPAddress());
 
 		var phys = new PhysicalProtocol(router);

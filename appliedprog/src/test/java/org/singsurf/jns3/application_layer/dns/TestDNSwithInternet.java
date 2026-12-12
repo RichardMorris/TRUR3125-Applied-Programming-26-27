@@ -1,0 +1,112 @@
+package org.singsurf.jns3.application_layer.dns;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.GlobalWallClock;
+import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.hardware.DeviceFactory;
+import org.singsurf.jns3.hardware.HomeRouter;
+import org.singsurf.jns3.hardware.ISP;
+import org.singsurf.jns3.hardware.PC;
+import org.singsurf.jns3.hardware.TheInternet;
+import org.singsurf.jns3.network_layer.EthernetPacketSender;
+import org.singsurf.jns3.network_layer.IPAddress;
+import org.singsurf.jns3.network_layer.IPPrefix;
+import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.physical_layer.BufferedConnection;
+import org.singsurf.jns3.physical_layer.SimpleConnection;
+
+class TestDNSwithInternet {
+
+	TheInternet theInternet;
+	HomeRouter router;
+	PC pc1;
+	ISP isp;
+	DNSProtocol dnsProtocol;
+
+	@BeforeEach
+	void setUp() throws Exception {
+		DeviceFactory deviceFactory = DeviceFactory.getInstance();
+		theInternet = deviceFactory.createTheInternet("INT");
+		var routerprefix = new IPPrefix("81.23.45.67/24");
+		router = deviceFactory.createHomeRouter("HR1",routerprefix);
+		pc1 = deviceFactory.createPC("PC1",IPProtocol.ANY_ADDRESS);
+		
+		dnsProtocol = pc1.getDNSProtocol();
+		assertNotNull(dnsProtocol);
+		var prefix = new IPPrefix("89.240.192.0/18");
+		var ispIP = new IPAddress("89.240.192.231");
+		var fixedIP = new IPAddress("89.240.225.42");
+		
+		assertTrue(prefix.matches(fixedIP));
+		isp = deviceFactory.createISP("ISP1",ispIP, prefix);
+
+		var connection1 = new SimpleConnection(pc1.getEndPoint(), router.getEndPoint(1));
+		var connection2 = new SimpleConnection(router.getEndPoint(4), isp.getEndPoint(0));
+		var connection3 = new BufferedConnection(isp.getEndPoint(1), theInternet.getEndPoint(0));
+		assertNotNull(connection1);
+		assertNotNull(connection2);
+		assertNotNull(connection3);
+		
+		router.registerDevice(4, isp, new IPPrefix("0.0.0.0/0"));
+		router.setUpstreamGateway(isp.getPublicIP());
+		isp.registerDevice(0, router);
+		
+		
+		theInternet.registerDevice(0, isp);
+		theInternet.registerPrefix(isp, routerprefix);
+		
+		isp.registerDevice(1, theInternet);
+
+		pc1.getDHCPProtocol().startDiscovery();
+		GlobalWallClock.advanceBy(6);
+
+	}
+	
+	@AfterEach
+	void tearDown() throws Exception {
+		EthernetPacketSender.LOG_MESSAGES = false;
+		GlobalWallClock.getInstance().clear();
+	}
+
+	@Test
+	public void can_ping_the_internet() throws IOException {
+//		EthernetPacketSender.LOG_MESSAGES = true;
+		Jns3Logger.println();
+		System.out.println(theInternet);
+		System.out.println(isp);
+		System.out.println(router);
+		System.out.println(pc1);
+
+		Jns3Logger.clearLog();
+		Jns3Logger.startCapture();
+		pc1.getICMPProtocol().sendPingRequest(theInternet.getIPAddress(), 64);
+		GlobalWallClock.advanceBy(20);
+		var output = Jns3Logger.endCapture();
+		System.out.println(Jns3Logger.asString());
+		System.out.println("Captured output:\n"+output);
+		var lines = output.split("\n");
+		assertEquals(2, lines.length);
+		assertEquals("PING " + theInternet.getIPAddress() + " 28 bytes of data.", lines[0].trim());
+		assertEquals("28 bytes from "+theInternet.getIPAddress()+": icmp_seq=1 ttl=62 time=2 ticks", lines[1].trim());
+
+		assertEquals(2, Jns3Logger.size());
+		var item0 = Jns3Logger.getItem(0);
+		var item1 = Jns3Logger.getItem(1);
+		assertEquals("INT", item0.deviceName());
+		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
+		assertTrue(item0.message().startsWith("Received ping request from 81."));
+		assertEquals("PC1", item1.deviceName());
+		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
+		assertTrue(item1.message().startsWith("Received ping reply from "+theInternet.getIPAddress()));
+		assertTrue(Jns3Logger.isErrorFree());
+	}
+
+}

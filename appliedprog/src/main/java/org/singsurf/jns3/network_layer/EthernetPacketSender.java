@@ -7,8 +7,8 @@ import java.util.Map;
 import java.util.Queue;
 
 import org.singsurf.jns3.GlobalWallClock;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
+import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameSender;
 import org.singsurf.jns3.data_link_layer.MACAddress;
@@ -101,7 +101,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 				destMac = device.getArpProtocol().lookup(gate);
 			}
 			if(destMac == null) {
-				Jns3Logger.logError(ipProtocol.name, "No RP entry for destination IP " + destIP + ". Cannot send packet.");
+				Jns3Logger.logError(ipProtocol.name, "No IP entry for destination IP " + destIP + ". Cannot send packet.");
 				return;
 			}
 			sendPacket(packet, srcMac, destMac);

@@ -12,6 +12,7 @@ import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.generic_protocol.ProtocolSender;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PrefixDevice;
+import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.hardware.RoutingDevice;
 import org.singsurf.jns3.network_layer.EthernetPacketSender;
 import org.singsurf.jns3.network_layer.IPAddress;
@@ -91,6 +92,15 @@ public class RoutingProtocol implements Protocol, LowerAdapter<IPPacket> {
 		eth.putPortMapping(i, dev.getMACAddress());
 	}
 
+	public void registerDevice(int i, ProtocolDevice dev, IPPrefix prefix) {
+		prefixMap.put(prefix, dev.getMACAddress());		
+		var eth = device.getEthernetProtocol();
+		eth.putPortMapping(i, dev.getMACAddress());
+	}
+
+	public void registerPrefix(ProtocolDevice dev, IPPrefix prefix) {
+		prefixMap.put(prefix, dev.getMACAddress());		
+	}
 
 	@Override
 	public List<ProtocolHandler<IPPacket>> getInboundHandlers() {
@@ -114,7 +124,7 @@ public class RoutingProtocol implements Protocol, LowerAdapter<IPPacket> {
 			if(mnp.matches(addr)) {
 				return entry.getValue();
 			}
-		}
+		}		
 		return null;
 	}
 
