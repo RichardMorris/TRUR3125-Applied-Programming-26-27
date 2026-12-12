@@ -3,10 +3,10 @@ package org.singsurf.jns3.physical_layer;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.ByteToFrameConverter;
 import org.singsurf.jns3.generic_protocol.visitors.ToStringVisitor;
-import org.singsurf.jns3.hardware.GlobalWallClock;
 
 /**
  * A connection that delays all packets by N ticks. It uses a circular buffer of size N+1 to store the packets.

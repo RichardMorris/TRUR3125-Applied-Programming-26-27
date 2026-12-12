@@ -4,9 +4,9 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Random;
 
+import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.hardware.GlobalWallClock;
-import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
+import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
 

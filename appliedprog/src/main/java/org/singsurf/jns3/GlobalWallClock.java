@@ -1,4 +1,4 @@
-package org.singsurf.jns3.hardware;
+package org.singsurf.jns3;
 
 import java.util.ArrayList;
 import java.util.List;

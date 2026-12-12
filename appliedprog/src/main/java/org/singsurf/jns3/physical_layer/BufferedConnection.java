@@ -3,7 +3,7 @@ package org.singsurf.jns3.physical_layer;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.singsurf.jns3.hardware.GlobalWallClock;
+import org.singsurf.jns3.GlobalWallClock;
 
 /**
  * A connection that buffers all it content

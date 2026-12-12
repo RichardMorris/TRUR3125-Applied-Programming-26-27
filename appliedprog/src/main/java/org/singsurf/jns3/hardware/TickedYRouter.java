@@ -1,8 +1,9 @@
 package org.singsurf.jns3.hardware;
 
+import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
-import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 
 /**
  * A TickedYRouter is a device that has three ports: one leg port and two branch ports (left and right).

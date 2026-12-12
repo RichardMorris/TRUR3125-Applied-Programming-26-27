@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.hardware.DeviceFactory;
-import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.HomeRouter;
 import org.singsurf.jns3.hardware.ISP;
 import org.singsurf.jns3.hardware.PC;

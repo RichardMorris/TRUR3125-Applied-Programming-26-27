@@ -1,8 +1,8 @@
 package org.singsurf.jns3.physical_layer;
 
+import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.hardware.GlobalWallClock;
-import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
+import org.singsurf.jns3.GlobalWallClock.TickListener;
 
 /**
  * A {@link BlockingConnection} that limits the number of frames that

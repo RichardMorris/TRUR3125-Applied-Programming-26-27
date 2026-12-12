@@ -3,11 +3,11 @@ package org.singsurf.jns3.application_layer;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.singsurf.jns3.GlobalWallClock;
+import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
-import org.singsurf.jns3.hardware.GlobalWallClock;
-import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.hardware.Terminal;

@@ -3,9 +3,9 @@ package org.singsurf.jns3.physical_layer;
 import java.util.LinkedList;
 import java.util.Queue;
 
+import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.hardware.GlobalWallClock;
-import org.singsurf.jns3.hardware.GlobalWallClock.TickListener;
+import org.singsurf.jns3.GlobalWallClock.TickListener;
 
 /**
  * An endpoint that can be used with blocking connections.

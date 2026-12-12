@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.singsurf.jns3.FileLoader;
+import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Response;
@@ -17,7 +18,6 @@ import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.generic_protocol.visitors.ToStringVisitor;
-import org.singsurf.jns3.hardware.GlobalWallClock;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.hardware.RoutingDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
