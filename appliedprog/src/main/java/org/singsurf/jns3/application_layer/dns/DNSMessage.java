@@ -138,6 +138,10 @@ public class DNSMessage implements ProtocolContainer {
 			System.arraycopy(ipBytes, 0, result, nameBytes.length + 10, ipBytes.length);		
 			return result;
 		}
+		
+		public default int totalLength() {
+			return name().toBytes().length + 10 + rdata().length;
+		}
 	}
 	
 	/**
@@ -464,19 +468,15 @@ public class DNSMessage implements ProtocolContainer {
 		return result;
 	}
 
-
 	@Override
 	public byte[] getContents() {
 		return new byte[0];
 	}
 
-
 	@Override
 	public boolean isValid() {
 		return true;
 	}
-
-
 	@Override
 	public String toHeaderString() {
 		return String.format("DNSMessage[id=%d, flags=0x%04X, numQuest=%d, numAns=%d, numAuth=%d, numAdd=%d]", 
@@ -594,158 +594,108 @@ public class DNSMessage implements ProtocolContainer {
 		return questions[i];
 	}
 
-	public static DNSMessage fromBytes(ProtocolDevice device, byte[] actualBytes) {
+	/**
+	 * Parses a DNS message from a byte array.
+	 * @param device used for error reporting
+	 * @param bytes
+	 * @return
+	 */
+	static DNSMessage fromBytes(ProtocolDevice device, byte[] bytes) {
 		var msg = new DNSMessage();
-		msg.id = (short) (((actualBytes[0] & 0xFF) << 8) | (actualBytes[1] & 0xFF));
-		msg.flags = (short) (((actualBytes[2] & 0xFF) << 8) | (actualBytes[3] & 0xFF));
-		msg.numQuest = (short) (((actualBytes[4] & 0xFF) << 8) | (actualBytes[5] & 0xFF));
-		msg.numAns = (short) (((actualBytes[6] & 0xFF) << 8) | (actualBytes[7] & 0xFF));
-		msg.numAuth = (short) (((actualBytes[8] & 0xFF) << 8) | (actualBytes[9] & 0xFF));
-		msg.numAdd = (short) (((actualBytes[10] & 0xFF) << 8) | (actualBytes[11] & 0xFF));
+		msg.id = (short) (((bytes[0] & 0xFF) << 8) | (bytes[1] & 0xFF));
+		msg.flags = (short) (((bytes[2] & 0xFF) << 8) | (bytes[3] & 0xFF));
+		msg.numQuest = (short) (((bytes[4] & 0xFF) << 8) | (bytes[5] & 0xFF));
+		msg.numAns = (short) (((bytes[6] & 0xFF) << 8) | (bytes[7] & 0xFF));
+		msg.numAuth = (short) (((bytes[8] & 0xFF) << 8) | (bytes[9] & 0xFF));
+		msg.numAdd = (short) (((bytes[10] & 0xFF) << 8) | (bytes[11] & 0xFF));
 		
 		msg.questions = new Question[msg.numQuest];
 		int offset = 12;
 		for (int i = 0; i < msg.numQuest; i++) {
-			DomainName domain = DomainName.fromBytes(device, actualBytes, offset);
+			DomainName domain = DomainName.fromBytes(device, bytes, offset);
 			if (domain == null) {
 				return null;
 			}
 			offset += domain.toBytes().length;
-			short type = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
+			short type = (short) (((bytes[offset] & 0xFF) << 8) | (bytes[offset + 1] & 0xFF));
 			offset += 2;
-			short cls = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
+			short cls = (short) (((bytes[offset] & 0xFF) << 8) | (bytes[offset + 1] & 0xFF));
 			offset += 2;
 			msg.questions[i] = new Question(domain, type, cls);
 		}
 		
 		msg.answers = new Response[msg.numAns];
 		for (int i = 0; i < msg.numAns; i++) {
-			DomainName domain = DomainName.fromBytes(device, actualBytes, offset);
-			if (domain == null) {
-				return null;
-			}
-			offset += domain.toBytes().length;
-			short type = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
-			offset += 2;
-			short cls = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
-			offset += 2;
-			int ttl = ((actualBytes[offset] & 0xFF) << 24) | ((actualBytes[offset + 1] & 0xFF) << 16)
-					| ((actualBytes[offset + 2] & 0xFF) << 8) | (actualBytes[offset + 3] & 0xFF);
-			offset += 4;
-			int rdlength = ((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF);
-			offset += 2;
-			byte[] rdata = new byte[rdlength];
-			System.arraycopy(actualBytes, offset, rdata, 0, rdlength);
-			offset += rdlength;
-			if( type == TYPE_A) {
-				IPAddress ip = new IPAddress(rdata);
-				msg.answers[i] = new ResponseIP(domain, ip, type, cls, ttl);
-			} else if (type == TYPE_NS) {
-				DomainName ns = DomainName.fromBytes(device, rdata, 0);
-				msg.answers[i] = new ResponseName(domain, ns, type, cls, ttl);
-			} else if (type == TYPE_CNAME) {
-				DomainName ns = DomainName.fromBytes(device, rdata, 0);
-				msg.answers[i] = new ResponseName(domain, ns, type, cls, ttl);
-			} else if (type == TYPE_SOA) {
-				DomainName ns = DomainName.fromBytes(device, rdata, 0);
-				int offset2 = ns.toBytes().length;
-				DomainName email = DomainName.fromBytes(device, rdata, offset2);
-				offset2 += email.toBytes().length;
-				int serial = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				offset2 += 4;
-				int refresh = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				offset2 += 4;
-				int retry = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				offset2 += 4;
-				int expire = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				offset2 += 4;
-				int minttl = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				
-				msg.answers[i] = new ResponseSOA(domain, ttl, ns, email, serial, refresh, retry, expire, minttl);
-			}
+			Response response = parseResponse(device, bytes, offset);
+			offset += response.totalLength();
+			msg.answers[i] = response;
 		}
 		
 		msg.authorities = new Response[msg.numAuth];
 		for (int i = 0; i < msg.numAuth; i++) {
-			DomainName domain = DomainName.fromBytes(device, actualBytes, offset);
-			if (domain == null) {
-				return null;
-			}
-			offset += domain.toBytes().length;
-			short type = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
-			offset += 2;
-			short cls = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
-			offset += 2;
-			int ttl = ((actualBytes[offset] & 0xFF) << 24) | ((actualBytes[offset + 1] & 0xFF) << 16)
-					| ((actualBytes[offset + 2] & 0xFF) << 8) | (actualBytes[offset + 3] & 0xFF);
-			offset += 4;
-			int rdlength = ((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF);
-			offset += 2;
-			byte[] rdata = new byte[rdlength];
-			System.arraycopy(actualBytes, offset, rdata, 0, rdlength);
-			offset += rdlength;
-			if( type == TYPE_NS) {
-				DomainName ns = DomainName.fromBytes(device, rdata, 0);
-				msg.authorities[i] = new ResponseName(domain, ns, type, cls, ttl);
-			} else if (type == TYPE_SOA) {
-				DomainName ns = DomainName.fromBytes(device, rdata, 0);
-				int offset2 = ns.toBytes().length;
-				DomainName email = DomainName.fromBytes(device, rdata, offset2);
-				offset2 += email.toBytes().length;
-				int serial = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				offset2 += 4;
-				int refresh = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				offset2 += 4;
-				int retry = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				offset2 += 4;
-				int expire = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				offset2 += 4;
-				int minttl = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
-						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
-				
-				msg.authorities[i] = new ResponseSOA(domain, ttl, ns, email, serial, refresh, retry, expire, minttl);
-			}
-
+			Response response = parseResponse(device, bytes, offset);
+			offset += response.totalLength();
+			msg.authorities[i] = response;
 		}
 		
 		msg.additionals = new Response[msg.numAdd];
 		for (int i = 0; i < msg.numAdd; i++) {
-			DomainName domain = DomainName.fromBytes(device, actualBytes, offset);
-			if (domain == null) {
-				return null;
-			}
-			offset += domain.toBytes().length;
-			short type = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
-			offset += 2;
-			short cls = (short) (((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF));
-			offset += 2;
-			int ttl = ((actualBytes[offset] & 0xFF) << 24) | ((actualBytes[offset + 1] & 0xFF) << 16)
-					| ((actualBytes[offset + 2] & 0xFF) << 8) | (actualBytes[offset + 3] & 0xFF);
-			offset += 4;
-			int rdlength = ((actualBytes[offset] & 0xFF) << 8) | (actualBytes[offset + 1] & 0xFF);
-			offset += 2;
-			byte[] rdata = new byte[rdlength];
-			System.arraycopy(actualBytes, offset, rdata, 0, rdlength);
-			offset += rdlength;
-			if( type == TYPE_A) {
-				IPAddress ip = new IPAddress(rdata);
-				msg.additionals[i] = new ResponseIP(domain, ip, type, cls, ttl);
-			} else if (type == TYPE_NS) {
-				DomainName ns = DomainName.fromBytes(device, rdata, 0);
-				msg.additionals[i] = new ResponseName(domain, ns, type, cls, ttl);
-			}
+			Response response = parseResponse(device, bytes, offset);
+			offset += response.totalLength();
+			msg.additionals[i] = response;
 		}
 
 		return msg;
+	}
+
+	private static Response parseResponse(ProtocolDevice device, byte[] bytes, int offset) {
+		DomainName domain = DomainName.fromBytes(device, bytes, offset);
+		offset += domain.toBytes().length;
+		short type = (short) (((bytes[offset] & 0xFF) << 8) | (bytes[offset + 1] & 0xFF));
+		offset += 2;
+		short cls = (short) (((bytes[offset] & 0xFF) << 8) | (bytes[offset + 1] & 0xFF));
+		offset += 2;
+		int ttl = ((bytes[offset] & 0xFF) << 24) | ((bytes[offset + 1] & 0xFF) << 16)
+				| ((bytes[offset + 2] & 0xFF) << 8) | (bytes[offset + 3] & 0xFF);
+		offset += 4;
+		int rdlength = ((bytes[offset] & 0xFF) << 8) | (bytes[offset + 1] & 0xFF);
+		offset += 2;
+		byte[] rdata = new byte[rdlength];
+		System.arraycopy(bytes, offset, rdata, 0, rdlength);
+		offset += rdlength;
+		Response response = null;
+		if( type == TYPE_A) {
+			response = new ResponseIP(domain, new IPAddress(rdata), type, cls, ttl);
+		} else if (type == TYPE_NS || type == TYPE_CNAME) {
+			response = new ResponseName(domain, 
+					DomainName.fromBytes(device, rdata, 0), type, cls, ttl);
+		} else if (type == TYPE_SOA) {
+			response = parseSOA(device, domain, ttl, rdata);
+		}
+		return response;
+	}
+
+	private static ResponseSOA parseSOA(ProtocolDevice device, DomainName domain, int ttl, byte[] rdata) {
+		DomainName ns = DomainName.fromBytes(device, rdata, 0);
+		int offset2 = ns.toBytes().length;
+		DomainName email = DomainName.fromBytes(device, rdata, offset2);
+		offset2 += email.toBytes().length;
+		int serial = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+				| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+		offset2 += 4;
+		int refresh = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+				| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+		offset2 += 4;
+		int retry = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+				| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+		offset2 += 4;
+		int expire = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+				| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+		offset2 += 4;
+		int minttl = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+				| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+		var soa =new ResponseSOA(domain, ttl, ns, email, serial, refresh, retry, expire, minttl);
+		return soa;
 	}
 
 
@@ -780,6 +730,13 @@ public class DNSMessage implements ProtocolContainer {
 		return new DNSMessage(question);
 	}
 	
+	/**
+	 * Creates a DNS query message for the specified domain name and query type.
+	 * @param device the protocol device
+	 * @param type the query type (e.g., TYPE_A, TYPE_NS)
+	 * @param domain the domain name to query
+	 * @return a DNSMessage representing the query
+	 */
 	static DNSMessage createQuery(ProtocolDevice device, short type, DomainName domain) {
 		Question question = new Question(domain, type, CLASS_IN);
 		return new DNSMessage(question);

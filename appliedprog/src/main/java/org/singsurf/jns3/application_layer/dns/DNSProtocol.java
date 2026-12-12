@@ -93,7 +93,12 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	 * Handles an incoming UDP datagram, used by servers.
 	 * 
 	 * If the message is a response to a query sent by this device call {@link #forwardResponse(DNSMessage, SockQuartet)}.
-	 * 
+	 * or {@link #resolveResponse(DNSMessage, SockQuartet)} for resolvers.
+	 * <p>
+	 * For a query, check the cache for the answer. If found, call {@link #respondToQuery(DomainName, IPAddress, AddressQuartet, int)}.
+	 * Name servers will call {@link #serveResponse(DNSMessage, AddressQuartet)} to respond with the answer from the zone file,
+	 * resolvers will call {@link #recurseResponse(DNSMessage, AddressQuartet)} to query the root name server
+	 * and forwarders will call {@link #forwardQuery(AddressQuartet, DNSMessage)} to forward the query to the upstream gateway.
 	 */
 
 	@Override
@@ -130,10 +135,14 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				}
 			}
 		}
-			
 	}
 
-
+	/**
+	 * Serves a response to a query from the zone file.
+	 * 
+	 * @param qmsg the query message
+	 * @param quartet the address quartet of the sender
+	 */
 	void serveResponse(DNSMessage qmsg, AddressQuartet quartet) {
 		var rmsg = buildResponse(qmsg);
 		Jns3Logger.logInfo(name, "Serving response for " + qmsg.getQuestions().get(0).name());
@@ -149,6 +158,14 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	
 	}
 
+	/**
+	 * Respond to query the address is in the cache.
+	 * 
+	 * @param dname the domain name
+	 * @param ip the IP address
+	 * @param quartet the address quartet of the sender
+	 * @param id the ID of the query message
+	 */
 	void respondToQuery(DomainName dname, IPAddress ip, AddressQuartet quartet, int id) {
 		DNSMessage message = DNSMessage.createAResponse(device, id, dname, ip, false);
 		
@@ -325,7 +342,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	public void setPageLoader(FileLoader pageLoader) {
 		this.zoneTable.pageLoader = pageLoader;
 	}
-
 
 	public void parseZoneFile(String string) {
 		zoneTable.parseZoneFile(string);
