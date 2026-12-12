@@ -62,6 +62,10 @@ public class DNSMessage implements ProtocolContainer {
 			return String.format("Question[name=%s, type=%s, class=%s]", 
 					name.toString(), typeToString(type), classToString(cls));
 		}
+		
+		public String summary() {
+			return String.format("%s %s", name.toString(), typeToString(type));
+		}
 	}
 	
 	/**
@@ -109,6 +113,12 @@ public class DNSMessage implements ProtocolContainer {
 		 */
 		DomainName rname();
 		
+		/**
+		 * Returns a short summary string representation of this response.
+		 * @return a summary string
+		 */
+		public String summary();
+
 		public default byte[] toBytes() {
 			byte[] nameBytes = name().toBytes();
 			byte[] ipBytes = rdata();
@@ -144,6 +154,12 @@ public class DNSMessage implements ProtocolContainer {
 		}
 
 		@Override
+		public String summary() {
+			return String.format("%s %s %s", 
+					name.toString(), typeToString(type), ip.toString());
+		}
+
+		@Override
 		public DomainName rname() {
 			return null;
 		}
@@ -157,6 +173,7 @@ public class DNSMessage implements ProtocolContainer {
 		public byte[] rdata() {
 			return ip.getBytes();
 		}
+
 
 	}
 
@@ -234,6 +251,13 @@ public class DNSMessage implements ProtocolContainer {
 					Integer.toUnsignedLong(serial), 
 					refresh, retry, expire, minttl);
 		}
+
+		@Override
+		public String summary() {
+			return String.format("%s %s",
+					name.toString(), 
+					typeToString(type()));
+		}
 	}
 	
 	/**
@@ -246,6 +270,14 @@ public class DNSMessage implements ProtocolContainer {
 			return String.format("Response[name=%s, ttl=%d, type=%s, class=%s, rname=%s]", 
 					name.toString(), ttl,
 					typeToString(type), classToString(cls),
+					rname.toString());
+		}
+
+		@Override
+		public String summary() {
+			return String.format("%s %s %s", 
+					name.toString(),
+					typeToString(type),
 					rname.toString());
 		}
 
@@ -263,6 +295,7 @@ public class DNSMessage implements ProtocolContainer {
 		public byte[] rdata() {
 			return rname.toBytes();
 		}
+
 
 	}
 
@@ -448,6 +481,31 @@ public class DNSMessage implements ProtocolContainer {
 	public String toHeaderString() {
 		return String.format("DNSMessage[id=%d, flags=0x%04X, numQuest=%d, numAns=%d, numAuth=%d, numAdd=%d]", 
 				Short.toUnsignedInt(id), flags, numQuest, numAns, numAuth, numAdd);
+	}
+	
+	public String summary() {
+		StringBuilder sb = new StringBuilder();
+		sb.append("DNS[").append(Short.toUnsignedInt(id))
+		  .append(String.format(" 0x%04X", flags))
+		  .append(" ").append(numQuest)
+		  .append(" ").append(numAns)
+		  .append(" ").append(numAuth)
+		  .append(" ").append(numAdd);
+				
+		for (Question question : questions) {
+			sb.append("; ").append(question.summary());
+		}
+		for (Response answer : answers) {
+			sb.append("; ").append(answer.summary());
+		}
+		for (Response authority : authorities) {
+			sb.append("; ").append(authority.summary());
+		}
+		for (Response additional : additionals) {
+			sb.append("; ").append(additional.summary());
+		}
+		sb.append("]");
+		return sb.toString();
 	}
 
 	@Override

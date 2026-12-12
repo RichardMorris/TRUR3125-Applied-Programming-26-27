@@ -53,7 +53,7 @@ class TestDNSProtocol {
 		System.out.println("Sending an A query for en.wikipedia.org");
 		String domainStr = "en.wikipedia.org";
 		router.getDNSProtocol().addEntry(domainStr, "185.15.59.240");
-		dnsProtocol.loopup(domainStr);
+		dnsProtocol.lookupIpByName(domainStr);
 		
 		Jns3Logger.println();
 //		assertEquals(5, Jns3Logger.size());
@@ -91,7 +91,7 @@ class TestDNSProtocol {
 		System.out.println("Sending an A query for en.wikipedia.org");
 		String domainStr = "en.wikipedia.org";
 		isp.getDNSProtocol().addEntry(domainStr, "185.15.59.240");
-		dnsProtocol.loopup(domainStr);
+		dnsProtocol.lookupIpByName(domainStr);
 		
 		Jns3Logger.println();
 //		assertEquals(5, Jns3Logger.size());

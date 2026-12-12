@@ -18,6 +18,8 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 
 public class ZoneTable {
+	public static boolean LOG_MESSAGES = false;
+	
 	ProtocolDevice device;
 	String name;
 
@@ -93,7 +95,8 @@ public class ZoneTable {
 			String line;
 			while((line = in.readLine()) != null) {
 				line = line.trim();
-				System.out.println("Parsing line [" + line+"]");
+				if(LOG_MESSAGES)
+					System.out.println("Parsing line [" + line+"]");
 				if(line.isEmpty() ) {
 					continue; // Skip empty lines and comments
 				}
@@ -106,7 +109,8 @@ public class ZoneTable {
 					}
 					var origin = DomainName.fromDotString(device, parts[1]);
 					origins.add(origin);
-					Jns3Logger.logInfo(name, "Set origin to: " + origin);
+					if(LOG_MESSAGES)
+						Jns3Logger.logInfo(name, "Set origin to: " + origin);
 					continue;
 				}
 				if(parts.length < 3) {
@@ -135,7 +139,8 @@ public class ZoneTable {
 						var ip = new IPAddress(parts[4]);
 						var aEntry = new ARecordEntry(dname, ip, ttl);
 						zoneEntries.add(aEntry);
-						Jns3Logger.logInfo(name, "Loaded A record: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
+						if(LOG_MESSAGES)
+							Jns3Logger.logInfo(name, "Loaded A record: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
 						break;
 				case "NS":
 						if(parts.length < 5) {
@@ -145,7 +150,8 @@ public class ZoneTable {
 						var ns = DomainName.fromDotString(device, parts[4]);
 						var nsEntry = new NameServerEntry(dname, ns, ttl);
 						zoneEntries.add(nsEntry);
-						Jns3Logger.logInfo(name, "Loaded NS record: " + dname + " -> " + ns );
+						if(LOG_MESSAGES)
+							Jns3Logger.logInfo(name, "Loaded NS record: " + dname + " -> " + ns );
 						break;
 				case "CNAME":
 					if(parts.length < 5) {
@@ -155,7 +161,8 @@ public class ZoneTable {
 					var cname = DomainName.fromDotString(device, parts[4]);
 					var cnameEntry = new CNameEntry(dname, cname, ttl);
 					zoneEntries.add(cnameEntry);
-					Jns3Logger.logInfo(name, "Loaded CNAME record: " + dname + " -> " + cname );
+					if(LOG_MESSAGES)
+						Jns3Logger.logInfo(name, "Loaded CNAME record: " + dname + " -> " + cname );
 					break;
 				case "SOA":
 					// . 86400  IN  SOA a.root-servers.net. nstld.verisign-grs.com. 2026120902  1800   900 604800 86400
@@ -172,7 +179,8 @@ public class ZoneTable {
 					int minttl = Integer.valueOf(parts[10]);
 					var soaEntry = new SOARecordEntry(dname, ttl, soans, email, serial, refresh, retry, expire, minttl);
 					zoneEntries.add(soaEntry);
-					Jns3Logger.logIgn(name, line);
+					if(LOG_MESSAGES)
+						Jns3Logger.logInfo(name, line);
 					break;
 					default:
 						Jns3Logger.logError(name, "Unsupported record type in zone file entry: " + line);
@@ -207,7 +215,8 @@ public class ZoneTable {
 			var msg = DNSMessage.createAResponse(device, 
 					qmsg.getId(), question.name(), 
 					rsp.ip(), authorative);
-			Jns3Logger.logInfo(name, "Building A response for " + question.name());
+			if(LOG_MESSAGES)
+				Jns3Logger.logInfo(name, "Building A response for " + question.name());
 			return msg;
 			}
 		case DNSMessage.TYPE_NS: {
@@ -229,7 +238,8 @@ public class ZoneTable {
 			var msg = DNSMessage.createCnameResponse(device, qmsg.getId(),
 					question, rsp.rname(), 
 					rsp.ttl());
-			Jns3Logger.logInfo(name, "Building A response for " + question.name());
+			if(LOG_MESSAGES)
+				Jns3Logger.logInfo(name, "Building CNAME response for " + question.name());
 			return msg;
 			}
 		case DNSMessage.TYPE_SOA: {

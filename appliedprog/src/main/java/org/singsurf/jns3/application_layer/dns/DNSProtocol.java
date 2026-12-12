@@ -74,19 +74,19 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	/**
 	 * Starts the loopkup process for a given domain name. The DNS message is sent to the DNS server.
 	 */
-	public void loopup(String domainName) {
+	public void lookupIpByName(String domainName) {
 		DNSMessage message = DNSMessage.createQuery(device, DNSMessage.TYPE_A, domainName);
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
 		UDPDatagram datagram = new UDPDatagram(
 				privPort,
 				DNS_PORT, message.getBytes());
-		Jns3Logger.logSend(name, message.toHeaderString());
+		Jns3Logger.logSend(name, message.summary());
 		var socket = (DatagramSocket) factory.createSocket(name);
 		socket.bind(device.getIPAddress(), privPort);
 		socket.connect(device.getDnsServer(), DNS_PORT);
-		sockets.put(message.getId(),new SockQuartet(socket,socket.getAddressQuartet()));
+		var sockQ = new SockQuartet(socket,socket.getAddressQuartet());
+		sockets.put(message.getId(),sockQ);
 		socket.send(datagram);
-
 	}
 
 	/**
@@ -100,7 +100,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	public void receive(UDPDatagram container) {
 		var dnsMessage = DNSMessage.fromBytes(device,container.getContents());
 		var quartet = container.getAddressQuartet();
-		Jns3Logger.logRec(name, dnsMessage.toHeaderString());
+		Jns3Logger.logRec(name, dnsMessage.summary());
 		Jns3Logger.logInfo(name,quartet.toString());
 		var id = dnsMessage.getId();
 		var sockQ = sockets.get(id);
@@ -121,7 +121,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				Jns3Logger.logInfo(name, "Found IP for " + dname + ": " + ip);
 				respondToQuery(dname, ip, quartet, dnsMessage.getId());
 			} else {
-				Jns3Logger.logInfo(name, "No IP found for " + dname);
 				if(type == Type.RESOLVER) {
 					recurseResponse(dnsMessage, quartet);
 				} else if(type == Type.NAME_SERVER) {
@@ -137,7 +136,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 
 	void serveResponse(DNSMessage qmsg, AddressQuartet quartet) {
 		var rmsg = buildResponse(qmsg);
-		Jns3Logger.logInfo(name, rmsg.toHeaderString());
+		Jns3Logger.logInfo(name, "Serving response for " + qmsg.getQuestions().get(0).name());
 
 		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
 				quartet.localIP(), UDPProtocol.UDP_PROTOCOL , (short) 0);
@@ -145,7 +144,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				DNS_PORT, quartet.localPort(), rmsg.getBytes(), pseudo);
 
 		responses.add(rmsg);
-		Jns3Logger.logSend(name, datagram.toExtenedHeaderString());
+		Jns3Logger.logSend(name, rmsg.summary());
 		multicast_socket.send(datagram);
 	
 	}
@@ -159,7 +158,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				DNS_PORT, quartet.localPort(), message.getBytes(), pseudo);
 
 		responses.add(message);
-		Jns3Logger.logSend(name, datagram.toExtenedHeaderString());
+		Jns3Logger.logSend(name, message.summary());
 		multicast_socket.send(datagram);
 	}
 
@@ -171,7 +170,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				DNS_PORT, quartet.localPort(), message.getBytes(), pseudo);
 
 		responses.add(message);
-		Jns3Logger.logSend(name, datagram.toExtenedHeaderString());
+		Jns3Logger.logSend(name, message.summary());
 		multicast_socket.send(datagram);
 	}
 
@@ -191,6 +190,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		socket.bind(srcIP, privPort);
 		socket.connect(destIP, DNS_PORT);
 		sockets.put(message.getId(),new SockQuartet(socket, quartet));
+		Jns3Logger.logSend(name, message.summary());
 		socket.send(datagram);
 	}
 
@@ -296,7 +296,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				var dnsMessage = DNSMessage.fromBytes(device,datagram.getContents());
 
 				if(datagram != null) {
-					Jns3Logger.logRec(name, dnsMessage.toHeaderString());
+					Jns3Logger.logRec(name, dnsMessage.summary());
 					processResponse(dnsMessage);
 				}
 			}

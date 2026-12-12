@@ -35,7 +35,8 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 			return HandlerStatus.COMPLETED;
 		}
 		
-		Jns3Logger.logInfo(name, "Received DHCP request message");
+		if(DHCPProtocol.LOG_MESSAGES)
+			Jns3Logger.logInfo(name, "Received DHCP request message");
 
 		DHCPMessage reply = DHCPMessage.createAckMessage(
 				device.getMACAddress(), message, device.getSubnetMask(), device.getDnsServer());
@@ -51,7 +52,8 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 			Jns3Logger.logError(name, "No socket found for DHCP request with XID " + message.getXid());
 			return HandlerStatus.COMPLETED;
 		}
-		Jns3Logger.logInfo(name, "Sending DCHP Acknowledge YIADDR "+ message.getYiaddr().toString());
+		if(DHCPProtocol.LOG_MESSAGES)
+			Jns3Logger.logInfo(name, "Sending DCHP Acknowledge YIADDR "+ message.getYiaddr().toString());
 
 		sock.send(datagram);
 		sock.close();

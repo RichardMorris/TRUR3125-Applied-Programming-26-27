@@ -187,14 +187,15 @@ class TestDNSwithInternet {
 
 	@Test
 	void can_query_nameserver_for_known_host() {
-		EthernetPacketSender.LOG_MESSAGES = true;
+//		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		System.out.println("Sending an A query for en.wikipedia.org");
 		String domainStr = "en.wikipedia.org";
-		dnsProtocol.loopup(domainStr);
+		dnsProtocol.lookupIpByName(domainStr);
 		
 		Jns3Logger.println();
+		Jns3Logger.clearLog();
 		for(int i=0; i< 11; ++i) {
 			System.out.println("Tick " + i);
 			GlobalWallClock.advanceBy(1);

@@ -21,6 +21,7 @@ import org.singsurf.jns3.physical_layer.FILOBufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage;
+import org.singsurf.jns3.transport_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHomeRouter {
@@ -177,7 +178,7 @@ class TestHomeRouter {
 	}
 
 	@Test
-	public void can_ping_across_a_simple_network() throws IOException {		
+	void can_ping_across_a_simple_network() throws IOException {		
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), router.getEndPoint(0));
 		var connection2 = new SimpleConnection(pc2.getEndPoint(), router.getEndPoint(1));
 		assertNotNull(connection1);
@@ -209,7 +210,7 @@ class TestHomeRouter {
 	}
 
 	@Test
-	public void can_ping_the_router() throws IOException {		
+	void can_ping_the_router() throws IOException {		
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), router.getEndPoint(0));
 		var connection2 = new SimpleConnection(pc2.getEndPoint(), router.getEndPoint(1));
 		assertNotNull(connection1);
@@ -242,7 +243,7 @@ class TestHomeRouter {
 	}
 	
 	@Test
-	public void traceroute_through_a_simple_network() throws IOException {		
+	void traceroute_through_a_simple_network() throws IOException {		
 		pc1.getArpProtocol().sendGARPRequest();
 		pc2.getArpProtocol().sendGARPRequest();
 		GlobalWallClock.advanceBy(4);
@@ -332,6 +333,7 @@ class TestHomeRouter {
 
 	@Test
 	void all_pcs_discover_across_simple_network() {
+		DHCPProtocol.LOG_MESSAGES = true;
 		DeviceFactory.getInstance().resetSequentialLocalIPAddress();
 		pc1.setIPAddress(IPProtocol.ANY_ADDRESS);
 		pc2.setIPAddress(IPProtocol.ANY_ADDRESS);
@@ -440,10 +442,12 @@ class TestHomeRouter {
 		System.out.println(pc2);
 		System.out.println(pc3);
 		System.out.println(pc4);
+		
+		DHCPProtocol.LOG_MESSAGES = false;
 	}
 
 	@Test
-	public void public_and_private_chat() throws IOException {
+	void public_and_private_chat() throws IOException {
 		ChatApplication.showPrompts = true;
 		Jns3Logger.clearLog();
 		
@@ -522,7 +526,7 @@ class TestHomeRouter {
 	}
 	
 	@Test
-	public void large_messages_in_parts_through_fifo_connection() throws IOException {
+	void large_messages_in_parts_through_fifo_connection() throws IOException {
 		System.out.println(router);
 		System.out.println(pc1);
 		System.out.println(pc2);
@@ -593,7 +597,7 @@ class TestHomeRouter {
 	}
 
 	@Test
-	public void large_messages_through_fifo_connection() throws IOException {
+	void large_messages_through_fifo_connection() throws IOException {
 		System.out.println(router);
 		System.out.println(pc1);
 		System.out.println(pc2);

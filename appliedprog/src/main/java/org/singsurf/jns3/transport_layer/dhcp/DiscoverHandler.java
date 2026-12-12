@@ -30,7 +30,8 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 				|| !message.siaddr.equals(IPProtocol.ANY_ADDRESS)) {
 			return HandlerStatus.CONTINUE;
 		}
-		Jns3Logger.logInfo(name, "Received DHCP Discover message");
+		if(DHCPProtocol.LOG_MESSAGES)
+			Jns3Logger.logInfo(name, "Received DHCP Discover message");
 		IPAddress currentIP=message.getOption(DHCPMessage.OPT_REQ_IP).getDataAsIPAddress();
 		if(currentIP == null) {
 			Jns3Logger.logError(name, "No requested IP address in DHCP Discover message");
@@ -60,7 +61,8 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 		
 		dhcpProtocol.offerSockets.put(message.getXid(), (DatagramSocket) sock);
 		
-		Jns3Logger.logInfo(name, "Sending DHCP Offer message yiaddr " + reply.yiaddr);
+		if(DHCPProtocol.LOG_MESSAGES)
+			Jns3Logger.logInfo(name, "Sending DHCP Offer message yiaddr " + reply.yiaddr);
 		sock.send(datagram);
 		return HandlerStatus.COMPLETED;
 	}

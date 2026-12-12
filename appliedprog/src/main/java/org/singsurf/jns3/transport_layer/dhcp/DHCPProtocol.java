@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.singsurf.jns3.GlobalWallClock;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
+import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
@@ -27,7 +27,9 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, ProtocolReceiver<UDPDatagram>, TickListener {
 	public static final short DHCP_SERVER_PORT = 67; 
 	public static final short DHCP_CLIENT_PORT = 68;
-		
+
+	public static boolean LOG_MESSAGES = false;
+
 	boolean isServer;
 	ProtocolDevice device;
 	String name;
@@ -116,7 +118,8 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 		DHCPMessage message = DHCPMessage.createDiscoverMessage(device.getMACAddress(), device.getIPAddress());
 		discoverXID = message.getXid();
 		UDPDatagram datagram = new UDPDatagram(DHCP_CLIENT_PORT, DHCP_SERVER_PORT, message.getBytes());
-		Jns3Logger.logInfo(device.getName()+"-DHCP", "Sending DCHP Discover current IP "+ device.getIPAddress().toString());
+		if(LOG_MESSAGES)
+			Jns3Logger.logInfo(device.getName()+"-DHCP", "Sending DCHP Discover current IP "+ device.getIPAddress().toString());
 		multicast_socket.send(datagram);
 	}
 

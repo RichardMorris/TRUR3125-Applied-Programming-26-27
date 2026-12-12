@@ -36,7 +36,8 @@ public class AckHandler implements ProtocolHandler<DHCPMessage> {
 			return HandlerStatus.COMPLETED;
 		}
 
-		Jns3Logger.logInfo(name, "Received DHCP Ack message YIADDR "+ message.getYiaddr().toString());
+		if(DHCPProtocol.LOG_MESSAGES)
+			Jns3Logger.logInfo(name, "Received DHCP Ack message YIADDR "+ message.getYiaddr().toString());
 
 		dhcpProtocol.device.setIPAddress(message.getYiaddr());
 		dhcpProtocol.device.setSubnetMask(new SubnetMask(
