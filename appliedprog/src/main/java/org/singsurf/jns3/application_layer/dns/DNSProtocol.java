@@ -77,11 +77,13 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	 */
 	public void lookupIpByName(String domainName) {
 		DNSMessage message = DNSMessage.createQuery(device, DNSMessage.TYPE_A, domainName);
+
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
 		UDPDatagram datagram = new UDPDatagram(
 				privPort,
 				DNS_PORT, message.getBytes());
 		Jns3Logger.logSend(name, message.summary());
+		
 		var socket = (DatagramSocket) factory.createSocket(name);
 		socket.bind(device.getIPAddress(), privPort);
 		socket.connect(device.getDnsServer(), DNS_PORT);

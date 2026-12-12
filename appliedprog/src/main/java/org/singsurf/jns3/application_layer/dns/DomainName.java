@@ -8,6 +8,9 @@ import java.util.regex.Pattern;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 
+/**
+ * Represents a domain name in the DNS system.
+ */
 public class DomainName {
 	String name;
 	ProtocolDevice device;
@@ -28,10 +31,18 @@ public class DomainName {
 		this.name = "";
 	}
 
+	/**
+	 * Returns the list of labels that make up this domain name.
+	 * @return List of DNSLabel objects.
+	 */
 	List<DNSLabel> getLabels() {
 		return labels;
 	}
 	
+	/**
+	 * Returns the number of labels in this domain name.
+	 * @return Number of labels.
+	 */
 	int numLabels() {
 		return labels.size();
 	}
@@ -59,8 +70,11 @@ public class DomainName {
 		return true;
 	}
 	
-	
-	
+	/**
+	 * Converts this domain name to its byte representation.
+	 * Each label is prefixed with its length, and the name is terminated with a null byte.
+	 * @return Byte array representing the domain name.
+	 */
 	byte[] toBytes() {
 		List<byte[]> labelBytesList = new ArrayList<>();
 		int totalLength = 0;
@@ -79,6 +93,11 @@ public class DomainName {
 		return result;
 	}
 
+	/**
+	 * Converts this domain name to its byte representation with a length prefix.
+	 * The first two bytes represent the length of the domain name, followed by the domain name bytes.
+	 * @return Byte array representing the domain name with length prefix.
+	 */
 	byte[] toBytesWithLength() {
 		byte[] bytes = toBytes();
 		byte[] result = new byte[bytes.length + 2];
@@ -139,6 +158,14 @@ public class DomainName {
 		return new DomainName(name.toLowerCase());
 	}
 	
+	/**
+	 * Creates a DomainName object from a byte array starting at the given offset.
+	 * The byte array should represent a domain name in DNS format (length-prefixed labels).
+	 * @param device The device associated with this domain name.
+	 * @param bytes The byte array containing the domain name.
+	 * @param offset The starting index in the byte array.
+	 * @return A DomainName object, or null if the input is invalid.
+	 */
 	static DomainName fromBytes(ProtocolDevice device, byte[] bytes, int offset) {
 		if (bytes == null || bytes.length == 0) {
 			Jns3Logger.logError(device.getName(), "Domain name bytes are null or empty");
