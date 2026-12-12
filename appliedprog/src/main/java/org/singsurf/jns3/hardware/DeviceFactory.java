@@ -277,6 +277,54 @@ public class DeviceFactory {
 		return router;
     }
 
+    public NameServer createNameServer(String name, IPAddress ip) {
+        // boot logic for the PC
+    	var mac = DeviceFactory.getInstance().createMACAddress();
+        var pc = new NameServer(name, mac, ip);
+
+        var physicalProtocol = new PhysicalProtocol(pc);
+        pc.addProtocol(physicalProtocol);
+
+        EthernetProtocol ethernetProtocol = new EthernetProtocol(pc);
+        pc.addProtocol(ethernetProtocol);
+        physicalProtocol.register(ethernetProtocol);
+        
+        ARPProtocol arpProtocol = new ARPProtocol(pc,false);
+        pc.addProtocol(arpProtocol);
+        ethernetProtocol.register(arpProtocol);
+
+        IPProtocol ipProtocol = new IPProtocol(pc,false);
+        pc.addProtocol(ipProtocol);
+        ethernetProtocol.register(ipProtocol);
+
+        ICMPProtocol icmpProtocol = new ICMPProtocol(pc);
+        ipProtocol.register(icmpProtocol);
+        pc.addProtocol(icmpProtocol);
+        		
+        UDPProtocol udpProtocol = new UDPProtocol(pc);
+        ipProtocol.register(udpProtocol);
+        pc.addProtocol(udpProtocol);
+
+        DHCPProtocol dhcpProtocol = new DHCPProtocol(pc, false);
+		udpProtocol.register(dhcpProtocol);
+        pc.addProtocol(dhcpProtocol);
+        
+        DNSProtocol dnsProtocol = new DNSProtocol(pc, DNSProtocol.Type.NAME_SERVER);
+        udpProtocol.register(dnsProtocol);
+        pc.addProtocol(dnsProtocol);
+
+        TCPProtocol tcpProtocol = new TCPProtocol(pc);
+        ipProtocol.register(tcpProtocol);
+        pc.addProtocol(tcpProtocol);
+
+        //        ipProtocol.finalise();
+        ethernetProtocol.finalise();
+
+		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
+		pc.setSubnetMask(new SubnetMask(IPProtocol.ANY_ADDRESS));
+        return pc;
+    }
+
     public TheInternet createTheInternet(String name) {
 
     	TheInternet internet = new TheInternet(name, 
