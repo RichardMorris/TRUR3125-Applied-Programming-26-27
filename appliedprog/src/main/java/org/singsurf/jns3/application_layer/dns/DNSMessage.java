@@ -350,7 +350,6 @@ public class DNSMessage implements ProtocolContainer {
 	 * @param question the DNS question
 	 * @param auth the authority response
 	 * @param add the additional response
-	 * @param authorative
 	 */
 	public DNSMessage(short id, short flags, Question question, Response auth, Response add) {
 		this.id = id;

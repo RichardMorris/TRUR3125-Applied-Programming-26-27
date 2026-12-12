@@ -51,7 +51,7 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 	/**
 	 * Binds a server socket to a specific IP address and port number.
 	 * @param localIP
-	 * @param remotePort
+	 * @param localPort
 	 */
 	@Override
 	public void bind(IPAddress localIP, short localPort) {
