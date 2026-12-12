@@ -14,6 +14,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.HomeRouter;
 import org.singsurf.jns3.hardware.ISP;
+import org.singsurf.jns3.hardware.NameServer;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.TheInternet;
 import org.singsurf.jns3.network_layer.EthernetPacketSender;
@@ -30,6 +31,7 @@ class TestDNSwithInternet {
 	PC pc1;
 	ISP isp;
 	DNSProtocol dnsProtocol;
+	NameServer rootNameServer;
 
 	@BeforeEach
 	void setUp() throws Exception {
@@ -38,7 +40,7 @@ class TestDNSwithInternet {
 		var routerprefix = new IPPrefix("81.23.45.67/24");
 		router = deviceFactory.createHomeRouter("HR1",routerprefix);
 		pc1 = deviceFactory.createPC("PC1",IPProtocol.ANY_ADDRESS);
-		
+		rootNameServer = deviceFactory.createNameServer("RootNS", new IPAddress("198.41.0.4"));
 		dnsProtocol = pc1.getDNSProtocol();
 		assertNotNull(dnsProtocol);
 		var prefix = new IPPrefix("89.240.192.0/18");
@@ -51,20 +53,23 @@ class TestDNSwithInternet {
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), router.getEndPoint(1));
 		var connection2 = new SimpleConnection(router.getEndPoint(4), isp.getEndPoint(0));
 		var connection3 = new BufferedConnection(isp.getEndPoint(1), theInternet.getEndPoint(0));
+		var connection4 = new SimpleConnection(rootNameServer.getEndPoint(), theInternet.getEndPoint(1));
 		assertNotNull(connection1);
 		assertNotNull(connection2);
 		assertNotNull(connection3);
+		assertNotNull(connection4);
 		
 		router.registerDevice(4, isp, new IPPrefix("0.0.0.0/0"));
 		router.setUpstreamGateway(isp.getPublicIP());
 		isp.registerDevice(0, router);
-		
-		
+				
 		theInternet.registerDevice(0, isp);
 		theInternet.registerPrefix(isp, routerprefix);
 		
 		isp.registerDevice(1, theInternet);
 
+		theInternet.registerDevice(1, rootNameServer, new IPPrefix("198.41.0.4/32"));
+		rootNameServer.registerDevice(theInternet);
 		pc1.getDHCPProtocol().startDiscovery();
 		GlobalWallClock.advanceBy(6);
 
@@ -90,7 +95,7 @@ class TestDNSwithInternet {
 		pc1.getICMPProtocol().sendPingRequest(theInternet.getIPAddress(), 64);
 		GlobalWallClock.advanceBy(20);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.println("Captured output:\n"+output);
 		var lines = output.split("\n");
 		assertEquals(2, lines.length);
@@ -106,6 +111,40 @@ class TestDNSwithInternet {
 		assertEquals("PC1", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+theInternet.getIPAddress()));
+		assertTrue(Jns3Logger.isErrorFree());
+	}
+
+	@Test
+	public void can_ping_the_root_ns() throws IOException {
+//		EthernetPacketSender.LOG_MESSAGES = true;
+		Jns3Logger.println();
+		System.out.println(rootNameServer);
+		System.out.println(theInternet);
+		System.out.println(isp);
+		System.out.println(router);
+		System.out.println(pc1);
+
+		Jns3Logger.clearLog();
+		Jns3Logger.startCapture();
+		pc1.getICMPProtocol().sendPingRequest(rootNameServer.getIPAddress(), 64);
+		GlobalWallClock.advanceBy(20);
+		var output = Jns3Logger.endCapture();
+		Jns3Logger.println();
+		System.out.println("Captured output:\n"+output);
+		var lines = output.split("\n");
+		assertEquals(2, lines.length);
+		assertEquals("PING " + rootNameServer.getIPAddress() + " 28 bytes of data.", lines[0].trim());
+		assertEquals("28 bytes from "+rootNameServer.getIPAddress()+": icmp_seq=1 ttl=61 time=2 ticks", lines[1].trim());
+
+		assertEquals(2, Jns3Logger.size());
+		var item0 = Jns3Logger.getItem(0);
+		var item1 = Jns3Logger.getItem(1);
+		assertEquals("RootNS", item0.deviceName());
+		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
+		assertTrue(item0.message().startsWith("Received ping request from 81."));
+		assertEquals("PC1", item1.deviceName());
+		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
+		assertTrue(item1.message().startsWith("Received ping reply from "+rootNameServer.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
 	}
 
