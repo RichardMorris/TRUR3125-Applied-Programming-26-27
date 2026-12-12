@@ -119,13 +119,20 @@ public class RoutingProtocol implements Protocol, LowerAdapter<IPPacket> {
 	 * @return The corresponding MAC address if a matching prefix is found, otherwise null.
 	 */
 	public MACAddress lookup(IPAddress addr) {
-		for(var entry: prefixMap.entrySet()) {
-			var mnp = entry.getKey();
-			if(mnp.matches(addr)) {
-				return entry.getValue();
-			}
-		}		
-		return null;
+		var matches = prefixMap.entrySet().stream()
+				.filter(entry -> entry.getKey().matches(addr))
+				.toList();
+		if(matches.isEmpty()) {
+			return null;
+		}
+		var maxLength = matches.stream()
+				.map(entry -> entry.getKey().getPrefixLength())
+				.max(Integer::compareTo)
+				.orElse(-1);
+		var bestMatch = matches.stream()
+				.filter(entry -> entry.getKey().getPrefixLength() == maxLength)
+				.findFirst();
+		return bestMatch.map(entry -> entry.getValue()).orElse(null);
 	}
 
 	public IPAddress allocateLocalIP() {
