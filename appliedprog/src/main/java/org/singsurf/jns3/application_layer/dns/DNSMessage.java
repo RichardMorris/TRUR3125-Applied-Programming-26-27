@@ -634,7 +634,29 @@ public class DNSMessage implements ProtocolContainer {
 			if( type == TYPE_NS) {
 				DomainName ns = DomainName.fromBytes(device, rdata, 0);
 				msg.authorities[i] = new ResponseName(domain, ns, type, cls, ttl);
+			} else if (type == TYPE_SOA) {
+				DomainName ns = DomainName.fromBytes(device, rdata, 0);
+				int offset2 = ns.toBytes().length;
+				DomainName email = DomainName.fromBytes(device, rdata, offset2);
+				offset2 += email.toBytes().length;
+				int serial = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				offset2 += 4;
+				int refresh = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				offset2 += 4;
+				int retry = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				offset2 += 4;
+				int expire = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				offset2 += 4;
+				int minttl = ((rdata[offset2] & 0xFF) << 24) | ((rdata[offset2 + 1] & 0xFF) << 16)
+						| ((rdata[offset2 + 2] & 0xFF) << 8) | (rdata[offset2 + 3] & 0xFF);
+				
+				msg.authorities[i] = new ResponseSOA(domain, ttl, ns, email, serial, refresh, retry, expire, minttl);
 			}
+
 		}
 		
 		msg.additionals = new Response[msg.numAdd];
@@ -700,6 +722,11 @@ public class DNSMessage implements ProtocolContainer {
 		return new DNSMessage(question);
 	}
 	
+	static DNSMessage createQuery(ProtocolDevice device, short type, DomainName domain) {
+		Question question = new Question(domain, type, CLASS_IN);
+		return new DNSMessage(question);
+	}
+
 	/**
 	 * Creates a DNS response message for an A record query.
 	 * @param device the protocol device
@@ -801,7 +828,4 @@ public class DNSMessage implements ProtocolContainer {
 	static String classToString(short cls2) {
 		return cls2 == CLASS_IN ? "IN" : "UNKNOWN";
 	}
-
-
-
 }

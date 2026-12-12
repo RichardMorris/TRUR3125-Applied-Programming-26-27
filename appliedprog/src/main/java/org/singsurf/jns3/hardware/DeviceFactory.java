@@ -267,7 +267,7 @@ public class DeviceFactory {
 		udp.register(dhcp);
 		router.addProtocol(dhcp);
 
-        DNSProtocol dnsProtocol = new DNSProtocol(router, DNSProtocol.Type.SERVER);
+        DNSProtocol dnsProtocol = new DNSProtocol(router, DNSProtocol.Type.RESOLVER);
         udp.register(dnsProtocol);
         router.addProtocol(dnsProtocol);
 

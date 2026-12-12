@@ -38,16 +38,9 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	String name;
 	ProtocolDevice device;
 
-	public FileLoader getPageLoader() {
-		return zoneTable.pageLoader;
-	}
-
-	public void setPageLoader(FileLoader pageLoader) {
-		this.zoneTable.pageLoader = pageLoader;
-	}
-
 	Map<DomainName, IPAddress> dnsCache = new HashMap<>();
 
+	List<DNSMessage> responses = new ArrayList<>();
 	ZoneTable zoneTable;
 		
 	private SocketFactory<UDPDatagram> factory;
@@ -55,7 +48,8 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	Map<Short,SockQuartet> sockets = new HashMap<>();
 	DatagramSocket multicast_socket;
 	ToStringVisitor toStringVisitor;
-	List<DNSMessage> responses = new ArrayList<>();
+	IPAddress rootNameServer;
+	
 	
 	public DNSProtocol(ProtocolDevice device, Type type) {
 		this.device = device;
@@ -71,12 +65,15 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	@Override
 	public void setSocketFactory(SocketFactory<UDPDatagram> factory) {
 		this.factory = factory;
-		if(type == Type.SERVER) {
+		if(type == Type.SERVER || type == Type.RESOLVER || type == Type.NAME_SERVER) {
 			multicast_socket = (DatagramSocket) factory.createSocket("DHCP Socket", this);
 			multicast_socket.bind(IPProtocol.ANY_ADDRESS, DNS_PORT);
 		}
 	}
 	
+	/**
+	 * Starts the loopkup process for a given domain name. The DNS message is sent to the DNS server.
+	 */
 	public void loopup(String domainName) {
 		DNSMessage message = DNSMessage.createQuery(device, DNSMessage.TYPE_A, domainName);
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
@@ -92,7 +89,12 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 
 	}
 
-
+	/**
+	 * Handles an incoming UDP datagram, used by servers.
+	 * 
+	 * If the message is a response to a query sent by this device call {@link #forwardResponse(DNSMessage, SockQuartet)}.
+	 * 
+	 */
 
 	@Override
 	public void receive(UDPDatagram container) {
@@ -103,7 +105,11 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		var id = dnsMessage.getId();
 		var sockQ = sockets.get(id);
 		if(sockQ != null) {
-			forwardResponse(dnsMessage, sockQ);
+			if(type == Type.RESOLVER) {
+				resolveResponse(dnsMessage, sockQ);
+			} else {
+				forwardResponse(dnsMessage, sockQ);
+			}
 			return;
 		}
 		var queries = dnsMessage.getQuestions();
@@ -116,10 +122,32 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				respondToQuery(dname, ip, quartet, dnsMessage.getId());
 			} else {
 				Jns3Logger.logInfo(name, "No IP found for " + dname);
-				forwardQuery(quartet, dnsMessage);
+				if(type == Type.RESOLVER) {
+					recurseResponse(dnsMessage, quartet);
+				} else if(type == Type.NAME_SERVER) {
+					serveResponse(dnsMessage, quartet);
+				} else {
+					forwardQuery(quartet, dnsMessage);
+				}
 			}
 		}
 			
+	}
+
+
+	void serveResponse(DNSMessage qmsg, AddressQuartet quartet) {
+		var rmsg = buildResponse(qmsg);
+		Jns3Logger.logInfo(name, rmsg.toHeaderString());
+
+		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
+				quartet.localIP(), UDPProtocol.UDP_PROTOCOL , (short) 0);
+		UDPDatagram datagram = new UDPDatagram(
+				DNS_PORT, quartet.localPort(), rmsg.getBytes(), pseudo);
+
+		responses.add(rmsg);
+		Jns3Logger.logSend(name, datagram.toExtenedHeaderString());
+		multicast_socket.send(datagram);
+	
 	}
 
 	void respondToQuery(DomainName dname, IPAddress ip, AddressQuartet quartet, int id) {
@@ -147,23 +175,88 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		multicast_socket.send(datagram);
 	}
 
+
 	void forwardQuery(AddressQuartet quartet, DNSMessage message) {
-		var socket = (DatagramSocket) factory.createSocket(name, this);
-		var privPort = device.getUDPProtocol().getNewPrivatePort();
-		var publicIP = ((RoutingDevice)device).getPublicIP();
 		var upstreamGateway = ((RoutingDevice)device).getUpstreamGateway();
+		sendWithNewSocket(message, upstreamGateway, quartet);		
+	}
 
-		
-		var pseudo = new UDPDatagram.PseudoHeader(publicIP, upstreamGateway, UDPProtocol.UDP_PROTOCOL , (short) 0);
-		UDPDatagram datagram = new UDPDatagram(
-				privPort,
-				DNS_PORT, message.getBytes(), pseudo);
+	public void sendWithNewSocket(DNSMessage message, IPAddress destIP, AddressQuartet quartet) {
+		var srcIP = ((RoutingDevice)device).getPublicIP();
+		var privPort = device.getUDPProtocol().getNewPrivatePort();
+		var pseudo = new UDPDatagram.PseudoHeader(srcIP, destIP, UDPProtocol.UDP_PROTOCOL , (short) 0);
+		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT, message.getBytes(), pseudo);
 
-		socket.bind(publicIP, privPort);
-		socket.connect(upstreamGateway, DNS_PORT);
+		var socket = (DatagramSocket) factory.createSocket(name, this);
+		socket.bind(srcIP, privPort);
+		socket.connect(destIP, DNS_PORT);
 		sockets.put(message.getId(),new SockQuartet(socket, quartet));
 		socket.send(datagram);
+	}
+
+	Map<Short, Short> pendingQueries = new HashMap<>();
+	
+	void recurseResponse(DNSMessage message, AddressQuartet quartet) {
+		// First query the root name server for the IP of the domain
+		var qname = message.getQuestions().get(0).name();
+		Jns3Logger.logInfo(name, "Recursing for " + qname);
+		var qmsg = DNSMessage.createQuery(device, DNSMessage.TYPE_NS, qname );
+		pendingQueries.put(qmsg.getId(), message.getId());
+		sendWithNewSocket(qmsg, rootNameServer, quartet);		
+	}
+
+	private void resolveResponse(DNSMessage rmsg, SockQuartet sockQ) {
+		// TODO Auto-generated method stub
+		Jns3Logger.logInfo(name, "Resolving response for " + rmsg.getQuestions().get(0).name());
+		var lines = rmsg.toString().split("\n");
+		for(var line: lines) {
+			Jns3Logger.logInfo(name, line);
+		}
+		var nQst = rmsg.getNumQuestions();
+		var nAns = rmsg.getNumAnswers();
+		var nAut = rmsg.getNumAuthorities();
+		var nAdd = rmsg.getNumAdditionals();
 		
+		if(nQst == 1 && nAns == 0 && nAut == 1 && nAdd == 1) {
+			var qname = rmsg.getQuestions().get(0).name();
+			var qtype = rmsg.isAuthoritative() 
+					? DNSMessage.TYPE_A
+					: DNSMessage.TYPE_NS;
+			// Response with Auth NS and Additional A record
+			var qmsg = DNSMessage.createQuery(device, qtype, qname );
+			pendingQueries.put(qmsg.getId(), rmsg.getId());
+			var nsip = rmsg.getAdditionals().get(0).ip();
+			sendWithNewSocket(qmsg, nsip, sockQ.quartet());	
+		}
+		if(nQst == 1 && nAns == 1 && nAut == 0 && nAdd == 0) {
+			var ans = rmsg.getAnswers().get(0);
+			if(ans.type() == DNSMessage.TYPE_A) {
+				var origId = getOriginator(rmsg.getId());
+				var msg = DNSMessage.createAResponse(device, origId, ans.name(), ((ResponseIP) ans).ip(), false);
+				forwardResponse(msg, sockQ);
+//				var dname = ans.name();
+//				var ip = ((ResponseIP) ans).ip();
+//				Jns3Logger.logInfo(name, "Received A record for " + dname + ": " + ip);
+//				dnsCache.put(dname, ip);
+//				var origId = pendingQueries.get(rmsg.getId());
+//				var origSockQ = sockets.get(origId);
+//				forwardResponse(rmsg, origSockQ);
+			} else if(ans.type() == DNSMessage.TYPE_CNAME) {
+				var cname = ans.rname();
+				var qmsg = DNSMessage.createQuery(device, DNSMessage.TYPE_A, cname );
+				pendingQueries.put(qmsg.getId(), rmsg.getId());
+				var origSockQ = sockQ;
+				sendWithNewSocket(qmsg, origSockQ.socket().getRemoteAddress(), origSockQ.quartet());
+			}
+		}
+	}
+	
+	Short getOriginator(short id) {
+		var origId = pendingQueries.get(id);
+		if(origId == null) {
+			return id;
+		}
+		return getOriginator(origId);
 	}
 
 	public IPAddress getAddressByName(String key) {
@@ -225,11 +318,24 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		}		
 	}
 
+	public FileLoader getPageLoader() {
+		return zoneTable.pageLoader;
+	}
+
+	public void setPageLoader(FileLoader pageLoader) {
+		this.zoneTable.pageLoader = pageLoader;
+	}
+
+
 	public void parseZoneFile(String string) {
 		zoneTable.parseZoneFile(string);
 	}
 
 	public DNSMessage buildResponse(DNSMessage qmsg) {
 		return zoneTable.buildResponse(qmsg);
+	}
+
+	public void setRootNameServer(IPAddress ipAddress) {
+		this.rootNameServer = ipAddress;
 	}
 }

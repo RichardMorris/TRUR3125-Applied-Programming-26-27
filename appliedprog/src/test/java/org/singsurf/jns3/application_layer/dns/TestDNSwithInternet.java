@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.io.InputStream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.hardware.DeviceFactory;
@@ -32,15 +34,39 @@ class TestDNSwithInternet {
 	ISP isp;
 	DNSProtocol dnsProtocol;
 	NameServer rootNameServer;
+	NameServer orgNameServer;
+	NameServer wikiNameServer;
 
 	@BeforeEach
 	void setUp() throws Exception {
 		DeviceFactory deviceFactory = DeviceFactory.getInstance();
+		var fileLoader = new FileLoader() {
+			@Override
+			public InputStream loadFile(String path) {
+				if(path.startsWith("/")) {
+					path = path.substring(1);
+				}
+				return getClass().getResourceAsStream(path);
+			}};
+		
 		theInternet = deviceFactory.createTheInternet("INT");
+
 		var routerprefix = new IPPrefix("81.23.45.67/24");
 		router = deviceFactory.createHomeRouter("HR1",routerprefix);
 		pc1 = deviceFactory.createPC("PC1",IPProtocol.ANY_ADDRESS);
+		
 		rootNameServer = deviceFactory.createNameServer("RootNS", new IPAddress("198.41.0.4"));
+		rootNameServer.getDNSProtocol().setPageLoader(fileLoader);
+		rootNameServer.getDNSProtocol().parseZoneFile("/root.zone");
+
+		orgNameServer = deviceFactory.createNameServer("OrgNS", new IPAddress("199.19.57.1"));
+		orgNameServer.getDNSProtocol().setPageLoader(fileLoader);
+		orgNameServer.getDNSProtocol().parseZoneFile("/org.zone");
+
+		wikiNameServer = deviceFactory.createNameServer("WikiNS", new IPAddress("208.80.154.238"));
+		wikiNameServer.getDNSProtocol().setPageLoader(fileLoader);
+		wikiNameServer.getDNSProtocol().parseZoneFile("/wikimedia.zone");
+
 		dnsProtocol = pc1.getDNSProtocol();
 		assertNotNull(dnsProtocol);
 		var prefix = new IPPrefix("89.240.192.0/18");
@@ -54,10 +80,14 @@ class TestDNSwithInternet {
 		var connection2 = new SimpleConnection(router.getEndPoint(4), isp.getEndPoint(0));
 		var connection3 = new BufferedConnection(isp.getEndPoint(1), theInternet.getEndPoint(0));
 		var connection4 = new SimpleConnection(rootNameServer.getEndPoint(), theInternet.getEndPoint(1));
+		var connection5 = new SimpleConnection(orgNameServer.getEndPoint(), theInternet.getEndPoint(2));
+		var connection6 = new SimpleConnection(wikiNameServer.getEndPoint(), theInternet.getEndPoint(3));
 		assertNotNull(connection1);
 		assertNotNull(connection2);
 		assertNotNull(connection3);
 		assertNotNull(connection4);
+		assertNotNull(connection5);
+		assertNotNull(connection6);
 		
 		router.registerDevice(4, isp, new IPPrefix("0.0.0.0/0"));
 		router.setUpstreamGateway(isp.getPublicIP());
@@ -67,9 +97,17 @@ class TestDNSwithInternet {
 		theInternet.registerPrefix(isp, routerprefix);
 		
 		isp.registerDevice(1, theInternet);
+		isp.getDNSProtocol().setRootNameServer(rootNameServer.getIPAddress());
 
 		theInternet.registerDevice(1, rootNameServer, new IPPrefix("198.41.0.4/32"));
 		rootNameServer.registerDevice(theInternet);
+		
+		theInternet.registerDevice(2, orgNameServer, new IPPrefix("199.19.57.1/32"));
+		orgNameServer.registerDevice(theInternet);
+		
+		theInternet.registerDevice(3, wikiNameServer, new IPPrefix("208.80.154.238/32"));
+		wikiNameServer.registerDevice(theInternet);
+		
 		pc1.getDHCPProtocol().startDiscovery();
 		GlobalWallClock.advanceBy(6);
 
@@ -83,7 +121,6 @@ class TestDNSwithInternet {
 
 	@Test
 	public void can_ping_the_internet() throws IOException {
-//		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.println();
 		System.out.println(theInternet);
 		System.out.println(isp);
@@ -145,6 +182,28 @@ class TestDNSwithInternet {
 		assertEquals("PC1", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+rootNameServer.getIPAddress()));
+		assertTrue(Jns3Logger.isErrorFree());
+	}
+
+	@Test
+	void can_query_nameserver_for_known_host() {
+		EthernetPacketSender.LOG_MESSAGES = true;
+		Jns3Logger.println();
+		Jns3Logger.clearLog();
+		System.out.println("Sending an A query for en.wikipedia.org");
+		String domainStr = "en.wikipedia.org";
+		dnsProtocol.loopup(domainStr);
+		
+		Jns3Logger.println();
+		for(int i=0; i< 11; ++i) {
+			System.out.println("Tick " + i);
+			GlobalWallClock.advanceBy(1);
+			Jns3Logger.println();
+			Jns3Logger.clearLog();
+		}
+
+		var ip = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "dyna.wikimedia.org"));
+		assertEquals("185.15.59.224", ip.toString());
 		assertTrue(Jns3Logger.isErrorFree());
 	}
 
