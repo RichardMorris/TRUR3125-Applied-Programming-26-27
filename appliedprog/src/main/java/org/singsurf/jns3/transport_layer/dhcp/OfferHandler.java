@@ -50,11 +50,6 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 		} else {
 			Jns3Logger.logError(name, "No DNS IP address in DHCP Offer message");
 		}
-//		MACAddress mac = message.getOption(DHCPMessage.OPT_SERVER_MAC).getDataAsMACAddress();
-//		if(mac == null) {
-//			return HandlerStatus.invalid("No server MAC address in DHCP Offer message");
-//		}
-//		device.getArpProtocol().put(message.siaddr, mac);
 
 		var offers = dhcpProtocol.offerMessages.computeIfAbsent(message.getXid(), k ->
 			new ArrayList<>());
