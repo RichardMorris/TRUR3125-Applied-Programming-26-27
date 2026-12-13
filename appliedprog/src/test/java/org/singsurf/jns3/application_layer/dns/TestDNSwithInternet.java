@@ -184,7 +184,7 @@ class TestDNSwithInternet {
 		assertTrue(item1.message().startsWith("Received ping reply from "+rootNameServer.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
 	}
-
+	
 	@Test
 	void can_query_nameserver_for_known_host() {
 //		EthernetPacketSender.LOG_MESSAGES = true;
@@ -205,6 +205,8 @@ class TestDNSwithInternet {
 
 		var ip = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "dyna.wikimedia.org"));
 		assertEquals("185.15.59.224", ip.toString());
+		var ip2 = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "en.wikipedia.org"));
+		assertEquals("185.15.59.224", ip2.toString());
 		assertTrue(Jns3Logger.isErrorFree());
 	}
 

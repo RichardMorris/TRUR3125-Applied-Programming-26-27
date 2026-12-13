@@ -133,7 +133,21 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				Jns3Logger.logInfo(name, "Received A record for " + dname + ": " + ip);
 				dnsCache.put(dname, ip);
 			}
-		}		
+		}
+		if(dnsMessage.getNumAnswers() == 2) {
+
+			var ans1 = dnsMessage.getAnswers().get(0);
+			var ans2 = dnsMessage.getAnswers().get(1);
+			if(ans1.type() == DNSMessage.TYPE_CNAME
+					&& ans2.type() == DNSMessage.TYPE_A) {
+				var dname = ans1.name();
+				var cname = ans1.rname();
+				var ip = ((ResponseIP) ans2).ip();
+				Jns3Logger.logInfo(name, "Received CNAME record for " + dname + ": " + cname);
+				Jns3Logger.logInfo(name, "Received A record for " + cname + ": " + ip);
+				dnsCache.put(dname, ip);
+			}
+		}
 	}
 
 	/**
@@ -278,7 +292,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	 * @param sockQ the socket quartet of the original query
 	 */
 	void resolveResponse(DNSMessage rmsg, SockQuartet sockQ) {
-		// TODO Auto-generated method stub
 		Jns3Logger.logInfo(name, "Resolving response for " + rmsg.getQuestions().get(0).name());
 		var lines = rmsg.toString().split("\n");
 		for(var line: lines) {
@@ -324,17 +337,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 						rmsg.getQuestions().get(0), ans1, ans2);
 				forwardResponse(msg, sockQ);
 			}
-//			if(ans.type() == DNSMessage.TYPE_A) {
-//				var origId = getOriginator(rmsg.getId());
-//				var msg = DNSMessage.createAResponse(device, origId, ans.name(), ((ResponseIP) ans).ip(), rmsg.getFlags());
-//				forwardResponse(msg, sockQ);
-//			} else if(ans.type() == DNSMessage.TYPE_CNAME) {
-//				var cname = ans.rname();
-//				var qmsg = DNSMessage.createQuery(device, DNSMessage.TYPE_A, cname );
-//				pendingQueries.put(qmsg.getId(), rmsg.getId());
-//				var origSockQ = sockQ;
-//				sendWithNewSocket(qmsg, origSockQ.socket().getRemoteAddress(), origSockQ.quartet());
-//			}
 		}
 	}
 	
