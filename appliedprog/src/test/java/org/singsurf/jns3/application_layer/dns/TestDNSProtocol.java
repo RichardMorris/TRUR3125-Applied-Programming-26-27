@@ -70,7 +70,7 @@ class TestDNSProtocol {
 		item0 = Jns3Logger.getItem(0);
 		item1 = Jns3Logger.getItem(4);
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
-		assertEquals("Received A record for en.wikipedia.org: 185.15.59.240", item1.message());
+		assertEquals("Adding A record for en.wikipedia.org: 185.15.59.240", item1.message());
 		
 		assertEquals(1, dnsProtocol.dnsCache.size());
 		var ip = dnsProtocol.getAddressByName(domainStr);
@@ -108,7 +108,7 @@ class TestDNSProtocol {
 		item0 = Jns3Logger.getItem(0);
 		item1 = Jns3Logger.getItem(4);
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
-		assertEquals("Received A record for en.wikipedia.org: 185.15.59.240", item1.message());
+		assertEquals("Adding A record for en.wikipedia.org: 185.15.59.240", item1.message());
 		
 		assertEquals(1, dnsProtocol.dnsCache.size());
 		var ip = dnsProtocol.getAddressByName(domainStr);

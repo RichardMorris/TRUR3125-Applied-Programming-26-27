@@ -125,6 +125,15 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		for(var line: lines) {
 			Jns3Logger.logInfo(name, line);
 		}
+		if(dnsMessage.getResponseCode() == DNSMessage.RCODE_NO_SUCH_ENTRY) {
+			Jns3Logger.logWarn(name, "No such entry: " + dnsMessage.summary());
+			return;
+		}
+		if(dnsMessage.getResponseCode() != DNSMessage.RCODE_NOERROR) {
+			Jns3Logger.logWarn(name, "Received error response: " + dnsMessage.getResponseCode());
+			return;
+		}
+		
 		var answers = dnsMessage.getAnswers();
 		for(var answer: answers) {
 			if(answer.type() == DNSMessage.TYPE_A) {
@@ -337,6 +346,14 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 						rmsg.getQuestions().get(0), ans1, ans2);
 				forwardResponse(msg, sockQ);
 			}
+		}
+		if(nQst == 1 && nAns == 0 && nAut == 1 && nAdd == 0) {
+			var rcode = rmsg.getResponseCode();
+			var origId = getOriginator(rmsg.getId());
+			var auth = rmsg.getAuthorities().get(0);
+			var msg = DNSMessage.createErrorResponse(device, origId,
+					rmsg.getQuestions().get(0), rcode, auth);
+			forwardResponse(msg, sockQ);
 		}
 	}
 	

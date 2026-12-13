@@ -398,7 +398,7 @@ public class DNSMessage implements ProtocolContainer {
 	 * @param rcode the response code
 	 * @param soa the SOA response
 	 */
-	public DNSMessage(short id, Question question, short rcode, ResponseSOA soa) {
+	public DNSMessage(short id, Question question, short rcode, Response soa) {
 		this.id = id;
 		this.flags = (short) (0x8400 | rcode); // standard query response, no error
 		this.numQuest = 1;
@@ -862,10 +862,10 @@ public class DNSMessage implements ProtocolContainer {
 	 * @param soa the SOA response providing authoritative information
 	 * @return a DNSMessage representing the error response
 	 */
-	static DNSMessage createErrorResponse(ProtocolDevice device, short id, Question question, short rcode, ResponseSOA soa) {
+	static DNSMessage createErrorResponse(ProtocolDevice device, short id, Question question, short rcode, Response soa) {
 		return new DNSMessage(id, question, rcode, soa);
 	}
-	
+
 	static String typeToString(short type) {
 		return switch (type) {
 			case TYPE_A -> "A";
@@ -879,4 +879,5 @@ public class DNSMessage implements ProtocolContainer {
 	static String classToString(short cls2) {
 		return cls2 == CLASS_IN ? "IN" : "UNKNOWN";
 	}
+
 }

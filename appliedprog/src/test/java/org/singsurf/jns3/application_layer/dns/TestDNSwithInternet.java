@@ -2,6 +2,7 @@ package org.singsurf.jns3.application_layer.dns;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -117,6 +118,7 @@ class TestDNSwithInternet {
 	void tearDown() throws Exception {
 		EthernetPacketSender.LOG_MESSAGES = false;
 		GlobalWallClock.getInstance().clear();
+		Jns3Logger.clearLog();
 	}
 
 	@Test
@@ -186,7 +188,7 @@ class TestDNSwithInternet {
 	}
 	
 	@Test
-	void can_query_nameserver_for_known_host() {
+	void query_nameserver_for_known_host() {
 //		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
@@ -208,6 +210,35 @@ class TestDNSwithInternet {
 		var ip2 = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "en.wikipedia.org"));
 		assertEquals("185.15.59.224", ip2.toString());
 		assertTrue(Jns3Logger.isErrorFree());
+	}
+
+	@Test
+	void query_nameserver_for_unknown_host() {
+//		EthernetPacketSender.LOG_MESSAGES = true;
+		Jns3Logger.println();
+		Jns3Logger.clearLog();
+		System.out.println("Sending an A query for dyna.wikipedia.org");
+		String domainStr = "dyna.wikipedia.org";
+		dnsProtocol.lookupIpByName(domainStr);
+		
+		Jns3Logger.println();
+		for(int i=0; i< 9; ++i) {
+			Jns3Logger.clearLog();
+			System.out.println("Tick " + i);
+			GlobalWallClock.advanceBy(1);
+			Jns3Logger.println();
+		}
+
+		var ip = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "dyna.wikimedia.org"));
+		assertNull(ip);
+		var item = Jns3Logger.getItem(Jns3Logger.size()-1);
+		assertEquals(Jns3Logger.LogLevel.WARN, item.level());
+		assertTrue(item.message().startsWith("No such entry: "));
+		
+//		assertEquals("185.15.59.224", ip.toString());
+//		var ip2 = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "en.wikipedia.org"));
+//		assertEquals("185.15.59.224", ip2.toString());
+//		assertTrue(Jns3Logger.isErrorFree());
 	}
 
 }
