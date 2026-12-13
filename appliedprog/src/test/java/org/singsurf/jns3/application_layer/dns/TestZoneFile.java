@@ -151,7 +151,7 @@ class TestZoneFile {
 					+ ", flags=0x8400, numQuest=1, numAns=0, numAuth=1, numAdd=1]\n"
 					+ "  Question[name=<Root>, type=NS, class=IN]\n"
 					+ "  Response[name=<Root>, ttl=518400, type=NS, class=IN, rname=a.root-servers.net]\n"
-					+ "  Response[name=a.root-servers.net, ip=198.41.0.4, type=A, class=IN, ttl=518400]\n";
+					+ "  Response[name=a.root-servers.net, ttl=518400, type=A, class=IN, ip=198.41.0.4]\n";
 			System.out.println(rmsg.toString());
 			assertEquals(expected, rmsg.toString());
 		}
@@ -172,7 +172,7 @@ class TestZoneFile {
 					+ ", flags=0x8000, numQuest=1, numAns=0, numAuth=1, numAdd=1]\n"
 					+ "  Question[name=en.wikipedia.org, type=NS, class=IN]\n"
 					+ "  Response[name=org, ttl=172800, type=NS, class=IN, rname=v0n0.pir-ns.org]\n"
-					+ "  Response[name=v0n0.pir-ns.org, ip=199.19.57.1, type=A, class=IN, ttl=172800]\n";
+					+ "  Response[name=v0n0.pir-ns.org, ttl=172800, type=A, class=IN, ip=199.19.57.1]\n";
 			System.out.println(rmsg.toString());
 			assertEquals(expected, rmsg.toString());
 		}
@@ -194,7 +194,7 @@ class TestZoneFile {
 					+ "  Response[name=<Root>, ttl=86400, type=SOA, class=IN, ns=a.root-servers.net, email=nstld@verisign-grs.com, "
 						+ "serial=2026120902, refresh=1800, retry=900, expire=604800, minttl=86400]\n"
 					+ "  Response[name=<Root>, ttl=518400, type=NS, class=IN, rname=a.root-servers.net]\n"
-					+ "  Response[name=a.root-servers.net, ip=198.41.0.4, type=A, class=IN, ttl=518400]\n";
+					+ "  Response[name=a.root-servers.net, ttl=518400, type=A, class=IN, ip=198.41.0.4]\n";
 
 			assertEquals(expected, rmsg.toString());
 		}
@@ -318,7 +318,7 @@ class TestZoneFile {
 					+ ", flags=0x8000, numQuest=1, numAns=0, numAuth=1, numAdd=1]\n"
 					+ "  Question[name=en.wikipedia.org, type=NS, class=IN]\n"
 					+ "  Response[name=wikipedia.org, ttl=3600, type=NS, class=IN, rname=ns0.wikimedia.org]\n"
-					+ "  Response[name=ns0.wikimedia.org, ip=208.80.154.238, type=A, class=IN, ttl=3600]\n";
+					+ "  Response[name=ns0.wikimedia.org, ttl=3600, type=A, class=IN, ip=208.80.154.238]\n";
 			System.out.println(rmsg.toString());
 			assertEquals(expected, rmsg.toString());
 		}
@@ -430,6 +430,21 @@ class TestZoneFile {
 		}
 
 		@Test
+		void query_dyna_for_en_wikipedia_org() {
+			Question question = new Question(
+					DomainName.fromString(pc, "dyna.wikimedia.org"), 
+					DNSMessage.TYPE_A);
+				
+			var entries = dnsProtocol.zoneTable.getResponses(question);
+			assertEquals(1, entries.size());
+			var entry = entries.get(0);
+			assertEquals("dyna.wikimedia.org", entry.name().toString());
+			assertEquals("185.15.59.224", entry.ip().toString());
+			assertEquals(DNSMessage.TYPE_A, entry.type());
+			assertEquals(DNSMessage.CLASS_IN, entry.cls());
+		}
+
+		@Test
 		void build_response_message_wikipedia_ns() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.buildResponse(qmsg);
@@ -444,7 +459,7 @@ class TestZoneFile {
 					+ ", flags=0x8400, numQuest=1, numAns=0, numAuth=1, numAdd=1]\n"
 					+ "  Question[name=en.wikipedia.org, type=NS, class=IN]\n"
 					+ "  Response[name=wikipedia.org, ttl=3600, type=NS, class=IN, rname=ns0.wikimedia.org]\n"
-					+ "  Response[name=ns0.wikimedia.org, ip=208.80.154.238, type=A, class=IN, ttl=3600]\n";
+					+ "  Response[name=ns0.wikimedia.org, ttl=3600, type=A, class=IN, ip=208.80.154.238]\n";
 			System.out.println(rmsg.toString());
 			assertEquals(expected, rmsg.toString());
 		}
@@ -480,6 +495,25 @@ class TestZoneFile {
 					+ "  Question[name=en.wikipedia.org, type=A, class=IN]\n"
 					+ "  Response[name=en.wikipedia.org, ttl=86400, type=CNAME, class=IN, rname=dyna.wikimedia.org]\n";
 			System.out.println(rmsg.toString());
+			assertEquals(expected, rmsg.toString());
+		}
+
+		@Test
+		void build_response_message_wikipedia_dyna() {
+			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "dyna.wikimedia.org" );
+			var rmsg = dnsProtocol.buildResponse(qmsg);
+			assertNotNull(rmsg);
+			System.out.println(rmsg.toString());
+			assertEquals((short) 0x8400, rmsg.getFlags());
+			assertEquals(1, rmsg.getNumQuestions());
+			assertEquals(1, rmsg.getNumAnswers());
+			assertEquals(0, rmsg.getNumAuthorities());
+			assertEquals(0, rmsg.getNumAdditionals());
+			
+			var expected = "DNSMessage[id=" + Short.toUnsignedInt(rmsg.getId()) 
+					+ ", flags=0x8400, numQuest=1, numAns=1, numAuth=0, numAdd=0]\n"
+					+ "  Question[name=dyna.wikimedia.org, type=A, class=IN]\n"
+					+ "  Response[name=dyna.wikimedia.org, ttl=180, type=A, class=IN, ip=185.15.59.224]\n";
 			assertEquals(expected, rmsg.toString());
 		}
 

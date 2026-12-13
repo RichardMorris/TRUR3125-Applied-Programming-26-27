@@ -100,7 +100,7 @@ class TestDNSMessage {
 		var domain = DomainName.fromString(router,"en.wikipedia.org");
 		var ip = new IPAddress("185.15.59.240");
 		short id = 12345;
-		var msg = DNSMessage.createAResponse(pc,id,domain,ip, true);
+		var msg = DNSMessage.createAResponse(pc,id,domain,ip, (short) 0x8580);
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
@@ -134,7 +134,7 @@ class TestDNSMessage {
 		assertEquals(DNSMessage.CLASS_IN, answer.cls());
 		assertEquals(ip, answer.ip());
 		
-		var ansExpected = "Response[name=" + domain.toString() + ", ip=" + ip.toString() + ", type=A, class=IN, ttl=3600]";
+		var ansExpected = "Response[name=" + domain.toString() + ", ttl=3600, type=A, class=IN, ip=" + ip.toString() + "]";
 		assertEquals(ansExpected, answer.toString());
 		
 		var expected = "DNSMessage[id=" + Short.toUnsignedInt(id) 
@@ -366,7 +366,7 @@ class TestDNSMessage {
 		var authExpected = "Response[name=" + rdomain.toString() + ", ttl=3600, type=NS, class=IN, rname=" + ns1.toString() + "]";
 		assertEquals(authExpected, auth.toString());
 		
-		var addExpected = "Response[name=" + ns1.toString() + ", ip=" + nsip.toString() + ", type=A, class=IN, ttl=3600]";
+		var addExpected = "Response[name=" + ns1.toString() + ", ttl=3600, type=A, class=IN, ip=" + nsip.toString() + "]";
 		assertEquals(addExpected, add.toString());
 
 		
@@ -539,7 +539,7 @@ class TestDNSMessage {
 		var authExpected = "Response[name=" + domain.toString() + ", ttl=518400, type=NS, class=IN, rname=" + ns.toString() + "]";
 		assertEquals(authExpected, auth.toString());
 
-		var addExpected = "Response[name=" + ns.toString() + ", ip=" + nsip.toString() + ", type=A, class=IN, ttl=518400]";
+		var addExpected = "Response[name=" + ns.toString() + ", ttl=518400, type=A, class=IN, ip=" + nsip.toString() + "]";
 		assertEquals(addExpected, add.toString());
 
 		

@@ -151,10 +151,10 @@ public class DNSMessage implements ProtocolContainer {
 
 		@Override
 		public String toString() {
-			return String.format("Response[name=%s, ip=%s, type=%s, class=%s, ttl=%d]", 
-					name.toString(), ip.toString(),
+			return String.format("Response[name=%s, ttl=%d, type=%s, class=%s, ip=%s]", 
+					name.toString(), ttl,
 					typeToString(type), classToString(cls),
-					ttl);
+					ip.toString());
 		}
 
 		@Override
@@ -747,17 +747,26 @@ public class DNSMessage implements ProtocolContainer {
 	 * @param id the message ID
 	 * @param qname the domain name being queried
 	 * @param ip the IP address to respond with
-	 * @param authorative whether the response is authoritative
+	 * @param flags for this response is authoritative
 	 * @return a DNSMessage representing the response
 	 */
 	static DNSMessage createAResponse(ProtocolDevice device, int id, DomainName qname,
-			IPAddress ip, boolean authorative) {
+			IPAddress ip, short flags) {
 		Question question = new Question(qname, TYPE_A, CLASS_IN);
 		Response answer = new ResponseIP(qname, ip, TYPE_A, CLASS_IN, 3600);
-		var flags = (short) 0x8180; // standard query response, no error
-		if(authorative) {
-			flags |= 0x0400; // set authorative bit
-		}
+		return new DNSMessage((short) id, question, answer, flags);
+	}
+
+	/**
+	 * Creates a DNS response message for an A record query.
+	 * @param device the protocol device
+	 * @param id the message ID
+	 * @param flags for this response is authoritative
+	 * @param question the DNS question
+	 * @param answer the DNS answer
+	 * @return a DNSMessage representing the response
+	 */
+	static DNSMessage createAResponse(ProtocolDevice device, int id, short flags, Question question, Response answer) {
 		return new DNSMessage((short) id, question, answer, flags);
 	}
 

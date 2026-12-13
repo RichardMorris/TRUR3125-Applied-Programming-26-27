@@ -17,28 +17,24 @@ import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseSOA;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 
+/**
+ * Represents a DNS zone table, which contains DNS records for a specific domain.
+ */
 public class ZoneTable {
 	public static boolean LOG_MESSAGES = false;
 	
-	ProtocolDevice device;
-	String name;
-
-	public List<DomainName> origins = new ArrayList<>();
-	public FileLoader pageLoader;
-	public List<ZoneEntry> zoneEntries = new ArrayList<>();
-
-	public ZoneTable(ProtocolDevice device, String name) {
-		super();
-		this.device = device;
-		this.name = name;
-	}
-
+	/**
+	 * Represents an entry in the zone table.
+	 */
 	public interface ZoneEntry {
 		DomainName key();
 		Response response();
 	}
 
-	public record NameServerEntry(DomainName host, DomainName ns,	int ttl) 
+	/**
+	 * Represents a Name Server (NS) entry in the zone table.
+	 */
+	record NameServerEntry(DomainName host, DomainName ns,	int ttl) 
 			implements ZoneEntry {
 		@Override
 		public DomainName key() {
@@ -50,6 +46,9 @@ public class ZoneTable {
 		}
 	}
 
+	/**
+	 * Represents a Canonical Name (CNAME) entry in the zone table.
+	 */
 	public record CNameEntry(DomainName host, DomainName cname,	int ttl) 
 		implements ZoneEntry {
 		@Override
@@ -62,6 +61,9 @@ public class ZoneTable {
 		}
 	}
 
+	/**
+	 * Represents an Address (A) entry in the zone table.
+	 */
 	public record ARecordEntry(DomainName host, IPAddress ip, int ttl) 
 			implements ZoneEntry {
 		@Override
@@ -74,6 +76,9 @@ public class ZoneTable {
 		}
 	}
 
+	/**
+	 * Represents a Start of Authority (SOA) entry in the zone table.
+	 */
 	public record SOARecordEntry(DomainName host, int ttl, DomainName ns, DomainName email,
 	int serial, int refresh, int retry, int expire, int minttl) implements ZoneEntry {
 		@Override
@@ -88,8 +93,20 @@ public class ZoneTable {
 		}
 	}
 
+	ProtocolDevice device;
+	String name;
+
+	List<DomainName> origins = new ArrayList<>();
+	FileLoader pageLoader;
+	List<ZoneEntry> zoneEntries = new ArrayList<>();
+
+	ZoneTable(ProtocolDevice device, String name) {
+		super();
+		this.device = device;
+		this.name = name;
+	}
 	
-	public void parseZoneFile(String name) {
+	void parseZoneFile(String name) {
 		InputStream is = pageLoader.loadFile(name);
 		try(var in = new BufferedReader(new InputStreamReader(is)) ) {
 			String line;
@@ -192,7 +209,13 @@ public class ZoneTable {
 		}
 	}
 	
-	public DNSMessage buildResponse(DNSMessage qmsg) {
+	/**
+	 * Builds a DNS response message based on the provided query message.
+	 *
+	 * @param qmsg The DNS query message.
+	 * @return The constructed DNS response message.
+	 */
+	DNSMessage buildResponse(DNSMessage qmsg) {
 		if(qmsg.getQuestions().size() != 1) {
 			Jns3Logger.logError(name, "Only single question queries are supported."+qmsg.toString());
 			return buildErrorResponse(qmsg.getId(), qmsg.getQuestions().getFirst(), DNSMessage.RCODE_NOT_IMP);
@@ -211,10 +234,10 @@ public class ZoneTable {
 		
 		switch(rsp.type()) {
 		case DNSMessage.TYPE_A: {
-			var authorative = isAuthorative(rsp.name());
-			var msg = DNSMessage.createAResponse(device, 
-					qmsg.getId(), question.name(), 
-					rsp.ip(), authorative);
+			var flags = (short) 0x8400; // standard query response, authorative no error
+
+			var msg = DNSMessage.createAResponse(device, qmsg.getId(), flags, question, rsp);
+//					rsp.ip(), flags);
 			if(LOG_MESSAGES)
 				Jns3Logger.logInfo(name, "Building A response for " + question.name());
 			return msg;
@@ -228,8 +251,6 @@ public class ZoneTable {
 			}
 			var r2 = resp2.get(0);
 			var authorative = isAuthorative(rsp.name());
-//			var msg = DNSMessage.createNSResponse(device, qmsg.getId(), 
-//					question, rsp.name(), rsp.rname(), r2.ip(), r2.ttl(), authorative);
 			var msg = DNSMessage.createNSResponse(device, qmsg.getId(), 
 					question, rsp, r2, authorative);
 			return msg;
@@ -296,11 +317,17 @@ public class ZoneTable {
 		return matchingResponses;
 	}
 
-	public List<ZoneEntry> getZoneEntries() {
+	List<ZoneEntry> getZoneEntries() {
 		return zoneEntries;
 	}
 
-	public boolean isAuthorative(DomainName domainName) {
+	/**
+	 * Checks if the given domain name is authoritative for this zone.
+	 *
+	 * @param domainName The domain name to check.
+	 * @return true if the domain name is authoritative, false otherwise.
+	 */
+	boolean isAuthorative(DomainName domainName) {
 		return origins.contains(domainName);
 	}
 }
