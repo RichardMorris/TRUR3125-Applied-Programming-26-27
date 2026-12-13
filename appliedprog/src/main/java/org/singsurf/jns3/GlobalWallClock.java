@@ -14,6 +14,7 @@ import java.util.TreeMap;
 public class GlobalWallClock {
 	public static final int INIT = 0;
 	public static final int RELEASE = 8;
+	public static final int TCP = 4;
 	
 	static GlobalWallClock instance = null;
 	int tickCount = 0;

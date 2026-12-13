@@ -5,8 +5,8 @@ import java.util.Deque;
 import java.util.Random;
 
 import org.singsurf.jns3.GlobalWallClock;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
+import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
 
@@ -86,7 +86,7 @@ public class TransmissionControlBlock implements TickListener {
 		this.nextSeqNum = initialSeqNum+1;
 		this.quartet = quartet;		
 		this.state = State.CLOSED;
-		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.INIT+1, this);
+		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.TCP, this);
 	}
 
 	// Handshake methods
