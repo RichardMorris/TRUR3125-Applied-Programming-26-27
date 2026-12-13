@@ -256,9 +256,15 @@ public class ZoneTable {
 			return msg;
 		}
 		case DNSMessage.TYPE_CNAME: {
+			var q2 = new Question(rsp.rname(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
+			var resp2 = getResponses(q2);
+			if(resp2.size() != 1) {
+				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
+			}
+			var r2 = resp2.get(0);
 			var msg = DNSMessage.createCnameResponse(device, qmsg.getId(),
-					question, rsp.rname(), 
-					rsp.ttl());
+					question, rsp, r2);
 			if(LOG_MESSAGES)
 				Jns3Logger.logInfo(name, "Building CNAME response for " + question.name());
 			return msg;

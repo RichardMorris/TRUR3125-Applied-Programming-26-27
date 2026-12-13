@@ -411,6 +411,19 @@ public class DNSMessage implements ProtocolContainer {
 		this.additionals = new Response[0];
 	}
 
+	public DNSMessage(short id, Question question, Response[] answers, short flags) {
+		this.id = id;
+		this.flags = flags;
+		this.numQuest = 1;
+		this.numAns = (short) answers.length;
+		this.numAuth = 0;
+		this.numAdd = 0;
+		this.questions = new Question[] { question };
+		this.answers = answers;
+		this.authorities = new Response[0];
+		this.additionals = new Response[0];
+	}
+
 	@Override
 	public byte[] getBytes() {
 		byte[][] questBytes = new byte[questions.length][];
@@ -807,6 +820,21 @@ public class DNSMessage implements ProtocolContainer {
 		Response answer = new ResponseName(dname, cname, TYPE_CNAME, CLASS_IN, ttl);
 		
 		return new DNSMessage((short) id, question, answer, (short) 0x8400);
+	}
+
+	/**
+	 * Creates a DNS response message for a CNAME record query with two responses.
+	 * @param device the protocol device
+	 * @param id the message ID
+	 * @param question the DNS question
+	 * @param resp1 the first DNS response
+	 * @param resp2 the second DNS response
+	 * @return a DNSMessage representing the response
+	 */
+	static DNSMessage createCnameResponse(ProtocolDevice device, short id,
+			Question question, Response resp1, Response resp2) {
+		var answers = new Response[] { resp1, resp2 };
+		return new DNSMessage((short) id, question, answers, (short) 0x8400);
 	}
 
 

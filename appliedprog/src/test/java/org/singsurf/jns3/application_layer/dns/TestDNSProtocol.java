@@ -68,7 +68,7 @@ class TestDNSProtocol {
 		GlobalWallClock.advanceBy(1);
 		Jns3Logger.println();
 		item0 = Jns3Logger.getItem(0);
-		item1 = Jns3Logger.getItem(1);
+		item1 = Jns3Logger.getItem(4);
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertEquals("Received A record for en.wikipedia.org: 185.15.59.240", item1.message());
 		
@@ -106,7 +106,7 @@ class TestDNSProtocol {
 		GlobalWallClock.advanceBy(1);
 		Jns3Logger.println();
 		item0 = Jns3Logger.getItem(0);
-		item1 = Jns3Logger.getItem(1);
+		item1 = Jns3Logger.getItem(4);
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertEquals("Received A record for en.wikipedia.org: 185.15.59.240", item1.message());
 		

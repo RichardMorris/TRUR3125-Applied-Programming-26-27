@@ -486,14 +486,15 @@ class TestZoneFile {
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
 			assertEquals(1, rmsg.getNumQuestions());
-			assertEquals(1, rmsg.getNumAnswers());
+			assertEquals(2, rmsg.getNumAnswers());
 			assertEquals(0, rmsg.getNumAuthorities());
 			assertEquals(0, rmsg.getNumAdditionals());
 			
 			var expected = "DNSMessage[id=" + Short.toUnsignedInt(rmsg.getId()) 
-					+ ", flags=0x8400, numQuest=1, numAns=1, numAuth=0, numAdd=0]\n"
+					+ ", flags=0x8400, numQuest=1, numAns=2, numAuth=0, numAdd=0]\n"
 					+ "  Question[name=en.wikipedia.org, type=A, class=IN]\n"
-					+ "  Response[name=en.wikipedia.org, ttl=86400, type=CNAME, class=IN, rname=dyna.wikimedia.org]\n";
+					+ "  Response[name=en.wikipedia.org, ttl=86400, type=CNAME, class=IN, rname=dyna.wikimedia.org]\n"
+					+ "  Response[name=dyna.wikimedia.org, ttl=180, type=A, class=IN, ip=185.15.59.224]\n";
 			System.out.println(rmsg.toString());
 			assertEquals(expected, rmsg.toString());
 		}

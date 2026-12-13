@@ -196,7 +196,7 @@ class TestDNSwithInternet {
 		
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
-		for(int i=0; i< 11; ++i) {
+		for(int i=0; i< 9; ++i) {
 			System.out.println("Tick " + i);
 			GlobalWallClock.advanceBy(1);
 			Jns3Logger.println();
