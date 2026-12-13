@@ -130,7 +130,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			if(answer.type() == DNSMessage.TYPE_A) {
 				var dname = answer.name();
 				var ip = ((ResponseIP) answer).ip();
-				Jns3Logger.logInfo(name, "Received A record for " + dname + ": " + ip);
+				Jns3Logger.logInfo(name, "Adding A record for " + dname + ": " + ip);
 				dnsCache.put(dname, ip);
 			}
 		}
@@ -144,7 +144,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				var cname = ans1.rname();
 				var ip = ((ResponseIP) ans2).ip();
 				Jns3Logger.logInfo(name, "Received CNAME record for " + dname + ": " + cname);
-				Jns3Logger.logInfo(name, "Received A record for " + cname + ": " + ip);
+				Jns3Logger.logInfo(name, "Adding A record for " + dname + ": " + ip);
 				dnsCache.put(dname, ip);
 			}
 		}
