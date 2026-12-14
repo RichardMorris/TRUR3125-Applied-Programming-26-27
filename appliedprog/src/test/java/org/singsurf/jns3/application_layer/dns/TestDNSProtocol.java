@@ -63,7 +63,7 @@ class TestDNSProtocol {
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertEquals(item0.message(),item1.message());
 				
-		assertEquals(1, router.getDNSProtocol().responses.size());
+		assertEquals(0, router.getDNSProtocol().responses.size());
 		Jns3Logger.clearLog();
 		GlobalWallClock.advanceBy(1);
 		Jns3Logger.println();

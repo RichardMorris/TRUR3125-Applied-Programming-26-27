@@ -47,6 +47,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	Map<DomainName, IPAddress> dnsCache = new HashMap<>();
 	Map<Short, Short> pendingQueries = new HashMap<>();
 	
+	List<DNSMessage> questions = new ArrayList<>();
 	List<DNSMessage> responses = new ArrayList<>();
 
 	ZoneTable zoneTable;
@@ -111,6 +112,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 					Jns3Logger.logRec(name, dnsMessage.summary());
 					processResponse(dnsMessage);
 					toRemove.add(ent.getKey());
+					responses.add(dnsMessage);
 				}
 			}
 		}
@@ -185,6 +187,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		var id = dnsMessage.getId();
 		var sockQ = sockets.get(id);
 		if(sockQ != null) {
+			responses.add(dnsMessage);
 			if(type == Type.RESOLVER) {
 				resolveResponse(dnsMessage, sockQ);
 			} else {
@@ -195,6 +198,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			return;
 		}
 		var queries = dnsMessage.getQuestions();
+		questions.add(dnsMessage);
 		for(var query: queries) {
 			Jns3Logger.logInfo(name, query.toString());
 			var dname = query.name();
@@ -229,7 +233,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		UDPDatagram datagram = new UDPDatagram(
 				DNS_PORT, quartet.localPort(), rmsg.getBytes(), pseudo);
 
-		responses.add(rmsg);
 		Jns3Logger.logSend(name, rmsg.summary());
 		listenerSocket.send(datagram);
 	
@@ -251,7 +254,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		UDPDatagram datagram = new UDPDatagram(
 				DNS_PORT, quartet.localPort(), message.getBytes(), pseudo);
 
-		responses.add(message);
 		Jns3Logger.logSend(name, message.summary());
 		listenerSocket.send(datagram);
 	}
@@ -270,7 +272,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		UDPDatagram datagram = new UDPDatagram(
 				DNS_PORT, quartet.localPort(), message.getBytes(), pseudo);
 
-		responses.add(message);
 		Jns3Logger.logSend(name, message.summary());
 		listenerSocket.send(datagram);
 	}
