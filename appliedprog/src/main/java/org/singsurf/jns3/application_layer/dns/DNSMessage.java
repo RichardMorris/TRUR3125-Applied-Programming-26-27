@@ -64,7 +64,7 @@ public class DNSMessage implements ProtocolContainer {
 		}
 		
 		public String summary() {
-			return String.format("%s %s", name.toString(), typeToString(type));
+			return String.format("%s %s", typeToString(type), name.toString());
 		}
 	}
 	

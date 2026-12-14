@@ -227,6 +227,39 @@ class TestDNSwithInternet {
 		assertEquals(1, wikiNameServer.getUDPProtocol().getBindings().size());
 		assertEquals(0, wikiNameServer.getDNSProtocol().sockets.size());
 			
+		System.out.println("PC responses:");
+		for(var msg: pc1.getDNSProtocol().responses) {
+			System.out.println(msg.summary());
+		}
+		System.out.println("HR questions:");
+		for(var msg: router.getDNSProtocol().questions) {
+			System.out.println(msg.summary());
+		}
+		System.out.println("HR responses:");
+		for(var msg: router.getDNSProtocol().responses) {
+			System.out.println(msg.summary());
+		}
+		System.out.println("ISP questions:");
+		for(var msg: isp.getDNSProtocol().questions) {
+			System.out.println(msg.summary());
+		}
+		System.out.println("ISP responses:");
+		for(var msg: isp.getDNSProtocol().responses) {
+			System.out.println(msg.summary());
+		}
+		System.out.println("Root NS questions:");
+		for(var msg: rootNameServer.getDNSProtocol().questions) {
+			System.out.println(msg.summary());
+		}
+		System.out.println("Org NS questions:");
+		for(var msg: orgNameServer.getDNSProtocol().questions) {
+			System.out.println(msg.summary());
+		}
+		System.out.println("Wiki NS questions:");
+		for(var msg: wikiNameServer.getDNSProtocol().questions) {
+			System.out.println(msg.summary());
+		}
+
 	}
 
 	@Test
