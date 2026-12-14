@@ -1,5 +1,6 @@
 package org.singsurf.jns3.network_layer;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -57,6 +58,15 @@ class TestSubnetMask {
 		assertTrue(mask.matches(router, host2));
 		assertTrue(mask.matches(router, host3));
 		assertFalse(mask.matches(router, externalHost));
+	}
+
+	@Test
+	void calc_broadcast() {
+		var prefix = new IPAddress("192.168.1.5");
+		var mask = new SubnetMask("255.255.255.0");
+
+		IPAddress broadcast = mask.calcBroadcastAddress(prefix);
+		assertEquals("192.168.1.255", broadcast.toString());
 	}
 
 }
