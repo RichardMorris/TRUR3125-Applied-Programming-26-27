@@ -53,7 +53,8 @@ public class PC extends ProtocolDevice {
 	
     @Override
     public String toString() {
-        return "PC\t" + getName() + "\t" + getMACAddress() + "\t" + getIPAddress();
+        return "PC\t" + getName() + "\t" + getMACAddress() + "\t" + getIPAddress()
+        	+ "\t" + getSubnetMask() + "\t" + getDefaultGateway();
     }
 
     // Setters and Getters for various components

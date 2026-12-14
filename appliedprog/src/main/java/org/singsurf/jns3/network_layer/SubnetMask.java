@@ -37,4 +37,15 @@ public class SubnetMask extends IPAddress {
 		}
 		return true;
 	}
+	
+	public IPAddress calcBroadcastAddress(IPAddress prefix) {
+		byte[] prefixBytes = prefix.getBytes();
+		byte[] maskBytes = getBytes();
+		byte[] broadcastBytes = new byte[4];
+		for (int i = 0; i < 4; i++) {
+			broadcastBytes[i] = (byte) (prefixBytes[i] | (byte) ~maskBytes[i]);
+		}
+		return new IPAddress(broadcastBytes);
+	}
+
 }

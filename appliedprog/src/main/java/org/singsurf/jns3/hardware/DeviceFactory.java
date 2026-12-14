@@ -224,105 +224,105 @@ public class DeviceFactory {
         udp.register(dnsProtocol);
         router.addProtocol(dnsProtocol);
 
-		router.setMulticastAddress(new IPAddress("192.168.1.255"));
 		router.setSubnetMask(new SubnetMask("255.255.255.0"));
+		router.setMulticastAddress(router.getSubnetMask().calcBroadcastAddress(router.getIPAddress()));
 
 		return router;
     }
 
     public ISP createISP(String name, IPAddress ipAddress, IPPrefix prefix) {
-    	ISP router = new ISP(name, 
+    	ISP isp = new ISP(name, 
 				DeviceFactory.getInstance().createMACAddress(),
 				ipAddress, prefix, 10);
-    	router.setDnsServer(router.getIPAddress());
+    	isp.setDnsServer(isp.getIPAddress());
 
-		var phys = new PhysicalProtocol(router);
-		router.addProtocol(phys);
+		var phys = new PhysicalProtocol(isp);
+		isp.addProtocol(phys);
 		
-		var eth = new EthernetProtocol(router);
-		router.addProtocol(eth);
+		var eth = new EthernetProtocol(isp);
+		isp.addProtocol(eth);
 		phys.register(eth);
 		
-		var arpProtocol= new ARPProtocol(router,true);
-		router.addProtocol(arpProtocol);
-		eth.register(arpProtocol);
+		var arpProtocol= new ARPProtocol(isp,true);
+		isp.addProtocol(arpProtocol);
+//		eth.register(arpProtocol);
 		
-		var ipProtocol = new IPProtocol(router,true);
-		router.addProtocol(ipProtocol);
+		var ipProtocol = new IPProtocol(isp,true);
+		isp.addProtocol(ipProtocol);
 		eth.register(ipProtocol);
 
-		var routingProtocol = new RoutingProtocol(router);
-		router.addProtocol(routingProtocol);
+		var routingProtocol = new RoutingProtocol(isp);
+		isp.addProtocol(routingProtocol);
 		ipProtocol.register(routingProtocol);
 		
-		var imcp = new ICMPProtocol(router);
+		var imcp = new ICMPProtocol(isp);
 		ipProtocol.register(imcp);
-		router.addProtocol(imcp);
+		isp.addProtocol(imcp);
 		
-		var udp = new UDPProtocol(router);
+		var udp = new UDPProtocol(isp);
 		ipProtocol.register(udp);
-		router.addProtocol(udp);
+		isp.addProtocol(udp);
 		
-		var dhcp = new DHCPProtocol(router,true);
+		var dhcp = new DHCPProtocol(isp,true);
 		udp.register(dhcp);
-		router.addProtocol(dhcp);
+		isp.addProtocol(dhcp);
 
-        DNSProtocol dnsProtocol = new DNSProtocol(router, DNSProtocol.Type.RESOLVER);
-        udp.register(dnsProtocol);
-        router.addProtocol(dnsProtocol);
+        var dns = new DNSProtocol(isp, DNSProtocol.Type.RESOLVER);
+        udp.register(dns);
+        isp.addProtocol(dns);
 
-		router.setMulticastAddress(new IPAddress("192.168.1.255"));
-		router.setSubnetMask(new SubnetMask("255.255.255.0"));
+		isp.setSubnetMask(new SubnetMask("255.255.255.0"));
+//		isp.setMulticastAddress(isp.getSubnetMask().calcBroadcastAddress(isp.getIPAddress()));
 
-		return router;
+		return isp;
     }
 
     public NameServer createNameServer(String name, IPAddress ip) {
         // boot logic for the PC
     	var mac = DeviceFactory.getInstance().createMACAddress();
-        var pc = new NameServer(name, mac, ip);
+        var ns = new NameServer(name, mac, ip);
 
-        var physicalProtocol = new PhysicalProtocol(pc);
-        pc.addProtocol(physicalProtocol);
+        var physicalProtocol = new PhysicalProtocol(ns);
+        ns.addProtocol(physicalProtocol);
 
-        EthernetProtocol ethernetProtocol = new EthernetProtocol(pc);
-        pc.addProtocol(ethernetProtocol);
+        EthernetProtocol ethernetProtocol = new EthernetProtocol(ns);
+        ns.addProtocol(ethernetProtocol);
         physicalProtocol.register(ethernetProtocol);
         
-        ARPProtocol arpProtocol = new ARPProtocol(pc,false);
-        pc.addProtocol(arpProtocol);
-        ethernetProtocol.register(arpProtocol);
+        ARPProtocol arpProtocol = new ARPProtocol(ns,false);
+        ns.addProtocol(arpProtocol);
+//        ethernetProtocol.register(arpProtocol);
 
-        IPProtocol ipProtocol = new IPProtocol(pc,false);
-        pc.addProtocol(ipProtocol);
+        IPProtocol ipProtocol = new IPProtocol(ns,false);
+        ns.addProtocol(ipProtocol);
         ethernetProtocol.register(ipProtocol);
 
-        ICMPProtocol icmpProtocol = new ICMPProtocol(pc);
+        ICMPProtocol icmpProtocol = new ICMPProtocol(ns);
         ipProtocol.register(icmpProtocol);
-        pc.addProtocol(icmpProtocol);
+        ns.addProtocol(icmpProtocol);
         		
-        UDPProtocol udpProtocol = new UDPProtocol(pc);
+        UDPProtocol udpProtocol = new UDPProtocol(ns);
         ipProtocol.register(udpProtocol);
-        pc.addProtocol(udpProtocol);
+        ns.addProtocol(udpProtocol);
 
-        DHCPProtocol dhcpProtocol = new DHCPProtocol(pc, false);
-		udpProtocol.register(dhcpProtocol);
-        pc.addProtocol(dhcpProtocol);
+//        DHCPProtocol dhcpProtocol = new DHCPProtocol(ns, false);
+//		udpProtocol.register(dhcpProtocol);
+//        ns.addProtocol(dhcpProtocol);
         
-        DNSProtocol dnsProtocol = new DNSProtocol(pc, DNSProtocol.Type.NAME_SERVER);
+        DNSProtocol dnsProtocol = new DNSProtocol(ns, DNSProtocol.Type.NAME_SERVER);
         udpProtocol.register(dnsProtocol);
-        pc.addProtocol(dnsProtocol);
+        ns.addProtocol(dnsProtocol);
 
-        TCPProtocol tcpProtocol = new TCPProtocol(pc);
+        TCPProtocol tcpProtocol = new TCPProtocol(ns);
         ipProtocol.register(tcpProtocol);
-        pc.addProtocol(tcpProtocol);
+        ns.addProtocol(tcpProtocol);
 
         //        ipProtocol.finalise();
         ethernetProtocol.finalise();
 
-		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
-		pc.setSubnetMask(new SubnetMask(IPProtocol.ANY_ADDRESS));
-        return pc;
+//		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
+		ns.setSubnetMask(new SubnetMask(IPProtocol.ANY_ADDRESS));
+        return ns;
     }
 
     public TheInternet createTheInternet(String name) {
@@ -364,8 +364,7 @@ public class DeviceFactory {
 	
 		ipProtocol.finalise();
 
-		internet.setMulticastAddress(new IPAddress("192.168.1.255"));
-//		internet.setSubnetMask(new SubnetMask("255.255.255.255"));
+//		internet.setMulticastAddress(new IPAddress("192.168.1.255"));
 		internet.setSubnetMask(new SubnetMask("0.0.0.0"));
 
 		return internet;
