@@ -123,12 +123,13 @@ class TestDNSwithInternet {
 
 	@Test
 	public void can_ping_the_internet() throws IOException {
-		Jns3Logger.println();
 		System.out.println(theInternet);
 		System.out.println(isp);
 		System.out.println(router);
 		System.out.println(pc1);
+		System.out.println();
 
+		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		Jns3Logger.startCapture();
 		pc1.getICMPProtocol().sendPingRequest(theInternet.getIPAddress(), 64);
@@ -210,6 +211,22 @@ class TestDNSwithInternet {
 		var ip2 = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "en.wikipedia.org"));
 		assertEquals("185.15.59.224", ip2.toString());
 		assertTrue(Jns3Logger.isErrorFree());
+		
+		// Now ensure all sockets have been closed
+		assertEquals(1, pc1.getUDPProtocol().getBindings().size());
+		assertEquals(0, pc1.getDNSProtocol().sockets.size());
+		assertEquals(2, router.getUDPProtocol().getBindings().size());
+		assertEquals(0, router.getDNSProtocol().sockets.size());
+		assertEquals(2, isp.getUDPProtocol().getBindings().size());
+		assertEquals(0, isp.getDNSProtocol().sockets.size());
+		assertEquals(0, theInternet.getUDPProtocol().getBindings().size());
+		assertEquals(1, rootNameServer.getUDPProtocol().getBindings().size());
+		assertEquals(0, rootNameServer.getDNSProtocol().sockets.size());
+		assertEquals(1, orgNameServer.getUDPProtocol().getBindings().size());
+		assertEquals(0, orgNameServer.getDNSProtocol().sockets.size());
+		assertEquals(1, wikiNameServer.getUDPProtocol().getBindings().size());
+		assertEquals(0, wikiNameServer.getDNSProtocol().sockets.size());
+			
 	}
 
 	@Test

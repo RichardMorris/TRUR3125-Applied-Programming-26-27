@@ -24,7 +24,7 @@ public interface ProtocolSocket<T> {
 	void receive(T datagram);
 
 	/**
-	 * Binds the socket to a specific IP address and port number.
+	 * Binds the socket to a specific local IP address and port number.
 	 * @param address
 	 * @param port
 	 */

@@ -2,6 +2,8 @@ package org.singsurf.jns3.transport_layer.udp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.LowerAdapter;
@@ -96,6 +98,10 @@ public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 
 	public void bind(ProtocolSocket<UDPDatagram> socket) {
 		udpController.bind(socket);
+	}
+
+	public Map<Short, Set<DatagramSocket>> getBindings() {
+		return udpController.bindings;
 	}
 
 

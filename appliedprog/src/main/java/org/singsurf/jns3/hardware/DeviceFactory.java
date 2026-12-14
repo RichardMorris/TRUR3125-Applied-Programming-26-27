@@ -306,7 +306,7 @@ public class DeviceFactory {
         ns.addProtocol(udpProtocol);
 
 //        DHCPProtocol dhcpProtocol = new DHCPProtocol(ns, false);
-//		udpProtocol.register(dhcpProtocol);
+//		  udpProtocol.register(dhcpProtocol);
 //        ns.addProtocol(dhcpProtocol);
         
         DNSProtocol dnsProtocol = new DNSProtocol(ns, DNSProtocol.Type.NAME_SERVER);
@@ -358,9 +358,9 @@ public class DeviceFactory {
 		ipProtocol.register(udp);
 		internet.addProtocol(udp);
 		
-		var dhcp = new DHCPProtocol(internet,true);
-		udp.register(dhcp);
-		internet.addProtocol(dhcp);
+//		var dhcp = new DHCPProtocol(internet,true);
+//		udp.register(dhcp);
+//		internet.addProtocol(dhcp);
 	
 		ipProtocol.finalise();
 

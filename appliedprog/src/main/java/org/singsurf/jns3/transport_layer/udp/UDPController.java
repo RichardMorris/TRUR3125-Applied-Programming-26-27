@@ -137,7 +137,10 @@ public class UDPController implements PacketHandler {
 		var table = bindings.get(datagramSocket.getLocalPort());
 		if(table != null) {
 			table.remove(datagramSocket);
-		}		
+		}
+		if(table != null && table.isEmpty()) {
+			bindings.remove(datagramSocket.getLocalPort());
+		}
 	}
 
 	@Override

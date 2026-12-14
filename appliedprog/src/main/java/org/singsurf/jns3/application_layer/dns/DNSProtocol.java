@@ -101,17 +101,22 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	
 	@Override
 	public void onTick() {
-		for(var sockQ: sockets.values()) {
-			var socket = sockQ.socket();
+		List<Short> toRemove = new ArrayList<>();
+		for(var ent: sockets.entrySet()) {
+			var socket = ent.getValue().socket();
 			if(!socket.isEmpty()) {
 				var datagram = socket.poll();
-				var dnsMessage = DNSMessage.fromBytes(device,datagram.getContents());
-
 				if(datagram != null) {
+					var dnsMessage = DNSMessage.fromBytes(device,datagram.getContents());
 					Jns3Logger.logRec(name, dnsMessage.summary());
 					processResponse(dnsMessage);
+					toRemove.add(ent.getKey());
 				}
 			}
+		}
+		for(var id: toRemove) {
+			var sq = sockets.remove(id);
+			sq.socket().close();
 		}
 	}
 
@@ -185,6 +190,8 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			} else {
 				forwardResponse(dnsMessage, sockQ);
 			}
+			sockets.remove(id);
+			sockQ.socket().close();
 			return;
 		}
 		var queries = dnsMessage.getQuestions();
