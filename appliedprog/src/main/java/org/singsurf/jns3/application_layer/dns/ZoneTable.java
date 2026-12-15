@@ -11,8 +11,6 @@ import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Response;
-import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
-import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseName;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseSOA;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
@@ -20,85 +18,15 @@ import org.singsurf.jns3.network_layer.IPAddress;
 /**
  * Represents a DNS zone table, which contains DNS records for a specific domain.
  */
-public class ZoneTable {
+class ZoneTable {
 	public static boolean LOG_MESSAGES = false;
 	
-	/**
-	 * Represents an entry in the zone table.
-	 */
-	public interface ZoneEntry {
-		DomainName key();
-		Response response();
-	}
-
-	/**
-	 * Represents a Name Server (NS) entry in the zone table.
-	 */
-	record NameServerEntry(DomainName host, DomainName ns,	int ttl) 
-			implements ZoneEntry {
-		@Override
-		public DomainName key() {
-			return host;
-		}
-		@Override
-		public Response response() {
-			return new ResponseName(host, ns, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, ttl);
-		}
-	}
-
-	/**
-	 * Represents a Canonical Name (CNAME) entry in the zone table.
-	 */
-	public record CNameEntry(DomainName host, DomainName cname,	int ttl) 
-		implements ZoneEntry {
-		@Override
-		public DomainName key() {
-			return host;
-		}
-		@Override
-		public Response response() {
-			return new ResponseName(host, cname, DNSMessage.TYPE_CNAME, DNSMessage.CLASS_IN, ttl);
-		}
-	}
-
-	/**
-	 * Represents an Address (A) entry in the zone table.
-	 */
-	public record ARecordEntry(DomainName host, IPAddress ip, int ttl) 
-			implements ZoneEntry {
-		@Override
-		public DomainName key() {
-			return host;
-		}
-		@Override
-		public Response response() {
-			return new ResponseIP(host, ip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, ttl);
-		}
-	}
-
-	/**
-	 * Represents a Start of Authority (SOA) entry in the zone table.
-	 */
-	public record SOARecordEntry(DomainName host, int ttl, DomainName ns, DomainName email,
-	int serial, int refresh, int retry, int expire, int minttl) implements ZoneEntry {
-		@Override
-		public DomainName key() {
-			return host;
-		}
-
-		@Override
-		public Response response() {
-			return new ResponseSOA(host, ttl, ns, email,
-					serial, refresh, retry, expire, minttl);
-		}
-	}
-
 	ProtocolDevice device;
 	String name;
 
 	List<DomainName> origins = new ArrayList<>();
 	FileLoader pageLoader;
-	List<ZoneEntry> zoneEntries = new ArrayList<>();
+	List<Response> zoneEntries = new ArrayList<>();
 
 	ZoneTable(ProtocolDevice device, String name) {
 		super();
@@ -154,8 +82,8 @@ public class ZoneTable {
 							return;
 						}
 						var ip = new IPAddress(parts[4]);
-						var aEntry = new ARecordEntry(dname, ip, ttl);
-						zoneEntries.add(aEntry);
+						var arec = new DNSMessage.ResponseIP(dname, ip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, ttl);
+						zoneEntries.add(arec);
 						if(LOG_MESSAGES)
 							Jns3Logger.logInfo(name, "Loaded A record: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
 						break;
@@ -165,8 +93,8 @@ public class ZoneTable {
 							return;
 						}
 						var ns = DomainName.fromDotString(device, parts[4]);
-						var nsEntry = new NameServerEntry(dname, ns, ttl);
-						zoneEntries.add(nsEntry);
+						var nrec = new DNSMessage.ResponseName(dname, ns, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, ttl);
+						zoneEntries.add(nrec);
 						if(LOG_MESSAGES)
 							Jns3Logger.logInfo(name, "Loaded NS record: " + dname + " -> " + ns );
 						break;
@@ -176,8 +104,8 @@ public class ZoneTable {
 						return;
 					}
 					var cname = DomainName.fromDotString(device, parts[4]);
-					var cnameEntry = new CNameEntry(dname, cname, ttl);
-					zoneEntries.add(cnameEntry);
+					var crec = new DNSMessage.ResponseName(dname, cname, DNSMessage.TYPE_CNAME, DNSMessage.CLASS_IN, ttl);
+					zoneEntries.add(crec);
 					if(LOG_MESSAGES)
 						Jns3Logger.logInfo(name, "Loaded CNAME record: " + dname + " -> " + cname );
 					break;
@@ -194,8 +122,8 @@ public class ZoneTable {
 					int retry = Integer.valueOf(parts[8]);
 					int expire = Integer.valueOf(parts[9]);
 					int minttl = Integer.valueOf(parts[10]);
-					var soaEntry = new SOARecordEntry(dname, ttl, soans, email, serial, refresh, retry, expire, minttl);
-					zoneEntries.add(soaEntry);
+					var soaRec = new DNSMessage.ResponseSOA(dname, ttl, soans, email, serial, refresh, retry, expire, minttl);
+					zoneEntries.add(soaRec);
 					if(LOG_MESSAGES)
 						Jns3Logger.logInfo(name, line);
 					break;
@@ -296,7 +224,7 @@ public class ZoneTable {
 	}
 
 	DNSMessage buildErrorResponse(short id, Question question, short rcode) {
-		var soa = (ResponseSOA) zoneEntries.getFirst().response();
+		var soa = (ResponseSOA) zoneEntries.getFirst();
 		var msg = DNSMessage.createErrorResponse(device, id, question, rcode, soa);
 		return msg;
 	}
@@ -305,8 +233,8 @@ public class ZoneTable {
 		var qname = question.name();
 		List<Response> matchingResponses = new ArrayList<>();
 		for(var entry: zoneEntries) {
-			if(entry.key().matchTail(qname)) {
-				var response = entry.response();
+			if(entry.name().matchTail(qname)) {
+				var response = entry;
 				if(response.type() == question.type()
 					|| (response.type() == DNSMessage.TYPE_CNAME
 						&& question.type() == DNSMessage.TYPE_A) ) {
@@ -323,7 +251,7 @@ public class ZoneTable {
 		return matchingResponses;
 	}
 
-	List<ZoneEntry> getZoneEntries() {
+	List<Response> getZoneEntries() {
 		return zoneEntries;
 	}
 

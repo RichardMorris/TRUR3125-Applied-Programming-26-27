@@ -13,7 +13,6 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
  */
 public class DomainName {
 	String name;
-	ProtocolDevice device;
 	List<DNSLabel> labels = new ArrayList<>();
 	static Pattern pattern = Pattern.compile(
 			"[a-zA-Z]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
@@ -35,7 +34,7 @@ public class DomainName {
 	 * Returns the list of labels that make up this domain name.
 	 * @return List of DNSLabel objects.
 	 */
-	List<DNSLabel> getLabels() {
+	public List<DNSLabel> getLabels() {
 		return labels;
 	}
 	
@@ -43,7 +42,7 @@ public class DomainName {
 	 * Returns the number of labels in this domain name.
 	 * @return Number of labels.
 	 */
-	int numLabels() {
+	public int numLabels() {
 		return labels.size();
 	}
 	
@@ -199,10 +198,24 @@ public class DomainName {
 		return fromString(device, nameBuilder.toString());
 	}
 	
+	/**
+	 * Create the empty name.
+	 * Use in the root domain file.
+	 * @return
+	 */
+	
 	static DomainName emptyName() {
 		return new DomainName();
 	}
 
+	/**
+	 * Build a domain name from a string ending in a full stop.
+	 * Eg {@code a.root-servers.net.}, {@code org.} or {@code .}.
+	 * These are used in zone files.  
+	 * @param dev
+	 * @param string
+	 * @return
+	 */
 	static DomainName fromDotString(ProtocolDevice dev, String string) {
 		if(string == null || string.isEmpty()) {
 			Jns3Logger.logError(dev.getName(), "Domain name is null or empty");

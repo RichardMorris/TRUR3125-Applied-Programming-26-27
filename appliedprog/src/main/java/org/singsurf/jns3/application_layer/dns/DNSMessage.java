@@ -177,8 +177,43 @@ public class DNSMessage implements ProtocolContainer {
 		public byte[] rdata() {
 			return ip.getBytes();
 		}
+	}
 
+	/**
+	 * Represents a DNS response for NS and CNAME records.
+	 */
+	public record ResponseName(DomainName name, DomainName rname, short type, short cls, int ttl) implements Response {
 
+		@Override
+		public String toString() {
+			return String.format("Response[name=%s, ttl=%d, type=%s, class=%s, rname=%s]", 
+					name.toString(), ttl,
+					typeToString(type), classToString(cls),
+					rname.toString());
+		}
+
+		@Override
+		public String summary() {
+			return String.format("%s %s %s", 
+					name.toString(),
+					typeToString(type),
+					rname.toString());
+		}
+
+		@Override
+		public IPAddress ip() {
+			return null;
+		}
+
+		@Override
+		public int rdlength() {
+			return rname.toBytes().length;
+		}
+
+		@Override
+		public byte[] rdata() {
+			return rname.toBytes();
+		}
 	}
 
 	/**
@@ -264,44 +299,6 @@ public class DNSMessage implements ProtocolContainer {
 		}
 	}
 	
-	/**
-	 * Represents a DNS response for NS and CNAME records.
-	 */
-	public record ResponseName(DomainName name, DomainName rname, short type, short cls, int ttl) implements Response {
-
-		@Override
-		public String toString() {
-			return String.format("Response[name=%s, ttl=%d, type=%s, class=%s, rname=%s]", 
-					name.toString(), ttl,
-					typeToString(type), classToString(cls),
-					rname.toString());
-		}
-
-		@Override
-		public String summary() {
-			return String.format("%s %s %s", 
-					name.toString(),
-					typeToString(type),
-					rname.toString());
-		}
-
-		@Override
-		public IPAddress ip() {
-			return null;
-		}
-
-		@Override
-		public int rdlength() {
-			return rname.toBytes().length;
-		}
-
-		@Override
-		public byte[] rdata() {
-			return rname.toBytes();
-		}
-
-
-	}
 
 	/**
 	 * Constructs a DNS message with a single question.
