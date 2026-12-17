@@ -72,6 +72,44 @@ The definition of done is updated to reflect #31 it now requires
 * Links to RFC's should be included.
 * JavaDoc should complete without error.
 
+The original definition of done was implicitly defined but not explicitly stated. 
+
+The full DoD is now
+
+1. For a commit to the local repo
+
+    * All tests must pass
+
+2. For a commit to the remote repository
+
+    * A feature must be mostly complete
+    * There should be tests matching acceptance criteria
+
+3. For the end of a week/sprint
+
+    * All tests pass
+    * The's Weeks documentation is complete
+      * Has a User Story
+      * Has an acceptance criteria
+      * Has a specification section
+      * Has design notes or comments on week
+      * If necessary has a packet layout diagram
+      * Has a class diagram with new classes introduced this week.
+      * No markdown/spelling warnings
+      * A reference section
+    * Main readme has a link to this week.
+    * Coverage report is run
+      * Unused methods reviewed and removed
+        * Simple getters excluded
+        * Error reporting code are excluded
+      * Coverage in the 90+ % range.
+      * JavaDoc is added for each new class
+        * Public and protected methods should have JavaDoc
+        * Simple getters need not have JavaDoc
+        * The @since tag should be used.
+        * Links to RFC's should be included.
+      * JavaDoc should complete without error.
+
 ## Design Notes
 
 In [Week 3](Week3.md) the internet was represented as a tree of nodes, and we have not seen much evidence of trees since then. However there is a inherent tree structure in which containers encapsulate other containers. Some expected future packet types are included.
