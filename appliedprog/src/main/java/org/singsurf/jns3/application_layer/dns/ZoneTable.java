@@ -34,6 +34,10 @@ class ZoneTable {
 		this.name = name;
 	}
 	
+	/**
+	 * Load the file with a given name from a page loader and parse its contents.
+	 * @param name
+	 */
 	void parseZoneFile(String name) {
 		InputStream is = pageLoader.loadFile(name);
 		try(var in = new BufferedReader(new InputStreamReader(is)) ) {
@@ -165,7 +169,6 @@ class ZoneTable {
 			var flags = (short) 0x8400; // standard query response, authorative no error
 
 			var msg = DNSMessage.createAResponse(device, qmsg.getId(), flags, question, rsp);
-//					rsp.ip(), flags);
 			if(LOG_MESSAGES)
 				Jns3Logger.logInfo(name, "Building A response for " + question.name());
 			return msg;
@@ -229,16 +232,23 @@ class ZoneTable {
 		return msg;
 	}
 
+	/**
+	 * Find the responses matching a question.
+	 * First find entries that match the tail of the question.
+	 * Then filter so only the most restrictive entry matches.
+	 * @param question
+	 * @return
+	 */
 	List<Response> getResponses(Question question) {
 		var qname = question.name();
 		List<Response> matchingResponses = new ArrayList<>();
 		for(var entry: zoneEntries) {
 			if(entry.name().matchTail(qname)) {
-				var response = entry;
-				if(response.type() == question.type()
-					|| (response.type() == DNSMessage.TYPE_CNAME
-						&& question.type() == DNSMessage.TYPE_A) ) {
-					matchingResponses.add(response);
+				if(entry.type() == question.type()
+					|| (question.type() == DNSMessage.TYPE_A
+						&& entry.type() == DNSMessage.TYPE_CNAME
+						) ) {
+					matchingResponses.add(entry);
 				}
 			}
 		}
