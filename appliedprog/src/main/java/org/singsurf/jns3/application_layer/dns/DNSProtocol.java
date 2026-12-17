@@ -14,7 +14,6 @@ import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
-import org.singsurf.jns3.generic_protocol.visitors.ToStringVisitor;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.hardware.RoutingDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
@@ -44,28 +43,24 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	String name;
 	ProtocolDevice device;
 
-	Map<DomainName, IPAddress> dnsCache = new HashMap<>();
-	Map<Short, Short> pendingQueries = new HashMap<>();
+	IPAddress rootNameServer;
+	ZoneTable zoneTable;
 	
+	Map<DomainName, IPAddress> dnsCache = new HashMap<>();
 	List<DNSMessage> questions = new ArrayList<>();
 	List<DNSMessage> responses = new ArrayList<>();
+	Map<Short, Short> pendingQueries = new HashMap<>();
 
-	ZoneTable zoneTable;
-		
-	SocketFactory<UDPDatagram> factory;
 
-	Map<Short,SockQuartet> sockets = new HashMap<>();
 	DatagramSocket listenerSocket;
-	ToStringVisitor toStringVisitor;
-	IPAddress rootNameServer;
-	
+	Map<Short,SockQuartet> sockets = new HashMap<>();
+	SocketFactory<UDPDatagram> factory;
 	
 	public DNSProtocol(ProtocolDevice device, Type type) {
 		this.device = device;
 		this.type = type;
 		this.name = device.getName() + "-DNS";
 		zoneTable = new ZoneTable(device, name);
-		toStringVisitor = new ToStringVisitor(device);
 		if(type == Type.CLIENT) {
 			GlobalWallClock.getInstance().addTickListener(this);
 		}
@@ -389,7 +384,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	}
 
 	
-	Short getOriginator(short id) {
+	private Short getOriginator(short id) {
 		var origId = pendingQueries.get(id);
 		if(origId == null) {
 			return id;
@@ -397,7 +392,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		return getOriginator(origId);
 	}
 
-	public IPAddress getAddressByName(String key) {
+	public IPAddress getCacheAddressByName(String key) {
 		return dnsCache.get(DomainName.fromString(device, key));
 	}
 
@@ -425,10 +420,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		return name;
 	}
 
-	public FileLoader getPageLoader() {
-		return zoneTable.pageLoader;
-	}
-
 	public void setPageLoader(FileLoader pageLoader) {
 		this.zoneTable.pageLoader = pageLoader;
 	}
@@ -437,7 +428,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		zoneTable.parseZoneFile(string);
 	}
 
-	public DNSMessage buildResponse(DNSMessage qmsg) {
+	DNSMessage buildResponse(DNSMessage qmsg) {
 		return zoneTable.buildResponse(qmsg);
 	}
 

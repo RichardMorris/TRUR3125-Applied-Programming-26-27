@@ -73,7 +73,7 @@ class TestDNSProtocol {
 		assertEquals("Adding A record for en.wikipedia.org: 185.15.59.240", item1.message());
 		
 		assertEquals(1, dnsProtocol.dnsCache.size());
-		var ip = dnsProtocol.getAddressByName(domainStr);
+		var ip = dnsProtocol.getCacheAddressByName(domainStr);
 		assertNotNull(ip);
 		assertEquals("185.15.59.240", ip.toString());
 
@@ -111,7 +111,7 @@ class TestDNSProtocol {
 		assertEquals("Adding A record for en.wikipedia.org: 185.15.59.240", item1.message());
 		
 		assertEquals(1, dnsProtocol.dnsCache.size());
-		var ip = dnsProtocol.getAddressByName(domainStr);
+		var ip = dnsProtocol.getCacheAddressByName(domainStr);
 		assertNotNull(ip);
 		assertEquals("185.15.59.240", ip.toString());
 

@@ -24,9 +24,13 @@ class ZoneTable {
 	ProtocolDevice device;
 	String name;
 
+	/**
+	 * Names for which this zone is an authority.
+	 */
 	List<DomainName> origins = new ArrayList<>();
-	FileLoader pageLoader;
 	List<Response> zoneEntries = new ArrayList<>();
+
+	FileLoader pageLoader;
 
 	ZoneTable(ProtocolDevice device, String name) {
 		super();
