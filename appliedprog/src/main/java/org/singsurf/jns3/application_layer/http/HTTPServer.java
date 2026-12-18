@@ -7,9 +7,9 @@ import java.util.List;
 
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
+import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Messages;
-import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.ProtocolDevice;
@@ -49,6 +49,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 		this.device = device;
 		name = device.getName() + "-HTD"; //$NON-NLS-1$
 		this.pageLoader = pageLoader;
+		device.getTCPProtocol().register(this);
 		GlobalWallClock.getInstance().addTickListener(this);
 	}
 

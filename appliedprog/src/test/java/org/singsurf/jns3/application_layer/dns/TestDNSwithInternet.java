@@ -14,6 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.application_layer.http.HTTPClient;
+import org.singsurf.jns3.application_layer.http.HTTPServer;
+import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.HomeRouter;
 import org.singsurf.jns3.hardware.ISP;
@@ -26,17 +29,21 @@ import org.singsurf.jns3.network_layer.IPPrefix;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
+import org.singsurf.jns3.transport_layer.PolledSocket;
 
 class TestDNSwithInternet {
 
 	TheInternet theInternet;
 	HomeRouter router;
-	PC pc1;
+	PC pc1, pc2;
 	ISP isp;
 	DNSProtocol dnsProtocol;
 	NameServer rootNameServer;
 	NameServer orgNameServer;
 	NameServer wikiNameServer;
+	HTTPClient http1;
+	HTTPServer http2;
+	HTTPVisibilityHelper helper = new HTTPVisibilityHelper();
 
 	@BeforeEach
 	void setUp() throws Exception {
@@ -47,6 +54,9 @@ class TestDNSwithInternet {
 				if(path.startsWith("/")) {
 					path = path.substring(1);
 				}
+				if(path.startsWith("wiki/")) {
+					path = path.substring(5);
+				}
 				return getClass().getResourceAsStream(path);
 			}};
 		
@@ -54,8 +64,14 @@ class TestDNSwithInternet {
 
 		var routerprefix = new IPPrefix("81.23.45.67/24");
 		router = deviceFactory.createHomeRouter("HR1",routerprefix);
-		pc1 = deviceFactory.createPC("PC1",IPProtocol.ANY_ADDRESS);
-		
+
+		pc1 = deviceFactory.createPC("PC1",IPProtocol.ANY_ADDRESS);	
+		http1 = new HTTPClient(pc1);
+
+		var wikiIP = new IPAddress("185.15.59.224");
+		pc2 = DeviceFactory.getInstance().createPC("PC2", wikiIP);
+		http2 = new HTTPServer(pc2,fileLoader);		
+
 		rootNameServer = deviceFactory.createNameServer("RootNS", new IPAddress("198.41.0.4"));
 		rootNameServer.getDNSProtocol().setPageLoader(fileLoader);
 		rootNameServer.getDNSProtocol().parseZoneFile("/root.zone");
@@ -83,12 +99,14 @@ class TestDNSwithInternet {
 		var connection4 = new SimpleConnection(rootNameServer.getEndPoint(), theInternet.getEndPoint(1));
 		var connection5 = new SimpleConnection(orgNameServer.getEndPoint(), theInternet.getEndPoint(2));
 		var connection6 = new SimpleConnection(wikiNameServer.getEndPoint(), theInternet.getEndPoint(3));
+		var connection7 = new SimpleConnection(pc2.getEndPoint(), theInternet.getEndPoint(4));
 		assertNotNull(connection1);
 		assertNotNull(connection2);
 		assertNotNull(connection3);
 		assertNotNull(connection4);
 		assertNotNull(connection5);
 		assertNotNull(connection6);
+		assertNotNull(connection7);
 		
 		router.registerDevice(4, isp, new IPPrefix("0.0.0.0/0"));
 		router.setUpstreamGateway(isp.getPublicIP());
@@ -108,6 +126,10 @@ class TestDNSwithInternet {
 		
 		theInternet.registerDevice(3, wikiNameServer, new IPPrefix("208.80.154.238/32"));
 		wikiNameServer.registerDevice(theInternet);
+		
+		theInternet.registerDevice(4, pc2, new IPPrefix("185.15.59.224/32"));
+		wikiNameServer.registerDevice(theInternet);
+		
 		
 		pc1.getDHCPProtocol().startDiscovery();
 		GlobalWallClock.advanceBy(6);
@@ -205,10 +227,9 @@ class TestDNSwithInternet {
 			Jns3Logger.println();
 			Jns3Logger.clearLog();
 		}
-
-		var ip = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "dyna.wikimedia.org"));
+		var ip = dnsProtocol.getCacheAddressByName("dyna.wikimedia.org");
 		assertEquals("185.15.59.224", ip.toString());
-		var ip2 = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "en.wikipedia.org"));
+		var ip2 = dnsProtocol.getCacheAddressByName("en.wikipedia.org");
 		assertEquals("185.15.59.224", ip2.toString());
 		assertTrue(Jns3Logger.isErrorFree());
 		
@@ -289,6 +310,47 @@ class TestDNSwithInternet {
 //		var ip2 = dnsProtocol.dnsCache.get(DomainName.fromString(pc1, "en.wikipedia.org"));
 //		assertEquals("185.15.59.224", ip2.toString());
 //		assertTrue(Jns3Logger.isErrorFree());
+	}
+
+	@Test
+	void request_page_from_wikipedia() {
+//		EthernetPacketSender.LOG_MESSAGES = true;
+		Jns3Logger.println();
+		Jns3Logger.clearLog();
+		System.out.println("Sending an http request");
+		http1.requestPage("http://en.wikipedia.org/wiki/Domain_Name_System");
+		var domain = DomainName.fromString(pc1,"en.wikipedia.org");
+		assertEquals(domain, helper.getRequestDomain(http1));
+		assertEquals("wiki/Domain_Name_System", helper.getRequestPage(http1));
+		Jns3Logger.println();
+		for(int i=0; i< 9; ++i) {
+			Jns3Logger.clearLog();
+			System.out.println("Tick " + i);
+			GlobalWallClock.advanceBy(1);
+			Jns3Logger.println();
+		}
+
+		var ip2 = dnsProtocol.getCacheAddressByName("en.wikipedia.org");
+		assertEquals("185.15.59.224", ip2.toString());
+		assertTrue(Jns3Logger.isErrorFree());
+
+		for(int i=10; i< 18; ++i) {
+			Jns3Logger.clearLog();
+			System.out.println("Tick " + i);
+			GlobalWallClock.advanceBy(1);
+			Jns3Logger.println();
+		}
+		
+		var pages = http1.getReceivedPages();
+		assertEquals(1, pages.size());
+		var page = pages.get(0);
+		assertEquals(776, page.length());
+		var lines2 = page.split("\r\n");
+		assertEquals("<html>", lines2[0]);
+		assertEquals("<head>", lines2[1]);
+		assertEquals("	<title>Domain Name System</title>", lines2[2]);
+		assertEquals("</html>", lines2[lines2.length-1]);
+		PolledSocket.LOG_MESSAGES = false;
 	}
 
 }

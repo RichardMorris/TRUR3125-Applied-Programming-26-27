@@ -42,13 +42,10 @@ class TestHTTPwithLossyNetwork {
 		
 		tcp1 = pc1.getTCPProtocol();
 		tcp1.setWindowSize(windowSize);
-		pc1.getIPProtocol().register(tcp1);
 		http1 = new HTTPClient(pc1);
-		tcp1.register(http1);
 		
 		tcp2 = pc2.getTCPProtocol();
 		tcp2.setWindowSize(windowSize);
-		pc2.getIPProtocol().register(tcp2);
 		var pl = new FileLoader() {
 			@Override
 			public InputStream loadFile(String path) {
@@ -58,7 +55,6 @@ class TestHTTPwithLossyNetwork {
 				return getClass().getResourceAsStream(path);
 			}};
 		http2 = new HTTPServer(pc2,pl);
-		tcp2.register(http2);
 		
 		var connection1 = new TickedLossyConnection(
 				8,1,
@@ -74,8 +70,8 @@ class TestHTTPwithLossyNetwork {
 	@Test
 	void received_small_page() {
 //		PolledSocket.LOG_MESSAGES = true;
-		pc1.getTerminal().quite = true;
 		Jns3Logger.clearLog();
+		pc1.getTerminal().quite = true;
 		http1.requestPage(pc2.getIPAddress(), "/small.html");
 		
 		

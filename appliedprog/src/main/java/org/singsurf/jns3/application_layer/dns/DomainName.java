@@ -138,7 +138,7 @@ public class DomainName {
 		return Objects.equals(name, other.name);
 	}
 	
-	static DomainName fromString(ProtocolDevice device,String name) {
+	public static DomainName fromString(ProtocolDevice device,String name) {
 		if (name == null ) {
 			Jns3Logger.logError(device.getName(), "Domain name is null");
 			return null;

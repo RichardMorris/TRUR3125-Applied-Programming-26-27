@@ -396,6 +396,10 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		return dnsCache.get(DomainName.fromString(device, key));
 	}
 
+	public IPAddress getCacheAddressByName(DomainName domain) {
+		return dnsCache.get(domain);
+	}
+
 
 	public IPAddress addEntry(String key, IPAddress value) {
 		return dnsCache.put(DomainName.fromString(device,key), value);

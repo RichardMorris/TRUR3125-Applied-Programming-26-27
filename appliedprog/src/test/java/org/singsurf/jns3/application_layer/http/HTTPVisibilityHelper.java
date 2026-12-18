@@ -3,6 +3,7 @@ package org.singsurf.jns3.application_layer.http;
 import java.io.InputStream;
 
 import org.singsurf.jns3.FileLoader;
+import org.singsurf.jns3.application_layer.dns.DomainName;
 
 /**
  * A helper class to provide access to package-private methods 
@@ -33,4 +34,13 @@ public class HTTPVisibilityHelper {
 	public String getFullResponse(HTTPServer http2, String string) {
 		return http2.getFullResponse(string);
 	}
+
+	public DomainName getRequestDomain(HTTPClient http) {
+		return http.requestDomain;
+	}
+
+	public String getRequestPage(HTTPClient http) {
+		return http.requestPage;
+	}
+
 }

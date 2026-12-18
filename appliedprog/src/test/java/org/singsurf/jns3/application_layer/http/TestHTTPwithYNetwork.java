@@ -39,13 +39,10 @@ class TestHTTPwithYNetwork {
 		
 		tcp1 = pc1.getTCPProtocol();
 		tcp1.setWindowSize(windowSize);
-		pc1.getIPProtocol().register(tcp1);
 		http1 = new HTTPClient(pc1);
-		tcp1.register(http1);
 		
 		tcp2 = pc2.getTCPProtocol();
 		tcp2.setWindowSize(windowSize);
-		pc2.getIPProtocol().register(tcp2);
 		var pl = new FileLoader() {
 			@Override
 			public InputStream loadFile(String path) {
@@ -55,7 +52,6 @@ class TestHTTPwithYNetwork {
 				return getClass().getResourceAsStream(path);
 			}};
 		http2 = new HTTPServer(pc2,pl);
-		tcp2.register(http2);
 		
 		var yrouter1 = new YRouter("YRouter1", 1, 0);
 		var yrouter2 = new YRouter("YRouter2", 6, 1);

@@ -3,11 +3,13 @@ package org.singsurf.jns3.application_layer.http;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import org.singsurf.jns3.GlobalWallClock;
+import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Messages;
-import org.singsurf.jns3.GlobalWallClock.TickListener;
+import org.singsurf.jns3.application_layer.dns.DomainName;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.NamedDevice;
@@ -32,9 +34,13 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	List<TCPSocket> sockets = new ArrayList<>();
 	String compiledMessage = "";
 	
+	DomainName requestDomain=null;
+	String requestPage=null;
+	
 	public HTTPClient(ProtocolDevice device) {
 		this.device = device;
 		this.name = device.getName() + "-HTC";
+		device.getTCPProtocol().register(this);
 		GlobalWallClock.getInstance().addTickListener(this);
 	}
 
@@ -82,6 +88,15 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 		}
 		for(NamedDevice socket : toRemove) {
 			sockets.remove(socket);
+		}
+		
+		if(requestDomain!=null) {
+			var ip = device.getDNSProtocol().getCacheAddressByName(requestDomain);
+			if(ip!=null) {
+				requestPage(ip,requestPage);
+				requestDomain = null;
+				requestPage = null;
+			}
 		}
 	}
 	
@@ -175,6 +190,26 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 
 	public List<TCPSocket> getSockets() {
 		return sockets;
+	}
+
+	/**
+	 * Find a page from an URL.
+	 * URL are of the format
+	 * {@code http://en.wikipedia.org/wiki/Domain_Name_System}
+	 * @param url string with the url
+	 */
+	public void requestPage(String url) {
+		Pattern pat = Pattern.compile("http://([^/]+)/(.*)");
+		var matcher = pat.matcher(url);
+		if(matcher.matches()) {
+			var name = matcher.group(1);
+			var page = matcher.group(2);
+			this.requestDomain = DomainName.fromString(device,name);
+			this.requestPage = page;
+			device.getDNSProtocol().lookupIpByName(name);
+		} else {
+			Jns3Logger.logError(name, "No match for "+ url);
+		}
 	}
 	
 	
