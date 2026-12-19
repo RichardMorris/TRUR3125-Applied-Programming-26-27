@@ -572,8 +572,8 @@ public class DNSMessage implements ProtocolContainer {
 		return (flags & 0x0010) != 0;
 	}
 	
-	public short getResponseCode() {
-		return (short) (flags & 0x000F);
+	public byte getResponseCode() {
+		return (byte) (flags & 0x000F);
 	}
 	
 	public short getNumQuestions() {
@@ -764,6 +764,13 @@ public class DNSMessage implements ProtocolContainer {
 			IPAddress ip, short flags) {
 		Question question = new Question(qname, TYPE_A, CLASS_IN);
 		Response answer = new ResponseIP(qname, ip, TYPE_A, CLASS_IN, 3600);
+		return new DNSMessage((short) id, question, answer, flags);
+	}
+
+	static DNSMessage createAResponse(ProtocolDevice device, int id, short flags,
+			Question question, IPAddress ip) {
+//		Question question = new Question(qname, TYPE_A, CLASS_IN);
+		Response answer = new ResponseIP(question.name(), ip, TYPE_A, CLASS_IN, 3600);
 		return new DNSMessage((short) id, question, answer, flags);
 	}
 

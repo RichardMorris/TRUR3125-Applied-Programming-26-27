@@ -25,9 +25,12 @@ class ZoneTable {
 	String name;
 
 	/**
-	 * Names for which this zone is an authority.
+	 * Names of name servers for which this zone is an authority.
 	 */
 	List<DomainName> origins = new ArrayList<>();
+	/**
+	 * The list of Resource Records in this zone.
+	 */
 	List<Response> zoneEntries = new ArrayList<>();
 
 	FileLoader pageLoader;
@@ -185,7 +188,7 @@ class ZoneTable {
 				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 			}
 			var r2 = resp2.get(0);
-			var authorative = isAuthorative(rsp.name());
+			var authorative = origins.contains(rsp.name());
 			var msg = DNSMessage.createNSResponse(device, qmsg.getId(), 
 					question, rsp, r2, authorative);
 			return msg;
@@ -267,15 +270,5 @@ class ZoneTable {
 
 	List<Response> getZoneEntries() {
 		return zoneEntries;
-	}
-
-	/**
-	 * Checks if the given domain name is authoritative for this zone.
-	 *
-	 * @param domainName The domain name to check.
-	 * @return true if the domain name is authoritative, false otherwise.
-	 */
-	boolean isAuthorative(DomainName domainName) {
-		return origins.contains(domainName);
 	}
 }

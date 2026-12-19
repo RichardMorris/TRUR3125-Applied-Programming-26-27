@@ -139,7 +139,7 @@ class TestZoneFile {
 		@Test
 		void build_response_message_root_ns() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "" );
-			var rmsg = dnsProtocol.buildResponse(qmsg);
+			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
 			assertEquals(1, rmsg.getNumQuestions());
@@ -159,7 +159,7 @@ class TestZoneFile {
 		@Test
 		void build_response_message_wikipedia_ns() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
-			var rmsg = dnsProtocol.buildResponse(qmsg);
+			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			Jns3Logger.println();
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8000, rmsg.getFlags());
@@ -180,7 +180,7 @@ class TestZoneFile {
 		@Test
 		void build_response_message_SOA() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_SOA, "" );
-			var rmsg = dnsProtocol.buildResponse(qmsg);
+			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			System.out.println(rmsg.toString());
 			assertEquals((short) 0x8400, rmsg.getFlags());
@@ -198,7 +198,6 @@ class TestZoneFile {
 
 			assertEquals(expected, rmsg.toString());
 		}
-
 	}
 
 	@Nested
@@ -306,7 +305,7 @@ class TestZoneFile {
 		@Test
 		void build_response_message_wikipedia_ns() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
-			var rmsg = dnsProtocol.buildResponse(qmsg);
+			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8000, rmsg.getFlags());
 			assertEquals(1, rmsg.getNumQuestions());
@@ -322,9 +321,7 @@ class TestZoneFile {
 			System.out.println(rmsg.toString());
 			assertEquals(expected, rmsg.toString());
 		}
-
 	}
-	
 	
 	@Nested
 	class TestWikipediaZone {
@@ -338,7 +335,7 @@ class TestZoneFile {
 		void test_wikimedia_zone() {
 			Jns3Logger.println();
 			assertTrue(Jns3Logger.isErrorFree());
-			assertEquals(8, dnsProtocol.zoneTable.getZoneEntries().size());
+			assertEquals(9, dnsProtocol.zoneTable.getZoneEntries().size());
 		}
 
 		@Test
@@ -447,7 +444,7 @@ class TestZoneFile {
 		@Test
 		void build_response_message_wikipedia_ns() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
-			var rmsg = dnsProtocol.buildResponse(qmsg);
+			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
 			assertEquals(1, rmsg.getNumQuestions());
@@ -482,7 +479,7 @@ class TestZoneFile {
 		@Test
 		void build_response_message_wikipedia_cname() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "en.wikipedia.org" );
-			var rmsg = dnsProtocol.buildResponse(qmsg);
+			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
 			assertEquals(1, rmsg.getNumQuestions());
@@ -502,7 +499,7 @@ class TestZoneFile {
 		@Test
 		void build_response_message_wikipedia_dyna() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "dyna.wikimedia.org" );
-			var rmsg = dnsProtocol.buildResponse(qmsg);
+			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			System.out.println(rmsg.toString());
 			assertEquals((short) 0x8400, rmsg.getFlags());
@@ -521,7 +518,7 @@ class TestZoneFile {
 		@Test
 		void build_response_message_unknowm() {
 			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "dyna.wikipedia.org" );
-			var rmsg = dnsProtocol.buildResponse(qmsg);
+			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			System.out.println(rmsg.toString());
 			assertEquals((short) 0x8403, rmsg.getFlags());
@@ -547,7 +544,5 @@ class TestZoneFile {
 			var entries = dnsProtocol.zoneTable.getResponses(question);
 			assertEquals(0, entries.size());
 		}
-
 	}
-
 }
