@@ -230,12 +230,12 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	 * @param quartet The AddressQuartet of the socket to be found.
 	 * @return The TCPSocket corresponding to the given AddressQuartet, or null if not found.
 	 */
-	TCPSocket findSocket(AddressQuartet msg) {
-		var sock = bindings.get(msg.getRemotePortAddr());
+	TCPSocket findSocket(AddressQuartet quartet) {
+		var sock = bindings.get(quartet.getRemotePortAddr());
 		if(sock != null) {
 			return sock;
 		}
-		sock = listeners.get(msg.getLocalPortAddr());
+		sock = listeners.get(quartet.getLocalPortAddr());
 		return sock;
 	}
 	

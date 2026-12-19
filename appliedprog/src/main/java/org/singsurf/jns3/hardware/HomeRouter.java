@@ -1,5 +1,4 @@
 package org.singsurf.jns3.hardware;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPrefix;
@@ -11,19 +10,13 @@ import org.singsurf.jns3.network_layer.IPPrefix;
  */
 public class HomeRouter extends RoutingDevice {
 	public static final int NUM_PORTS = 4;
-	
-    Terminal terminal = new Terminal() {
-		@Override
-		public void display(String string) {
-			Jns3Logger.logError(getName(), string);
-		}};
-		
+			
 	public HomeRouter(String name, MACAddress macAddress, IPAddress ipAddress, IPPrefix publicPrefix) {
         super(name,macAddress,ipAddress,publicPrefix, NUM_PORTS, 1);
      }
     		
 	public Terminal getTerminal() {
-		return terminal;
+		return null;
 	}
 
 	// General information about the PC

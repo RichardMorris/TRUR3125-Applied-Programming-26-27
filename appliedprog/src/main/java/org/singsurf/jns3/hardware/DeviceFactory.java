@@ -56,7 +56,7 @@ public class DeviceFactory {
         bytes[1] = 168;
         do {
             bytes[2] = (int) (Math.random() * 256);
-            bytes[3] = (int) (Math.random() * 256);
+            bytes[3] = (int) (1+Math.random() * 254);
             ip = new IPAddress(bytes);
         } while (ipAddresses.contains(ip));
         ipAddresses.add(ip);

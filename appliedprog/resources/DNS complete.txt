@@ -1,0 +1,573 @@
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      1 0.000000000                   192.168.1.246         198.41.0.4            DNS      76     Standard query 0xff70 ANY en.wikipedia.org
+
+Frame 1: Packet, 76 bytes on wire (608 bits), 76 bytes captured (608 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 198.41.0.4
+User Datagram Protocol, Src Port: 51673, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0xff70
+    Flags: 0x0000 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        en.wikipedia.org: type ANY, class IN
+    [Response In: 2]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      2 0.024447600    0.024447600    198.41.0.4            192.168.1.246         DNS      461    Standard query response 0xff70 ANY en.wikipedia.org NS v0n3.pir-ns.org NS v0n0.pir-ns.org NS v2n1.pir-ns.org NS v0n2.pir-ns.org NS v0n1.pir-ns.org NS v2n0.pir-ns.org A 199.19.57.1 AAAA 2001:500:f::1 A 199.19.56.1 AAAA 2001:500:e::1 A 199.249.120.1 AAAA 2001:500:48::1 A 199.19.53.1 AAAA 2001:500:b::1 A 199.19.54.1 AAAA 2001:500:c::1 A 199.249.112.1 AAAA 2001:500:40::1
+
+Frame 2: Packet, 461 bytes on wire (3688 bits), 461 bytes captured (3688 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 198.41.0.4, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 51673
+Domain Name System (response)
+    Transaction ID: 0xff70
+    Flags: 0x8000 Standard query response, No error
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .0.. .... .... = Authoritative: Server is not an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... 0... .... = Recursion available: Server can't do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0000 = Reply code: No error (0)
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 6
+    Additional RRs: 12
+    Queries
+        en.wikipedia.org: type ANY, class IN
+    Authoritative nameservers
+        org: type NS, class IN, ns v0n3.pir-ns.org
+        org: type NS, class IN, ns v0n0.pir-ns.org
+        org: type NS, class IN, ns v2n1.pir-ns.org
+        org: type NS, class IN, ns v0n2.pir-ns.org
+        org: type NS, class IN, ns v0n1.pir-ns.org
+        org: type NS, class IN, ns v2n0.pir-ns.org
+    Additional records
+        v0n3.pir-ns.org: type A, class IN, addr 199.19.57.1
+        v0n3.pir-ns.org: type AAAA, class IN, addr 2001:500:f::1
+        v0n0.pir-ns.org: type A, class IN, addr 199.19.56.1
+        v0n0.pir-ns.org: type AAAA, class IN, addr 2001:500:e::1
+        v2n1.pir-ns.org: type A, class IN, addr 199.249.120.1
+        v2n1.pir-ns.org: type AAAA, class IN, addr 2001:500:48::1
+        v0n2.pir-ns.org: type A, class IN, addr 199.19.53.1
+        v0n2.pir-ns.org: type AAAA, class IN, addr 2001:500:b::1
+        v0n1.pir-ns.org: type A, class IN, addr 199.19.54.1
+        v0n1.pir-ns.org: type AAAA, class IN, addr 2001:500:c::1
+        v2n0.pir-ns.org: type A, class IN, addr 199.249.112.1
+        v2n0.pir-ns.org: type AAAA, class IN, addr 2001:500:40::1
+    [Request In: 1]
+    [Time: 24.447600 milliseconds]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      3 8.811404400    8.786956800    192.168.1.246         199.19.57.1           DNS      76     Standard query 0xc4b7 ANY en.wikipedia.org
+
+Frame 3: Packet, 76 bytes on wire (608 bits), 76 bytes captured (608 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 199.19.57.1
+User Datagram Protocol, Src Port: 51665, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0xc4b7
+    Flags: 0x0000 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        en.wikipedia.org: type ANY, class IN
+    [Response In: 4]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      4 8.838291100    0.026886700    199.19.57.1           192.168.1.246         DNS      272    Standard query response 0xc4b7 ANY en.wikipedia.org NS ns0.wikimedia.org NS ns1.wikimedia.org NS ns2.wikimedia.org A 198.35.27.27 A 208.80.153.231 A 208.80.154.238 AAAA 2a02:ec80:53::1 AAAA 2620:0:860:53::1 AAAA 2620:0:861:53::1
+
+Frame 4: Packet, 272 bytes on wire (2176 bits), 272 bytes captured (2176 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 199.19.57.1, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 51665
+Domain Name System (response)
+    Transaction ID: 0xc4b7
+    Flags: 0x8000 Standard query response, No error
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .0.. .... .... = Authoritative: Server is not an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... 0... .... = Recursion available: Server can't do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0000 = Reply code: No error (0)
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 3
+    Additional RRs: 6
+    Queries
+        en.wikipedia.org: type ANY, class IN
+    Authoritative nameservers
+        wikipedia.org: type NS, class IN, ns ns0.wikimedia.org
+        wikipedia.org: type NS, class IN, ns ns1.wikimedia.org
+        wikipedia.org: type NS, class IN, ns ns2.wikimedia.org
+    Additional records
+        ns2.wikimedia.org: type A, class IN, addr 198.35.27.27
+        ns1.wikimedia.org: type A, class IN, addr 208.80.153.231
+        ns0.wikimedia.org: type A, class IN, addr 208.80.154.238
+        ns2.wikimedia.org: type AAAA, class IN, addr 2a02:ec80:53::1
+        ns1.wikimedia.org: type AAAA, class IN, addr 2620:0:860:53::1
+        ns0.wikimedia.org: type AAAA, class IN, addr 2620:0:861:53::1
+    [Request In: 3]
+    [Time: 26.886700 milliseconds]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      5 15.753050700   6.914759600    192.168.1.246         198.35.27.27          DNS      76     Standard query 0x08da A en.wikipedia.org
+
+Frame 5: Packet, 76 bytes on wire (608 bits), 76 bytes captured (608 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 198.35.27.27
+User Datagram Protocol, Src Port: 51584, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0x08da
+    Flags: 0x0000 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        en.wikipedia.org: type A, class IN
+    [Response In: 6]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      6 15.779228600   0.026177900    198.35.27.27          192.168.1.246         DNS      105    Standard query response 0x08da A en.wikipedia.org CNAME dyna.wikimedia.org
+
+Frame 6: Packet, 105 bytes on wire (840 bits), 105 bytes captured (840 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 198.35.27.27, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 51584
+Domain Name System (response)
+    Transaction ID: 0x08da
+    Flags: 0x8400 Standard query response, No error
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .1.. .... .... = Authoritative: Server is an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... 0... .... = Recursion available: Server can't do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0000 = Reply code: No error (0)
+    Questions: 1
+    Answer RRs: 1
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        en.wikipedia.org: type A, class IN
+    Answers
+        en.wikipedia.org: type CNAME, class IN, cname dyna.wikimedia.org
+    [Request In: 5]
+    [Time: 26.177900 milliseconds]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      7 25.032292000   9.253063400    192.168.1.246         198.35.27.27          DNS      78     Standard query 0x2099 ANY dyna.wikipedia.org
+
+Frame 7: Packet, 78 bytes on wire (624 bits), 78 bytes captured (624 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 198.35.27.27
+User Datagram Protocol, Src Port: 51636, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0x2099
+    Flags: 0x0000 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        dyna.wikipedia.org: type ANY, class IN
+    [Response In: 8]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      8 25.057997800   0.025705800    198.35.27.27          192.168.1.246         DNS      139    Standard query response 0x2099 No such name ANY dyna.wikipedia.org SOA ns0.wikimedia.org
+
+Frame 8: Packet, 139 bytes on wire (1112 bits), 139 bytes captured (1112 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 198.35.27.27, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 51636
+Domain Name System (response)
+    Transaction ID: 0x2099
+    Flags: 0x8403 Standard query response, No such name
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .1.. .... .... = Authoritative: Server is an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... 0... .... = Recursion available: Server can't do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0011 = Reply code: No such name (3)
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 1
+    Additional RRs: 0
+    Queries
+        dyna.wikipedia.org: type ANY, class IN
+    Authoritative nameservers
+        wikipedia.org: type SOA, class IN, mname ns0.wikimedia.org
+    [Request In: 7]
+    [Time: 25.705800 milliseconds]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+      9 31.597894000   6.539896200    192.168.1.246         198.35.27.27          DNS      78     Standard query 0x76bd A dyna.wikimedia.org
+
+Frame 9: Packet, 78 bytes on wire (624 bits), 78 bytes captured (624 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 198.35.27.27
+User Datagram Protocol, Src Port: 51613, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0x76bd
+    Flags: 0x0000 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        dyna.wikimedia.org: type A, class IN
+    [Response In: 10]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     10 31.624967000   0.027073000    198.35.27.27          192.168.1.246         DNS      94     Standard query response 0x76bd A dyna.wikimedia.org A 185.15.59.224
+
+Frame 10: Packet, 94 bytes on wire (752 bits), 94 bytes captured (752 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 198.35.27.27, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 51613
+Domain Name System (response)
+    Transaction ID: 0x76bd
+    Flags: 0x8400 Standard query response, No error
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .1.. .... .... = Authoritative: Server is an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... 0... .... = Recursion available: Server can't do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0000 = Reply code: No error (0)
+    Questions: 1
+    Answer RRs: 1
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        dyna.wikimedia.org: type A, class IN
+    Answers
+        dyna.wikimedia.org: type A, class IN, addr 185.15.59.224
+    [Request In: 9]
+    [Time: 27.073000 milliseconds]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     11 117767.143618000 117735.518651000 192.168.1.246         208.80.154.238        DNS      73     Standard query 0xb341 SOA wikimedia.org
+
+Frame 11: Packet, 73 bytes on wire (584 bits), 73 bytes captured (584 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 208.80.154.238
+User Datagram Protocol, Src Port: 53660, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0xb341
+    Flags: 0x0000 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        wikimedia.org: type SOA, class IN
+    [Response In: 12]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     12 117767.248219900 0.104601900    208.80.154.238        192.168.1.246         DNS      124    Standard query response 0xb341 SOA wikimedia.org SOA ns0.wikimedia.org
+
+Frame 12: Packet, 124 bytes on wire (992 bits), 124 bytes captured (992 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 208.80.154.238, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 53660
+Domain Name System (response)
+    Transaction ID: 0xb341
+    Flags: 0x8400 Standard query response, No error
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .1.. .... .... = Authoritative: Server is an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... 0... .... = Recursion available: Server can't do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0000 = Reply code: No error (0)
+    Questions: 1
+    Answer RRs: 1
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        wikimedia.org: type SOA, class IN
+    Answers
+        wikimedia.org: type SOA, class IN, mname ns0.wikimedia.org
+    [Request In: 11]
+    [Time: 104.601900 milliseconds]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     13 174018.886212900 56251.637993000 192.168.1.246         198.41.0.4            DNS      59     Standard query 0x7342 SOA <Root>
+
+Frame 13: Packet, 59 bytes on wire (472 bits), 59 bytes captured (472 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 198.41.0.4
+User Datagram Protocol, Src Port: 55848, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0x7342
+    Flags: 0x0000 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        <Root>: type SOA, class IN
+    [Response In: 14]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     14 174018.910071700 0.023858800    198.41.0.4            192.168.1.246         DNS      547    Standard query response 0x7342 SOA <Root> SOA a.root-servers.net NS l.root-servers.net NS j.root-servers.net NS f.root-servers.net NS h.root-servers.net NS d.root-servers.net NS b.root-servers.net NS k.root-servers.net NS i.root-servers.net NS m.root-servers.net NS e.root-servers.net NS g.root-servers.net NS c.root-servers.net NS a.root-servers.net A 199.7.83.42 AAAA 2001:500:9f::42 A 192.58.128.30 AAAA 2001:503:c27::2:30 A 192.5.5.241 AAAA 2001:500:2f::f A 198.97.190.53 AAAA 2001:500:1::53 A 199.7.91.13 AAAA 2001:500:2d::d
+
+Frame 14: Packet, 547 bytes on wire (4376 bits), 547 bytes captured (4376 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 198.41.0.4, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 55848
+Domain Name System (response)
+    Transaction ID: 0x7342
+    Flags: 0x8400 Standard query response, No error
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .1.. .... .... = Authoritative: Server is an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... 0... .... = Recursion available: Server can't do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0000 = Reply code: No error (0)
+    Questions: 1
+    Answer RRs: 1
+    Authority RRs: 13
+    Additional RRs: 10
+    Queries
+        <Root>: type SOA, class IN
+    Answers
+        <Root>: type SOA, class IN, mname a.root-servers.net
+    Authoritative nameservers
+        <Root>: type NS, class IN, ns l.root-servers.net
+        <Root>: type NS, class IN, ns j.root-servers.net
+        <Root>: type NS, class IN, ns f.root-servers.net
+        <Root>: type NS, class IN, ns h.root-servers.net
+        <Root>: type NS, class IN, ns d.root-servers.net
+        <Root>: type NS, class IN, ns b.root-servers.net
+        <Root>: type NS, class IN, ns k.root-servers.net
+        <Root>: type NS, class IN, ns i.root-servers.net
+        <Root>: type NS, class IN, ns m.root-servers.net
+        <Root>: type NS, class IN, ns e.root-servers.net
+        <Root>: type NS, class IN, ns g.root-servers.net
+        <Root>: type NS, class IN, ns c.root-servers.net
+        <Root>: type NS, class IN, ns a.root-servers.net
+    Additional records
+        l.root-servers.net: type A, class IN, addr 199.7.83.42
+        l.root-servers.net: type AAAA, class IN, addr 2001:500:9f::42
+        j.root-servers.net: type A, class IN, addr 192.58.128.30
+        j.root-servers.net: type AAAA, class IN, addr 2001:503:c27::2:30
+        f.root-servers.net: type A, class IN, addr 192.5.5.241
+        f.root-servers.net: type AAAA, class IN, addr 2001:500:2f::f
+        h.root-servers.net: type A, class IN, addr 198.97.190.53
+        h.root-servers.net: type AAAA, class IN, addr 2001:500:1::53
+        d.root-servers.net: type A, class IN, addr 199.7.91.13
+        d.root-servers.net: type AAAA, class IN, addr 2001:500:2d::d
+    [Request In: 13]
+    [Time: 23.858800 milliseconds]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     15 220858.263958200 46839.353886500 192.168.1.246         198.41.0.4            DNS      59     Standard query 0xbf0d NS <Root>
+
+Frame 15: Packet, 59 bytes on wire (472 bits), 59 bytes captured (472 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 198.41.0.4
+User Datagram Protocol, Src Port: 55785, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0xbf0d
+    Flags: 0x0000 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        <Root>: type NS, class IN
+    [Response In: 16]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     16 220858.286293200 0.022335000    198.41.0.4            192.168.1.246         DNS      550    Standard query response 0xbf0d NS <Root> NS l.root-servers.net NS j.root-servers.net NS f.root-servers.net NS h.root-servers.net NS d.root-servers.net NS b.root-servers.net NS k.root-servers.net NS i.root-servers.net NS m.root-servers.net NS e.root-servers.net NS g.root-servers.net NS c.root-servers.net NS a.root-servers.net A 199.7.83.42 AAAA 2001:500:9f::42 A 192.58.128.30 AAAA 2001:503:c27::2:30 A 192.5.5.241 AAAA 2001:500:2f::f A 198.97.190.53 AAAA 2001:500:1::53 A 199.7.91.13 AAAA 2001:500:2d::d A 170.247.170.2 AAAA 2801:1b8:10::b A 193.0.14.129
+
+Frame 16: Packet, 550 bytes on wire (4400 bits), 550 bytes captured (4400 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 198.41.0.4, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 55785
+Domain Name System (response)
+    Transaction ID: 0xbf0d
+    Flags: 0x8400 Standard query response, No error
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .1.. .... .... = Authoritative: Server is an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...0 .... .... = Recursion desired: Don't do query recursively
+        .... .... 0... .... = Recursion available: Server can't do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0000 = Reply code: No error (0)
+    Questions: 1
+    Answer RRs: 13
+    Authority RRs: 0
+    Additional RRs: 13
+    Queries
+        <Root>: type NS, class IN
+    Answers
+        <Root>: type NS, class IN, ns l.root-servers.net
+        <Root>: type NS, class IN, ns j.root-servers.net
+        <Root>: type NS, class IN, ns f.root-servers.net
+        <Root>: type NS, class IN, ns h.root-servers.net
+        <Root>: type NS, class IN, ns d.root-servers.net
+        <Root>: type NS, class IN, ns b.root-servers.net
+        <Root>: type NS, class IN, ns k.root-servers.net
+        <Root>: type NS, class IN, ns i.root-servers.net
+        <Root>: type NS, class IN, ns m.root-servers.net
+        <Root>: type NS, class IN, ns e.root-servers.net
+        <Root>: type NS, class IN, ns g.root-servers.net
+        <Root>: type NS, class IN, ns c.root-servers.net
+        <Root>: type NS, class IN, ns a.root-servers.net
+    Additional records
+        l.root-servers.net: type A, class IN, addr 199.7.83.42
+        l.root-servers.net: type AAAA, class IN, addr 2001:500:9f::42
+        j.root-servers.net: type A, class IN, addr 192.58.128.30
+        j.root-servers.net: type AAAA, class IN, addr 2001:503:c27::2:30
+        f.root-servers.net: type A, class IN, addr 192.5.5.241
+        f.root-servers.net: type AAAA, class IN, addr 2001:500:2f::f
+        h.root-servers.net: type A, class IN, addr 198.97.190.53
+        h.root-servers.net: type AAAA, class IN, addr 2001:500:1::53
+        d.root-servers.net: type A, class IN, addr 199.7.91.13
+        d.root-servers.net: type AAAA, class IN, addr 2001:500:2d::d
+        b.root-servers.net: type A, class IN, addr 170.247.170.2
+        b.root-servers.net: type AAAA, class IN, addr 2801:1b8:10::b
+        k.root-servers.net: type A, class IN, addr 193.0.14.129
+    [Request In: 15]
+    [Time: 22.335000 milliseconds]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     17 315180.699963000 94322.413669800 192.168.1.246         192.168.1.1           DNS      76     Standard query 0xba05 A en.wikipedia.org
+
+Frame 17: Packet, 76 bytes on wire (608 bits), 76 bytes captured (608 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6), Dst: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24)
+Internet Protocol Version 4, Src: 192.168.1.246, Dst: 192.168.1.1
+User Datagram Protocol, Src Port: 61693, Dst Port: 53
+Domain Name System (query)
+    Transaction ID: 0xba05
+    Flags: 0x0100 Standard query
+        0... .... .... .... = Response: Message is a query
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...1 .... .... = Recursion desired: Do query recursively
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+    Questions: 1
+    Answer RRs: 0
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        en.wikipedia.org: type A, class IN
+    [Response In: 18]
+
+No.     Time           Delta          Source                Destination           Protocol Length Info
+     18 315180.719959200 0.019996200    192.168.1.1           192.168.1.246         DNS      121    Standard query response 0xba05 A en.wikipedia.org CNAME dyna.wikimedia.org A 185.15.59.224
+
+Frame 18: Packet, 121 bytes on wire (968 bits), 121 bytes captured (968 bits) on interface \Device\NPF_{01FAE4E4-B852-4A56-8C0B-94B8772BECD7}, id 0
+Ethernet II, Src: VantivaTechn_72:8e:24 (d4:92:5e:72:8e:24), Dst: Intel_ed:4a:d6 (8c:f8:c5:ed:4a:d6)
+Internet Protocol Version 4, Src: 192.168.1.1, Dst: 192.168.1.246
+User Datagram Protocol, Src Port: 53, Dst Port: 61693
+Domain Name System (response)
+    Transaction ID: 0xba05
+    Flags: 0x8180 Standard query response, No error
+        1... .... .... .... = Response: Message is a response
+        .000 0... .... .... = Opcode: Standard query (0)
+        .... .0.. .... .... = Authoritative: Server is not an authority for domain
+        .... ..0. .... .... = Truncated: Message is not truncated
+        .... ...1 .... .... = Recursion desired: Do query recursively
+        .... .... 1... .... = Recursion available: Server can do recursive queries
+        .... .... .0.. .... = Z: reserved (0)
+        .... .... ..0. .... = Answer authenticated: Answer/authority portion was not authenticated by the server
+        .... .... ...0 .... = Non-authenticated data: Unacceptable
+        .... .... .... 0000 = Reply code: No error (0)
+    Questions: 1
+    Answer RRs: 2
+    Authority RRs: 0
+    Additional RRs: 0
+    Queries
+        en.wikipedia.org: type A, class IN
+    Answers
+        en.wikipedia.org: type CNAME, class IN, cname dyna.wikimedia.org
+        dyna.wikimedia.org: type A, class IN, addr 185.15.59.224
+    [Request In: 17]
+    [Time: 19.996200 milliseconds]

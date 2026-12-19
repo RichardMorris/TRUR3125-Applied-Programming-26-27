@@ -168,7 +168,8 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	 * If the message is a response to a query sent by this device call {@link #forwardResponse(DNSMessage, SockQuartet)}.
 	 * or {@link #resolveResponse(DNSMessage, SockQuartet)} for resolvers.
 	 * <p>
-	 * For a query, check the cache for the answer. If found, call {@link #respondToQuery(DomainName, IPAddress, AddressQuartet, int)}.
+	 * For a query, check the cache for the answer. 
+	 * If found, call {@link #respondToQuery(short, Question, IPAddress, AddressQuartet)}.
 	 * Name servers will call {@link #serveResponse(DNSMessage, AddressQuartet)} to respond with the answer from the zone file,
 	 * resolvers will call {@link #iterateResponse(DNSMessage, AddressQuartet)} to query the root name server
 	 * and forwarders will call {@link #forwardQuery(DNSMessage, AddressQuartet)} to forward the query to the upstream gateway.
@@ -440,12 +441,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	public IPAddress getCacheAddressByName(DomainName domain) {
 		return dnsCache.get(domain);
 	}
-
-
-	public IPAddress addEntry(String key, IPAddress value) {
-		return dnsCache.put(DomainName.fromString(device,key), value);
-	}
-
 
 	public void addEntry(String key, String string) {
 		dnsCache.put(DomainName.fromString(device,key), new IPAddress(string));

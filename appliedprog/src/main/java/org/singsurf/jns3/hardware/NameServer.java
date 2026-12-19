@@ -1,7 +1,4 @@
 package org.singsurf.jns3.hardware;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
@@ -11,26 +8,14 @@ import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
  * Acts as a Facade to the various layers in the system.
  */
 public class NameServer extends ProtocolDevice {
-
 	
-	public static class LoggingTerminal implements Terminal {
-		public boolean quite = false;
-    	public List<String> lines = new ArrayList<>();
-		@Override
-		public void display(String string) {
-			if(!quite)
-				System.out.println(string);
-			lines.add(string);
-		}
-	}
-    public LoggingTerminal terminal = new LoggingTerminal();
-
 	public NameServer(String name, MACAddress macAddress, IPAddress ipAddress) {
-        super(name,macAddress,ipAddress, 1);
+        super(name, macAddress, ipAddress, 1);
 	}
-    	
-	public LoggingTerminal getTerminal() {
-		return terminal;
+
+	@Override
+	public Terminal getTerminal() {
+		return null;
 	}
 
 	// General information about the PC

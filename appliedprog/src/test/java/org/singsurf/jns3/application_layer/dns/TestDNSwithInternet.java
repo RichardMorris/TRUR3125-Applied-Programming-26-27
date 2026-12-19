@@ -124,9 +124,7 @@ class TestDNSwithInternet {
 		theInternet.registerDevice(3, wikiNameServer, new IPPrefix("208.80.154.238/32"));
 		wikiNameServer.registerDevice(theInternet);
 		
-		theInternet.registerDevice(4, pc2, new IPPrefix("185.15.59.224/32"));
-		wikiNameServer.registerDevice(theInternet);
-		
+		theInternet.registerDevice(4, pc2, new IPPrefix("185.15.59.224/32"));		
 		
 		pc1.getDHCPProtocol().startDiscovery();
 		GlobalWallClock.advanceBy(6);

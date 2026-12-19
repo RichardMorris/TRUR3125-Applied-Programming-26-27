@@ -324,7 +324,7 @@ public class DNSMessage implements ProtocolContainer {
 	 * @param id the message ID
 	 * @param question the DNS question
 	 * @param answer the DNS answer
-	 * @param flag flags for the message
+	 * @param flags the DNS flags
 	 */
 	DNSMessage(short id, Question question, Response answer, short flags) {
 		this.id = id;
@@ -811,8 +811,7 @@ public class DNSMessage implements ProtocolContainer {
 	 * Creates a DNS response message for a CNAME record query.
 	 * @param device the protocol device
 	 * @param id the message ID
-	 * @param dname the domain name being queried
-	 * @param qtype the query type (e.g., TYPE_CNAME)
+	 * @param question original question
 	 * @param cname the canonical name
 	 * @param ttl the time-to-live value for the response
 	 * @return a DNSMessage representing the response

@@ -15,7 +15,7 @@ public abstract class PhysicalEndPoint implements ByteSender, ByteReceiver {
 
     /**
      * Package private method to set the connection and its reversed state,
-     * called from the {@link PhysicalConnection.setConnection} method.
+     * called from the {@link PhysicalConnection#setEnpoint1(PhysicalEndPoint)} method.
      * @param connection
      * @param reversed
      */
