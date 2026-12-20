@@ -7,6 +7,7 @@ import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.OnesComplementNumber;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
+import org.singsurf.jns3.transport_layer.PortAddr;
 
 /**
  * Represents a UDP datagram.
@@ -189,6 +190,10 @@ public class UDPDatagram implements ProtocolContainer {
 				psudoHeader.destinationIP(), destinationPort);
 	}
 
+	public PortAddr getSourcePortAddr() {
+		return new PortAddr(psudoHeader.sourceIP(), sourcePort);
+	}
+	
 	public short getLength() {
 		return length;
 	}
