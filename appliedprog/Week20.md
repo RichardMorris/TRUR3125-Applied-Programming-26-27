@@ -244,20 +244,21 @@ meta.wikimedia.beta.wmcloud.org. 3600 IN A 185.15.56.36`
       * `dnsCache` map of known domain names to their IP addresses
       * `questions` list or received questions
       * `responses` list of received responses
-      * `pendingQueries` used by resolvers to find original question
-      * `listenerSocket` socket for incoming queries
+      * `originalIds` map used by resolvers to find the original Id
+      * `originalAddr` map used by resolvers to find original port and address
       * `sockets` temporary sockets used to send requests and accept responses
+      * `listenerSocket` socket for incoming queries
       * `factory` factory for creating sockets
     * Has methods:
       * `lookupIpByName(String domainName)` used by clients to start the lookup process
       * `processResponse(DNSMessage dnsMessage)` used by clients when a response are received
       * `receive(UDPDatagram container)` used by servers, resolvers and name servers to process incoming requests
-      * `serveResponse(DNSMessage msg, AddressQuartet quartet)` used by name servers to reply to questions using its zone table
-      * `respondToQuery(short id, Question question, IPAddress ip, AddressQuartet quartet)` used when the name is in the cache
-      * `forwardQuery(DNSMessage message, AddressQuartet quartet)` used by servers, forward question to resolver.
-      * `forwardResponse(DNSMessage message, SockQuartet sockQ)` used by servers, forward response to server.
-      * `iterateResponse(DNSMessage message, AddressQuartet quartet)` used by resolvers, start the process of querying name servers for an address
-      * `resolveResponse(DNSMessage rmsg, SockQuartet sockQ)` used by resolvers, process a step in the name server lookup process
+      * `serveResponse(DNSMessage msg)` used by name servers to reply to questions using its zone table
+      * `respondToQuery(short id, Question question, IPAddress ip)` used when the name is in the cache
+      * `forwardQuery(DNSMessage message)` used by servers, forward question to resolver.
+      * `forwardResponse(DNSMessage message, short origId)` used by servers, forward response to server.
+      * `iterateResponse(DNSMessage message)` used by resolvers, start the process of querying name servers for an address
+      * `resolveResponse(DNSMessage rmsg, short origId)` used by resolvers, process a step in the name server lookup process
       * `setPageLoader(FileLoader pageLoader)` used by name servers, sets the page loader to load zone files
       * `parseZoneFile(String string)` used by name servers, parses the zone file
 

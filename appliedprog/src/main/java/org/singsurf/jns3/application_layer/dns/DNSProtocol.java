@@ -36,11 +36,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	public enum Type {
 		CLIENT, SERVER, RESOLVER, NAME_SERVER
 	}
-	/**
-	 * Represents a socket and the 
-	 * address quartet for DNS communication.
-	 */
-	record SockQuartet(DatagramSocket socket, PortAddr portAdd) {}
 
 	Type type;
 	String name;
@@ -49,15 +44,29 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	IPAddress rootNameServer;
 	ZoneTable zoneTable;
 	
+	/** The cache of DNS entries, mapping domain names to IP addresses. */
 	Map<DomainName, IPAddress> dnsCache = new HashMap<>();
 	
 	List<DNSMessage> questions = new ArrayList<>();
 	List<DNSMessage> responses = new ArrayList<>();
-	Map<Short, Short> pendingQueries = new HashMap<>();
 
+	/**
+	 * Maps the ID of a DNS query to the original ID of the query that initiated it.
+	 */
+	Map<Short, Short> originalId = new HashMap<>();
+	/**
+	 * Maps the ID of a DNS query to the port and address quartet of the original query.
+	 */
+	Map<Short, PortAddr> originalAddr = new HashMap<>();
 
+	/**
+	 * The socket used to listen for incoming DNS messages.
+	 */
 	DatagramSocket listenerSocket;
-	Map<Short,SockQuartet> sockets = new HashMap<>();
+	/**
+	 * Maps the ID of a DNS query to the socket used to send it.
+	 */
+	Map<Short,DatagramSocket> sockets = new HashMap<>();
 	SocketFactory<UDPDatagram> factory;
 	
 	public DNSProtocol(ProtocolDevice device, Type type) {
@@ -93,8 +102,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		var socket = (DatagramSocket) factory.createSocket(name);
 		socket.bind(device.getIPAddress(), privPort);
 		socket.connect(device.getDnsServer(), DNS_PORT);
-		var sockQ = new SockQuartet(socket,socket.getLocalPortAddr());
-		sockets.put(message.getId(),sockQ);
+		sockets.put(message.getId(),socket);
 		socket.send(datagram);
 	}
 	
@@ -102,7 +110,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	public void onTick() {
 		List<Short> toRemove = new ArrayList<>();
 		for(var ent: sockets.entrySet()) {
-			var socket = ent.getValue().socket();
+			var socket = ent.getValue();
 			if(!socket.isEmpty()) {
 				var datagram = socket.poll();
 				if(datagram != null) {
@@ -116,7 +124,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		}
 		for(var id: toRemove) {
 			var sq = sockets.remove(id);
-			sq.socket().close();
+			sq.close();
 		}
 	}
 
@@ -167,14 +175,15 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	/**
 	 * Handles an incoming UDP datagram, used by servers.
 	 * 
-	 * If the message is a response to a query sent by this device call {@link #forwardResponse(DNSMessage, PortAddr)}.
-	 * or {@link #resolveResponse(DNSMessage, PortAddr)} for resolvers.
+	 * If the message is a response to a query sent by this device call 
+	 * {@link #forwardResponse(DNSMessage, short)}.
+	 * or {@link #resolveResponse(DNSMessage, short)} for resolvers.
 	 * <p>
 	 * For a query, check the cache for the answer. 
-	 * If found, call {@link #respondFromCache(short, Question, IPAddress, PortAddr)}.
-	 * Name servers will call {@link #serveResponse(DNSMessage, PortAddr)} to respond with the answer from the zone file,
-	 * resolvers will call {@link #iterateResponse(DNSMessage, PortAddr)} to query the root name server
-	 * and forwarders will call {@link #forwardQuery(DNSMessage, PortAddr)} to forward the query to the upstream gateway.
+	 * If found, call {@link #respondFromCache(short, Question, IPAddress)}.
+	 * Name servers will call {@link #serveResponse(DNSMessage)} to respond with the answer from the zone file,
+	 * resolvers will call {@link #iterateResponse(DNSMessage)} to query the root name server
+	 * and forwarders will call {@link #forwardQuery(DNSMessage)} to forward the query to the upstream gateway.
 	 */
 
 	@Override
@@ -184,22 +193,23 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		Jns3Logger.logInfo(name, datagram.getAddressQuartet().toString());
 
 		var id = dnsMessage.getId();
-		var sockQ = sockets.get(id);
-		if(sockQ != null) {
+		var sock = sockets.get(id);
+		if(sock != null) {
+			var origId = originalId.get(id);
 			responses.add(dnsMessage);
 			if(type == Type.RESOLVER) {
-				resolveResponse(dnsMessage, sockQ.portAdd());
+				resolveResponse(dnsMessage, origId);
 			} else {
-				forwardResponse(dnsMessage, sockQ.portAdd());
+				forwardResponse(dnsMessage, origId);
 			}
 			sockets.remove(id);
-			sockQ.socket().close();
+			sock.close();
 			return;
 		}
 		
 		var queries = dnsMessage.getQuestions();
 		questions.add(dnsMessage);
-		var portAddr = datagram.getSourcePortAddr();
+		originalAddr.put(dnsMessage.getId(), datagram.getSourcePortAddr());
 
 		for(var query: queries) {
 			Jns3Logger.logInfo(name, query.toString());
@@ -207,14 +217,14 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 			var ip = dnsCache.get(dname);
 			if(ip != null) {
 				Jns3Logger.logInfo(name, "Found IP for " + dname + ": " + ip);
-				respondFromCache(dnsMessage.getId(), query, ip, portAddr);
+				respondFromCache(dnsMessage.getId(), query, ip);
 			} else {
 				if(type == Type.RESOLVER) {
-					iterateResponse(dnsMessage, portAddr);
+					iterateResponse(dnsMessage);
 				} else if(type == Type.NAME_SERVER) {
-					serveResponse(dnsMessage, portAddr);
+					serveResponse(dnsMessage);
 				} else {
-					forwardQuery(dnsMessage, portAddr);
+					forwardQuery(dnsMessage);
 				}
 			}
 		}
@@ -224,12 +234,12 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	 * Serves a response to a query from the zone file.
 	 * 
 	 * @param qmsg the query message
-	 * @param portAddr the address quartet of the sender
 	 */
-	void serveResponse(DNSMessage qmsg, PortAddr portAddr) {
+	void serveResponse(DNSMessage qmsg) {
 		var rmsg = zoneTable.buildResponse(qmsg);
 		Jns3Logger.logInfo(name, "Serving response for " + qmsg.getQuestions().get(0).name());
 
+		var portAddr = originalAddr.get(qmsg.getId());
 		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
 				portAddr.ip(), UDPProtocol.UDP_PROTOCOL , (short) 0);
 		UDPDatagram datagram = new UDPDatagram(
@@ -237,7 +247,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 
 		Jns3Logger.logSend(name, rmsg.summary());
 		listenerSocket.send(datagram);
-	
 	}
 
 	/**
@@ -246,12 +255,11 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	 * @param id the ID of the query
 	 * @param question the question from the query
 	 * @param foundIP the IP address to respond with
-	 * @param portAddr the port and address quartet of original query
 	 */
-	void respondFromCache(short id, Question question, IPAddress foundIP, PortAddr portAddr) {
+	void respondFromCache(short id, Question question, IPAddress foundIP) {
 		DNSMessage message = DNSMessage.createAResponse(device, id, 
 				(short) 0x8180, question, foundIP);
-		
+		var portAddr = originalAddr.get(id);
 		var pseudo = new UDPDatagram.PseudoHeader(
 				device.getIPAddress(), portAddr.ip(), 
 				UDPProtocol.UDP_PROTOCOL , (short) 0);
@@ -266,9 +274,10 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	 * Forwards a response to the original sender of the query.
 	 * 
 	 * @param message the DNS response message
-	 * @param portAddr the port and address to send the response to
+	 * @param origId the original ID of the query
 	 */
-	void forwardResponse(DNSMessage message, PortAddr portAddr) {
+	void forwardResponse(DNSMessage message, short origId) {
+		var portAddr = originalAddr.get(origId);
 		var pseudo = new UDPDatagram.PseudoHeader(
 				device.getIPAddress(), portAddr.ip(), 
 				UDPProtocol.UDP_PROTOCOL , (short) 0);
@@ -283,20 +292,20 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	/**
 	 * Forwards a query to the upstream gateway.
 	 * @param message the DNS query message
-	 * @param portAddr the port and address quartet of original query
 	 */
-	void forwardQuery(DNSMessage message, PortAddr portAddr) {
+	void forwardQuery(DNSMessage message) {
+		originalId.put(message.getId(), message.getId());
+
 		var upstreamGateway = ((RoutingDevice)device).getUpstreamGateway();
-		sendWithNewSocket(message, upstreamGateway, portAddr);		
+		sendWithNewSocket(message, upstreamGateway);		
 	}
 
 	/**
 	 * Start the recursion process with a query to the root name server.
 	 * 
 	 * @param message the DNS query message
-	 * @param portAddr the port and address quartet of original query
 	 */
-	void iterateResponse(DNSMessage message, PortAddr portAddr) {
+	void iterateResponse(DNSMessage message) {
 		if(message.getQuestions().size() != 1) {
 			Jns3Logger.logError(name, "Only single question queries are supported."+message.toString());
 			return;
@@ -327,25 +336,25 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 					? DNSMessage.TYPE_A
 					: DNSMessage.TYPE_NS;
 
-			var qmsg = DNSMessage.createQuery(device, qtype, qname );
-			pendingQueries.put(qmsg.getId(), message.getId());
+			var qmsg = DNSMessage.createQuery(device, qtype, qname);
+			originalId.put(qmsg.getId(), message.getId());
 			var nsip = bestResp.getAdditionals().get(0).ip();
-			sendWithNewSocket(qmsg, nsip, portAddr);
+			sendWithNewSocket(qmsg, nsip);
 			return;			
 		}
-		
+		// not found in cache, query the root name server
 		var qmsg = DNSMessage.createQuery(device, DNSMessage.TYPE_NS, qname );
-		pendingQueries.put(qmsg.getId(), message.getId());
-		sendWithNewSocket(qmsg, rootNameServer, portAddr);		
+		originalId.put(qmsg.getId(), message.getId());
+		sendWithNewSocket(qmsg, rootNameServer);		
 	}
 
 	/**
 	 * Called by {@link #receive(UDPDatagram)} when a response is received to a query sent by this device.
 	 * 
 	 * @param rmsg the DNS response message
-	 * @param portAddr the port and address quartet of original query
+	 * @param origId the original ID of the query
 	 */
-	void resolveResponse(DNSMessage rmsg, PortAddr portAddr) {
+	void resolveResponse(DNSMessage rmsg, short origId) {
 		Jns3Logger.logInfo(name, "Resolving response for " + rmsg.getQuestions().get(0).name());
 		var lines = rmsg.toString().split("\n");
 		for(var line: lines) {
@@ -356,6 +365,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		var nAut = rmsg.getNumAuthorities();
 		var nAdd = rmsg.getNumAdditionals();
 		
+		// A nameserver response with an A record in the answer section
 		if(nQst == 1 && nAns == 0 && nAut == 1 && nAdd == 1) {
 			var qname = rmsg.getQuestions().get(0).name();
 			var qtype = rmsg.isAuthoritative() 
@@ -363,73 +373,65 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 					: DNSMessage.TYPE_NS;
 			// Response with Auth NS and Additional A record
 			var qmsg = DNSMessage.createQuery(device, qtype, qname );
-			pendingQueries.put(qmsg.getId(), rmsg.getId());
+			originalId.put(qmsg.getId(), origId);
 			var nsip = rmsg.getAdditionals().get(0).ip();
-			sendWithNewSocket(qmsg, nsip, portAddr);
+			sendWithNewSocket(qmsg, nsip);
 			return;
 		}
+		// an A response
 		if(nQst == 1 && nAns == 1 && nAut == 0 && nAdd == 0) {
 			var ans = rmsg.getAnswers().get(0);
 			if(ans.type() == DNSMessage.TYPE_A) {
-				var origId = getOriginator(rmsg.getId());
 				var msg = DNSMessage.createAResponse(device, origId, ans.name(), ((ResponseIP) ans).ip(), rmsg.getFlags());
-				forwardResponse(msg, portAddr);
+				forwardResponse(msg, origId);
 				return;
 			}
 		}
+		// a CNAME response with an A record in the answer section
 		if(nQst == 1 && nAns == 2 && nAut == 0 && nAdd == 0) {
 			var ans1 = rmsg.getAnswers().get(0);
 			var ans2 = rmsg.getAnswers().get(1);
 			if(ans1.type() == DNSMessage.TYPE_CNAME
 					&& ans2.type() == DNSMessage.TYPE_A) {
-				var origId = getOriginator(rmsg.getId());
 				var msg = DNSMessage.createCnameResponse(device, origId,
 						rmsg.getQuestions().get(0), ans1, ans2);
-				forwardResponse(msg, portAddr);
+				forwardResponse(msg, origId);
 				return;
 			}
 		}
 		if(nQst == 1 && nAns == 0 && nAut == 1 && nAdd == 0) {
 			var rcode = rmsg.getResponseCode();
-			var origId = getOriginator(rmsg.getId());
 			var auth = rmsg.getAuthorities().get(0);
 			var msg = DNSMessage.createErrorResponse(device, origId,
 					rmsg.getQuestions().get(0), rcode, auth);
-			forwardResponse(msg, portAddr);
+			forwardResponse(msg, origId);
 			return;
 		}
 		Jns3Logger.logError(name, "Unsupported response format: " + rmsg.summary());
 	}
 	
 	/**
-	 * Sends a DNS message to the given destination IP address using a new socket.
+	 * Sends a DNS message to the given destination using a new socket.
 	 * 
 	 * @param message the DNS message to send
 	 * @param destIP the destination IP address
-	 * @param portAddr the port and address quartet of original query
 	 */
-	private void sendWithNewSocket(DNSMessage message, IPAddress destIP, PortAddr portAddr) {
+	private void sendWithNewSocket(DNSMessage message, IPAddress destIP) {
 		var srcIP = ((RoutingDevice)device).getPublicIP();
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
-		var pseudo = new UDPDatagram.PseudoHeader(srcIP, destIP, UDPProtocol.UDP_PROTOCOL , (short) 0);
-		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT, message.getBytes(), pseudo);
+
+		var pseudo = new UDPDatagram.PseudoHeader(srcIP, destIP, 
+				UDPProtocol.UDP_PROTOCOL , (short) 0);
+		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT, 
+				message.getBytes(), pseudo);
 
 		var socket = (DatagramSocket) factory.createSocket(name, this);
 		socket.bind(srcIP, privPort);
 		socket.connect(destIP, DNS_PORT);
-		sockets.put(message.getId(), new SockQuartet(socket, portAddr));
+		sockets.put(message.getId(), socket);
 		Jns3Logger.logSend(name, message.summary());
 		Jns3Logger.logInfo(name, socket.getAddressQuartet().toString());
-		Jns3Logger.logInfo(name, portAddr.toString());
 		socket.send(datagram);
-	}
-
-	private Short getOriginator(short id) {
-		var origId = pendingQueries.get(id);
-		if(origId == null) {
-			return id;
-		}
-		return getOriginator(origId);
 	}
 
 	public IPAddress getCacheAddressByName(String key) {
