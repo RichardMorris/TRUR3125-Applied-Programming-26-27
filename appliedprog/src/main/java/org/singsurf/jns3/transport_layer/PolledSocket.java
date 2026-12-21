@@ -109,17 +109,9 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 		return localPort;
 	}
 
-	public void setLocalPort(short localPort) {
-		this.localPort = localPort;
-	}
-
 	@Override
 	public IPAddress getLocalAddress() {
 		return localAddress;
-	}
-
-	public void setLocalAddress(IPAddress localAddress) {
-		this.localAddress = localAddress;
 	}
 
 	@Override
@@ -128,21 +120,10 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	}
 	
 	@Override
-	public void setRemoteAddress(IPAddress remoteAddress) {
-		this.remoteAddress = remoteAddress;		
-	}
-
-	@Override
 	public short getRemotePort() {
 		return remotePort;
 	}
 	
-	@Override
-	public void setRemotePort(short remotePort) {
-		this.remotePort = remotePort;
-	}
-
-
 	public PortAddr getRemotePortAddr() {
 		return new PortAddr(remoteAddress, remotePort);
 	}

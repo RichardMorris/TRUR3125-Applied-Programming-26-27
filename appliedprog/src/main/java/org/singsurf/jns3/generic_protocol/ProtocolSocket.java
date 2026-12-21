@@ -48,17 +48,17 @@ public interface ProtocolSocket<T> {
 
 	IPAddress getLocalAddress();
 
-	void setLocalAddress(IPAddress localAddress);
+//	void setLocalAddress(IPAddress localAddress);
 	
-	void setLocalPort(short localPort);
+//	void setLocalPort(short localPort);
 	
 	IPAddress getRemoteAddress();
 
-	void setRemoteAddress(IPAddress remoteAddress);
+//	void setRemoteAddress(IPAddress remoteAddress);
 	
 	short getRemotePort();
 	
-	void setRemotePort(short remotePort);
+//	void setRemotePort(short remotePort);
 
 	PortAddr getRemotePortAddr();
 

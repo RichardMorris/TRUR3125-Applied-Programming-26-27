@@ -125,10 +125,10 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 */
 	public TCPSocket accept(IPAddress srcIP, short srcPort) {
 		var socket =  (TCPSocket) tcpProtocol.createSocket(name+"-ACCEPT");
-		socket.setLocalAddress(localAddress);
-		socket.setLocalPort(localPort);
-		socket.setRemoteAddress(srcIP);
-		socket.setRemotePort(srcPort);
+		socket.localAddress = localAddress;
+		socket.localPort = localPort;
+		socket.remoteAddress = srcIP;
+		socket.remotePort = srcPort;
 		tcpProtocol.accept(socket);
 		socket.setState(State.OPEN);
 		Jns3Logger.logInfo(name, "Socket accepted " + socket);
