@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.Switch;
@@ -364,7 +365,7 @@ class TestUDPChatApplication {
 		var chat2 = new ChatApplication(pc2,pc1.getIPAddress());
 		assertNotNull(chat2);
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		var lines = dataString.split("\n");
 		var lineLength = lines.length;
 		System.out.println("Data length: " + dataString.length() + " lines: " + lines.length
@@ -406,7 +407,7 @@ class TestUDPChatApplication {
 		var chat2 = new ChatApplication(pc2,pc1.getIPAddress());
 		assertNotNull(chat2);
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		var lines = dataString.split("\n");
 		var lineLength = lines.length;
 		System.out.println("Data length: " + dataString.length() + " lines: " + lines.length
@@ -446,7 +447,7 @@ class TestUDPChatApplication {
 		var chat2 = new ChatApplication(pc2,pc1.getIPAddress());
 		assertNotNull(chat2);
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		var lines = dataString.split("\n");
 		var lineLength = lines.length;
 		System.out.println("Data length: " + dataString.length() + " lines: " + lines.length
@@ -498,7 +499,7 @@ class TestUDPChatApplication {
 		var chat2 = new ChatApplication(pc2,pc1.getIPAddress());
 		assertNotNull(chat2);
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		var lines = dataString.split("\n");
 		var lineLength = lines.length;
 		System.out.println("Data length: " + dataString.length() + " lines: " + lines.length
@@ -565,7 +566,7 @@ class TestUDPChatApplication {
 		assertNotNull(chat2);
 		assertNotNull(chat3);
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		var lines = dataString.split("\n");
 		var lineLength = lines.length;
 		System.out.println("Data length: " + dataString.length() + " lines: " + lines.length

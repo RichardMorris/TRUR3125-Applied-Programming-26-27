@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.network_layer.DefaultPacketHandler;
@@ -175,7 +176,7 @@ class TestYRouter {
 		leg2.reset();
 		GlobalWallClock.getInstance().advanceTime();
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		var myProtocol = 34;
 		IPPacket packet1 = new IPPacket(myProtocol, 64,
 		pc2.getIPAddress(), pc.getIPAddress(), dataString.getBytes());

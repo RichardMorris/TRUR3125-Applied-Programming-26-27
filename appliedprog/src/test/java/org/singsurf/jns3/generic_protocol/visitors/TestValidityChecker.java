@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.application_layer.dns.DNSMessage;
 import org.singsurf.jns3.application_layer.dns.DNSProtocol;
@@ -385,7 +385,7 @@ class TestValidityChecker {
 
 	@Test
 	void large_chat_massage_in_packet() {
-		var largeMessage = Jns3Logger.generateOnesComplementTable();
+		var largeMessage = Jns3Utils.generateOnesComplementTable();
         var psuedo = new UDPDatagram.PseudoHeader(pc1.getIPAddress(), pc2.getIPAddress(), 
         		UDPProtocol.UDP_PROTOCOL, (short) (largeMessage.length() + 8));
 		var datagram = new UDPDatagram(ChatApplication.PRIVATE_PORT, 
@@ -400,7 +400,7 @@ class TestValidityChecker {
 
 	@Test
 	void for_large_chat_massage_in_fragments_first_fragment_is_valid_udp_remaininder_not() {
-		var largeMessage = Jns3Logger.generateOnesComplementTable();
+		var largeMessage = Jns3Utils.generateOnesComplementTable();
         var psuedo = new UDPDatagram.PseudoHeader(pc1.getIPAddress(), pc2.getIPAddress(), 
         		UDPProtocol.UDP_PROTOCOL, (short) (largeMessage.length() + 8));
 		var datagram = new UDPDatagram(ChatApplication.PRIVATE_PORT, 

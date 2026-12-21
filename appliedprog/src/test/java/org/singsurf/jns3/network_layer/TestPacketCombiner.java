@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
@@ -316,7 +317,7 @@ class TestPacketCombiner {
 		assertNotNull(connection);
 		pc.getArpProtocol().sendGARPRequest();
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		IPPacket packet1 = new IPPacket((int) 34, 64,
 		pc2.getIPAddress(), pc.getIPAddress(), dataString.getBytes());
 		

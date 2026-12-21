@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
@@ -33,6 +34,7 @@ class TestHomeRouter {
 	
 	@BeforeEach
 	void setUp() throws Exception {
+		Jns3Logger.clearLog();
 		DeviceFactory deviceFactory = DeviceFactory.getInstance();
 		pc1 = deviceFactory.createPC("PC1");
 		pc2 = deviceFactory.createPC("PC2");
@@ -103,7 +105,7 @@ class TestHomeRouter {
 		assertEquals(
 				pc1.getMACAddress(), 
 				router.getArpProtocol().lookup(pc1.getIPAddress()));
-		
+		Jns3Logger.println();
 		
 		assertTrue(Jns3Logger.isErrorFree());
 	}
@@ -563,7 +565,7 @@ class TestHomeRouter {
 		var chat2 = new ChatApplication(pc2,pc1.getIPAddress());
 		assertNotNull(chat2);
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		var lines = dataString.split("\n");
 		var lineLength = lines.length;
 		System.out.println("Data length: " + dataString.length() + " lines: " + lines.length
@@ -634,7 +636,7 @@ class TestHomeRouter {
 		assertNotNull(chat2);
 		connection2.reset();
 		
-		String dataString = Jns3Logger.generateOnesComplementTable();
+		String dataString = Jns3Utils.generateOnesComplementTable();
 		Jns3Logger.startCapture();
 		chat1.wisper(dataString);
 		

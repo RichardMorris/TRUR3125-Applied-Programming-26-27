@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseName;
 import org.singsurf.jns3.hardware.DeviceFactory;
@@ -174,11 +174,11 @@ class TestDNSMessage {
 		};
 		
 		byte[] actualBytes = msg.getBytes();
-		System.out.println(Jns3Logger.odc(actualBytes));
-		System.out.println(Jns3Logger.odx(actualBytes));
-		System.out.println(Jns3Logger.odi(actualBytes));
-		System.out.println(Jns3Logger.odw(actualBytes));
-		System.out.println(Jns3Logger.odl(actualBytes));
+		System.out.println(Jns3Utils.odc(actualBytes));
+		System.out.println(Jns3Utils.odx(actualBytes));
+		System.out.println(Jns3Utils.odi(actualBytes));
+		System.out.println(Jns3Utils.odw(actualBytes));
+		System.out.println(Jns3Utils.odl(actualBytes));
 
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
@@ -285,11 +285,11 @@ class TestDNSMessage {
 		};
 		
 		byte[] actualBytes = msg.getBytes();
-		System.out.println(Jns3Logger.odc(actualBytes));
-		System.out.println(Jns3Logger.odx(actualBytes));
-		System.out.println(Jns3Logger.odi(actualBytes));
-		System.out.println(Jns3Logger.odw(actualBytes));
-		System.out.println(Jns3Logger.odl(actualBytes));
+		System.out.println(Jns3Utils.odc(actualBytes));
+		System.out.println(Jns3Utils.odx(actualBytes));
+		System.out.println(Jns3Utils.odi(actualBytes));
+		System.out.println(Jns3Utils.odw(actualBytes));
+		System.out.println(Jns3Utils.odl(actualBytes));
 
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
@@ -420,11 +420,11 @@ class TestDNSMessage {
 		};
 		
 		byte[] actualBytes = msg.getBytes();
-		System.out.println(Jns3Logger.odc(actualBytes));
-		System.out.println(Jns3Logger.odx(actualBytes));
-		System.out.println(Jns3Logger.odi(actualBytes));
-		System.out.println(Jns3Logger.odw(actualBytes));
-		System.out.println(Jns3Logger.odl(actualBytes));
+		System.out.println(Jns3Utils.odc(actualBytes));
+		System.out.println(Jns3Utils.odx(actualBytes));
+		System.out.println(Jns3Utils.odi(actualBytes));
+		System.out.println(Jns3Utils.odw(actualBytes));
+		System.out.println(Jns3Utils.odl(actualBytes));
 
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
@@ -625,11 +625,11 @@ class TestDNSMessage {
 		};
 		
 		byte[] actualBytes = msg.getBytes();
-		System.out.println(Jns3Logger.odc(actualBytes));
-		System.out.println(Jns3Logger.odx(actualBytes));
-		System.out.println(Jns3Logger.odi(actualBytes));
-		System.out.println(Jns3Logger.odw(actualBytes));
-		System.out.println(Jns3Logger.odl(actualBytes));
+		System.out.println(Jns3Utils.odc(actualBytes));
+		System.out.println(Jns3Utils.odx(actualBytes));
+		System.out.println(Jns3Utils.odi(actualBytes));
+		System.out.println(Jns3Utils.odw(actualBytes));
+		System.out.println(Jns3Utils.odl(actualBytes));
 
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
