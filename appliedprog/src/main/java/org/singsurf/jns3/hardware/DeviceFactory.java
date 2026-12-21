@@ -168,9 +168,6 @@ public class DeviceFactory {
         ipProtocol.register(tcpProtocol);
         pc.addProtocol(tcpProtocol);
 
-        //        ipProtocol.finalise();
-        ethernetProtocol.finalise();
-
 		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
 		pc.setSubnetMask(new SubnetMask(IPProtocol.ANY_ADDRESS));
         return pc;
@@ -304,10 +301,6 @@ public class DeviceFactory {
         UDPProtocol udpProtocol = new UDPProtocol(ns);
         ipProtocol.register(udpProtocol);
         ns.addProtocol(udpProtocol);
-
-//        DHCPProtocol dhcpProtocol = new DHCPProtocol(ns, false);
-//		  udpProtocol.register(dhcpProtocol);
-//        ns.addProtocol(dhcpProtocol);
         
         DNSProtocol dnsProtocol = new DNSProtocol(ns, DNSProtocol.Type.NAME_SERVER);
         udpProtocol.register(dnsProtocol);
@@ -316,9 +309,6 @@ public class DeviceFactory {
         TCPProtocol tcpProtocol = new TCPProtocol(ns);
         ipProtocol.register(tcpProtocol);
         ns.addProtocol(tcpProtocol);
-
-        //        ipProtocol.finalise();
-        ethernetProtocol.finalise();
 
 //		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
 		ns.setSubnetMask(new SubnetMask(IPProtocol.ANY_ADDRESS));
@@ -358,12 +348,6 @@ public class DeviceFactory {
 		ipProtocol.register(udp);
 		internet.addProtocol(udp);
 		
-//		var dhcp = new DHCPProtocol(internet,true);
-//		udp.register(dhcp);
-//		internet.addProtocol(dhcp);
-	
-		ipProtocol.finalise();
-
 //		internet.setMulticastAddress(new IPAddress("192.168.1.255"));
 		internet.setSubnetMask(new SubnetMask("0.0.0.0"));
 

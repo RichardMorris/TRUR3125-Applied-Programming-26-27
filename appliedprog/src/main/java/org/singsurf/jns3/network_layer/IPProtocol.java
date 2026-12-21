@@ -88,7 +88,7 @@ public class IPProtocol implements Protocol, LowerAdapter<EthernetFrame>, UpperP
 		delegator.addHandler(handler);			
 	}
 
-	public void finalise() {
+	public void addDefaultHandler() {
 		defaultReciver = new DefaultPacketHandler(device.getName());
 		delegator.addHandler(defaultReciver);
 	}

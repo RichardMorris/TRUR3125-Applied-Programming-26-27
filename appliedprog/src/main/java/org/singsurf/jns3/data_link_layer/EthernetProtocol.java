@@ -72,10 +72,10 @@ public class EthernetProtocol implements Protocol, LowerPhysicalAdapter, UpperPo
 		childProtocols.add(adapter);
 	}
 
-	@Override
-	public void finalise() {
-		delegator.addHandler(new DefaultFrameHandler(device));
-	}
+//	@Override
+//	public void finalise() {
+//		delegator.addHandler(new DefaultFrameHandler(device));
+//	}
 	
 	public void addHandler(ProtocolHandler<EthernetFrame> handler) {
 		delegator.addHandler(handler);

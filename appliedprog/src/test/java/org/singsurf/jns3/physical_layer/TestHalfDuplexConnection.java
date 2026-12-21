@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
+import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
@@ -35,6 +36,10 @@ class TestHalfDuplexConnection {
     @Test
     public void only_transmit_frames_in_one_direction_per_tick() {
         Jns3Logger.clearLog();
+        
+        pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
+        pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+
 		byte[] payload = "Forward 1".getBytes();
 		short etherType = (short) payload.length;
         var frame1 = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), etherType, payload);
@@ -91,6 +96,9 @@ class TestHalfDuplexConnection {
     @Test
     public void two_ticks_for_arp_negotiation() {
         Jns3Logger.clearLog();
+        pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
+        pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+
         pc1.getArpProtocol().sendGARPRequest();
         Jns3Logger.println();
         assertEquals(3, Jns3Logger.size());

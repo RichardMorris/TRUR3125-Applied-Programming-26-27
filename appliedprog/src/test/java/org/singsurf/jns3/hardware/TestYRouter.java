@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Utils;
+import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.network_layer.DefaultPacketHandler;
@@ -31,6 +32,9 @@ class TestYRouter {
 		PC pc1 = deviceFactory.createPC("PC1");
 		PC pc2 = deviceFactory.createPC("PC2");
 		PC pc3 = deviceFactory.createPC("PC3");
+        pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
+        pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+        pc3.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc3));
 		
 		var router = new YRouter("YRouter", 3, 5);
 		
@@ -71,6 +75,8 @@ class TestYRouter {
 	void split_path_with_buffer_connection() {
 		PC pc1 = deviceFactory.createPC("PC1");
 		PC pc2 = deviceFactory.createPC("PC2");
+        pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+        pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
 		var router1 = new YRouter("YRouter", 3, 5);
 		var router2 = new YRouter("YRouter2", 1, 1);
 				
@@ -129,7 +135,8 @@ class TestYRouter {
 		// Arrange
 		
 		PC pc = deviceFactory.createPC("Receiver PC");
-		pc.getIPProtocol().finalise();
+        pc.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc));
+		pc.getIPProtocol().addDefaultHandler();
 
 		var del = pc.getIPProtocol().getDelegator();
 		DefaultPacketHandler receiver = null;
@@ -141,7 +148,8 @@ class TestYRouter {
 		}
 		
 		PC pc2 = deviceFactory.createPC("Sender PC");
-		pc2.getIPProtocol().finalise();
+        pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+		pc2.getIPProtocol().addDefaultHandler();
 		
 		var router1 = new YRouter("YRouter", 3, 5);
 		var router2 = new YRouter("YRouter2", 3, 5);

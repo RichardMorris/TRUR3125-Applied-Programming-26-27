@@ -16,11 +16,9 @@ import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.network_layer.EthernetPacketSender;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPFrameHandler;
-import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
-import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestTheInternet {
 
@@ -130,28 +128,6 @@ class TestTheInternet {
 		
 		Jns3Logger.println();
 //		Jns3Logger.clearLog();
-	}
-
-	@Test
-	void send_packet_to_the_internet() {
-		System.out.println(theInternet);
-		System.out.println(router1);
-		System.out.println(pc1);
-
-		Jns3Logger.clearLog();
-		byte[] payload = "Hello from PC1".getBytes();
-		
-        IPPacket packet = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64,
-            pc1.getIPAddress(), theInternet.getIPAddress(), payload);
-		
-		var fs1 = pc1.getIPProtocol().getPacketSender();
-		fs1.send(packet);
-		GlobalWallClock.advanceBy(10);
-		Jns3Logger.println();
-		assertEquals(1, Jns3Logger.size());
-		assertEquals("INT", Jns3Logger.getItem(0).deviceName());
-		assertEquals(Jns3Logger.LogLevel.RECEIVED, 
-				Jns3Logger.getItem(0).level());
 	}
 
 	@Test

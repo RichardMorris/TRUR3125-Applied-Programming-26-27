@@ -46,6 +46,7 @@ class TestDNSwithInternet {
 
 	@BeforeEach
 	void setUp() throws Exception {
+		Jns3Logger.clearLog();
 		DeviceFactory deviceFactory = DeviceFactory.getInstance();
 		var fileLoader = new FileLoader() {
 			@Override

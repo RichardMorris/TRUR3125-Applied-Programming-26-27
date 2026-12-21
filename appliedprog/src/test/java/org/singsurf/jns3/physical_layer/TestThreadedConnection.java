@@ -87,7 +87,7 @@ public class TestThreadedConnection {
 		// Arrange
 		
 		PC pc = deviceFactory.createPC("Receiver PC");
-		pc.getIPProtocol().finalise();
+		pc.getIPProtocol().addDefaultHandler();
 		var del = pc.getIPProtocol().getDelegator();
 		
 		DefaultPacketHandler receiver = null;
@@ -99,7 +99,7 @@ public class TestThreadedConnection {
 		}
 		assertNotNull(receiver);
 		PC pc2 = deviceFactory.createPC("Sender PC");
-		pc2.getIPProtocol().finalise();
+		pc2.getIPProtocol().addDefaultHandler();
 				
 		var leg1 = new ThreadedConnection(
 				pc2.getEndPoint(),
