@@ -58,11 +58,11 @@ public class ARPController implements FrameHandler {
                         arpMessage.getSenderMac(), 
                         arpMessage.getSenderIp());
                     var replyFrame = new EthernetFrame(arpMessage.getSenderMac(), device.getMACAddress(), ARPProtocol.ARP_ETHER_TYPE, reply.getBytes());
-                Jns3Logger.log(name, Jns3Logger.LogLevel.SENT,  "Sent ARP reply frame");
+                Jns3Logger.logSend(name, "Sent ARP reply frame");
                     sender.send(replyFrame);
                 }
         } else {
-            Jns3Logger.log(name, Jns3Logger.LogLevel.IGNORED,  "Received ARP frame not for this device");
+            Jns3Logger.logInfo(name, "Received ARP frame not for this device");
         }
         return true;
     }
@@ -77,7 +77,7 @@ public class ARPController implements FrameHandler {
         
         var garpFrame = new EthernetFrame(MACAddress.BROADCAST_MAC, device.getMACAddress(), ARPProtocol.ARP_ETHER_TYPE, garpMessage.getBytes());
         
-        Jns3Logger.log(name, Jns3Logger.LogLevel.SENT,  "Sent GARP request frame");
+        Jns3Logger.logSend(name, "Sent GARP request frame");
         sender.send(garpFrame);
     }
 
@@ -93,7 +93,7 @@ public class ARPController implements FrameHandler {
             MACAddress.ZERO_MAC,
             ip);
         var requestFrame = new EthernetFrame(MACAddress.BROADCAST_MAC, device.getMACAddress(), ARPProtocol.ARP_ETHER_TYPE, request.getBytes());
-        Jns3Logger.log(name, Jns3Logger.LogLevel.SENT,  "Sent ARP Probe request frame");
+        Jns3Logger.logSend(name, "Sent ARP Probe request frame");
         sender.send(requestFrame);
     }
 

@@ -50,7 +50,7 @@ public class UDPController implements PacketHandler {
 		var socket = lookup(quartet.fliped());
 		if(socket == null) {
 			if(packet.getDestinationAddress().equals(IPProtocol.LIMITED_MULTICAST_ADDRESS)) {
-				Jns3Logger.logIgn(name, datagram.toExtenedHeaderString());
+				Jns3Logger.logInfo(name, "Dopped: "+datagram.toExtenedHeaderString());
 				return;
 			}
 			

@@ -14,11 +14,15 @@ public class Jns3Logger {
 	 * Log levels for the logger.
 	 */
 	public enum LogLevel {
-        RECEIVED, // Frame was received successfully
-        IGNORED, // Frame was ignored 
-        ERROR, 
+        /** Error messages, should not occur */
+        ERROR,
+        /** Warning messages, host unreachable etc. */
         WARN, 
+		/** Receive messages */
+        RECEIVED,
+        /** Sent messages */
         SENT,
+        /** Informational messages */
         INFO
     }
 	
@@ -38,18 +42,11 @@ public class Jns3Logger {
 
     static List<LogItem> logItems = new ArrayList<>();
 
-    static public void log(String deviceName, LogLevel level, String message) {
-        logItems.add(new LogItem(deviceName, level, message));
-    }
-
     static public void logRec(String deviceName, String message) {
         logItems.add(new LogItem(deviceName, LogLevel.RECEIVED, message));
     }
     static public void logSend(String deviceName, String message) {
         logItems.add(new LogItem(deviceName, LogLevel.SENT, message));
-    }
-    static public void logIgn(String deviceName, String message) {
-        logItems.add(new LogItem(deviceName, LogLevel.IGNORED, message));
     }
     static public void logError(String deviceName, String message) {
         logItems.add(new LogItem(deviceName, LogLevel.ERROR, message));
@@ -108,8 +105,8 @@ public class Jns3Logger {
 		return logItems.size();
 	}
 
-	static PrintStream originalOut = System.out;
-	static ByteArrayOutputStream baos;
+	private static PrintStream originalOut = System.out;
+	private static ByteArrayOutputStream baos;
 	
     public static void startCapture() {
         baos = new ByteArrayOutputStream();

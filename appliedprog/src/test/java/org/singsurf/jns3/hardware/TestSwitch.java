@@ -164,10 +164,9 @@ class TestSwitch {
             		"Hello All from PC1"), 
             	logs.get(0));
 
-            assertEquals(new Jns3Logger.LogItem("PC3", 
-            		Jns3Logger.LogLevel.IGNORED,
-            		"Hello All from PC1"), 
-            	logs.get(1));
+            assertEquals(
+            		"Dropped: Hello All from PC1", 
+            	logs.get(1).message());
 
             }
 

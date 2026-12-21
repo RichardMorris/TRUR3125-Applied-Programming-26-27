@@ -123,7 +123,7 @@ class TestIPPacket {
 			assertEquals(packet.getDestinationAddress(), pc2.getIPAddress());
 			assertArrayEquals(packet.getContents(), new byte[] {1, 2, 3, 4});
 			assertTrue(packet.isValid());
-			Jns3Logger.log(pc2.getName(), Jns3Logger.LogLevel.RECEIVED,"Received packet");
+			Jns3Logger.logRec(pc2.getName(),"Received packet");
 			return HandlerStatus.COMPLETED;
 		});
         var connection = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());

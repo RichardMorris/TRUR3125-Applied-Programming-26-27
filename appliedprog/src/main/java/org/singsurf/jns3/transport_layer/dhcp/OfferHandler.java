@@ -36,7 +36,7 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 			return HandlerStatus.CONTINUE;
 		}
 		if(message.getXid() != dhcpProtocol.discoverXID) {
-			Jns3Logger.logIgn(name,  message.toHeaderString());
+			Jns3Logger.logInfo(name, "Dropped: "+ message.toHeaderString());
 			return HandlerStatus.COMPLETED;
 		}
 

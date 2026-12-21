@@ -41,7 +41,7 @@ public class YRouter extends MultiPortDevice {
 			// Frame received on left or right ports, send to the leg port
 			sendFrame(LEG_PORT, frame);
 		} else {
-			Jns3Logger.log(name, Jns3Logger.LogLevel.ERROR,"received frame on invalid port: " + portNumber);
+			Jns3Logger.logError(name, "received frame on invalid port: " + portNumber);
 		}
 	}
 

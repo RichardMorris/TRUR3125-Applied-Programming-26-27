@@ -1,8 +1,8 @@
 package org.singsurf.jns3.hardware;
 
 import org.singsurf.jns3.GlobalWallClock;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
+import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 
 /**
@@ -45,7 +45,7 @@ public class TickedYRouter extends MultiPortDevice implements TickListener {
 			// Frame received on left or right ports, send to the leg port
 			sendFrame(LEG_PORT, frame);
 		} else {
-			Jns3Logger.log(name, Jns3Logger.LogLevel.ERROR,"received frame on invalid port: " + portNumber);
+			Jns3Logger.logError(name, "received frame on invalid port: " + portNumber);
 		}
 	}
 

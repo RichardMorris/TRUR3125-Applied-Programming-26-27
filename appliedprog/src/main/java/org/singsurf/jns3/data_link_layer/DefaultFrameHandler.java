@@ -17,10 +17,10 @@ public class DefaultFrameHandler implements FrameHandler {
 	@Override
 	public HandlerStatus handle(EthernetFrame frame) {
         if(frame.getDestination().equals(device.getMACAddress())) {
-            Jns3Logger.log(device.getName(), Jns3Logger.LogLevel.RECEIVED,  
+            Jns3Logger.logRec(device.getName(),  
                 new String(frame.getContents()));
         } else {
-            Jns3Logger.log(device.getName(), Jns3Logger.LogLevel.IGNORED,  
+            Jns3Logger.logInfo(device.getName(),  "Dropped: "+
                 new String(frame.getContents()));
         }
 		return HandlerStatus.COMPLETED;

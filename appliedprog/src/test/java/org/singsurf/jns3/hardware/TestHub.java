@@ -165,10 +165,9 @@ class TestHub {
             		"Hello All from PC1"), 
             	logs.get(0));
 
-            assertEquals(new Jns3Logger.LogItem("PC3", 
-            		Jns3Logger.LogLevel.IGNORED,
-            		"Hello All from PC1"), 
-            	logs.get(1));
+            assertEquals(
+            		"Dropped: Hello All from PC1", 
+            	logs.get(1).message());
         }
 
         @Test 
@@ -203,10 +202,9 @@ class TestHub {
             		"Hello PC2 from PC1"), 
             	logs.get(0));
 
-            assertEquals(new Jns3Logger.LogItem("PC3", 
-            		Jns3Logger.LogLevel.IGNORED,
-            		"Hello PC2 from PC1"), 
-            	logs.get(1));
+            assertEquals(
+            		"Dropped: Hello PC2 from PC1", 
+            	logs.get(1).message());
 
             // PC2 should have PC1's MAC address in its ARP table
             Jns3Logger.clearLog();
@@ -228,10 +226,9 @@ class TestHub {
             		"Hello PC1 from PC2"), 
             	logs.get(0));
 
-            assertEquals(new Jns3Logger.LogItem("PC3", 
-            		Jns3Logger.LogLevel.IGNORED,
-            		"Hello PC1 from PC2"), 
-            	logs.get(1));
+            assertEquals(
+            		"Dropped: Hello PC1 from PC2", 
+            	logs.get(1).message());
         }
 
     }

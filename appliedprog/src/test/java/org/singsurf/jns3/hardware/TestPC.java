@@ -61,10 +61,9 @@ class TestPC {
         System.out.println(logs);
         assertEquals(1, logs.size());
         
-        assertEquals(new Jns3Logger.LogItem("TestPC", 
-        		Jns3Logger.LogLevel.IGNORED,
-        		"Hello, PC!"), 
-        	logs.get(0));
+        assertEquals( 
+        		"Dropped: Hello, PC!", 
+        	logs.get(0).message());
     }
 
 }

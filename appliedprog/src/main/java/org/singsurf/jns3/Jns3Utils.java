@@ -7,9 +7,6 @@ import org.singsurf.jns3.network_layer.OnesComplementNumber;
  */
 public class Jns3Utils {
 
-	public Jns3Utils() {
-	}
-
 	/**
 	 * Generates a table of ones complement numbers from -255 to 255.
 	 * Each contains the hexadecimal representation followed by its decimal value.

@@ -25,7 +25,7 @@ public class BlockingEndPoint extends PhysicalEndPoint implements BlockingByteSe
 	@Override
 	public void send(byte[] frame) {
 		if(blocked()) {
-            Jns3Logger.log(getName(), Jns3Logger.LogLevel.ERROR, "Sending frame while blocked");
+            Jns3Logger.logError(getName(), "Sending frame while blocked");
 		} else {
 			getConnection().send(frame, getReversed());
 	    }
@@ -36,7 +36,7 @@ public class BlockingEndPoint extends PhysicalEndPoint implements BlockingByteSe
 		if(byteReceiver != null) {
 			byteReceiver.receive(frame);
 		} else {
-			Jns3Logger.log(getName(), Jns3Logger.LogLevel.ERROR, "No byte receiver set");
+			Jns3Logger.logError(getName(), "No byte receiver set");
 		}		
 	}
 
