@@ -92,7 +92,7 @@ class TestHalfDuplexConnection {
     public void two_ticks_for_arp_negotiation() {
         Jns3Logger.clearLog();
         pc1.getArpProtocol().sendGARPRequest();
-        System.out.println(Jns3Logger.asString());
+        Jns3Logger.println();
         assertEquals(3, Jns3Logger.size());
         var logs = Jns3Logger.getLogItems();
         assertEquals(new LogItem("PC1-ARP",SENT,"Sent GARP request frame"), logs.get(0));

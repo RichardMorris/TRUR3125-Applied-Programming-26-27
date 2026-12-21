@@ -169,7 +169,7 @@ class TestTheInternet {
 		pc1.getICMPProtocol().sendPingRequest(theInternet.getIPAddress(), 64);
 		GlobalWallClock.advanceBy(10);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.println("Captured output:\n"+output);
 		var lines = output.split("\n");
 		assertEquals(2, lines.length);
@@ -216,7 +216,7 @@ class TestTheInternet {
 		assertEquals("PING " + pc5pub + " 28 bytes of data.", lines[0].trim());
 		assertEquals("28 bytes from "+pc5pub+": icmp_seq=1 ttl=61 time=4 ticks", lines[1].trim());
 
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		
 		var item0 = Jns3Logger.getItem(0);
 		assertEquals("PC1-IP", item0.deviceName());
@@ -268,7 +268,7 @@ class TestTheInternet {
 		System.out.print(output);
 		assertEquals("PC5: " + pc1pub + " says: Hello from PC1", output.trim());
 		
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertEquals(0, Jns3Logger.size());
 		
 		
@@ -302,7 +302,7 @@ class TestTheInternet {
 			GlobalWallClock.advanceBy(1);
 		}
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.println("Captured output:\n"+output);
 		var lines = output.split("\n");
 		assertEquals(5, lines.length);
@@ -332,7 +332,7 @@ class TestTheInternet {
 			GlobalWallClock.advanceBy(1);
 		}
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.println("Captured output:\n"+output);
 		var lines = output.split("\n");
 		assertEquals(3, lines.length);
@@ -370,7 +370,7 @@ class TestTheInternet {
 		assertEquals("PING " + destIP + " 28 bytes of data.", lines[0].trim());
 //		assertEquals("28 bytes from "+destIP+": icmp_seq=1 ttl=61 time=4 ticks", lines[1].trim());
 
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		
 		var item0 = Jns3Logger.getItem(0);
 		assertEquals("PC1-IP", item0.deviceName());
@@ -430,7 +430,7 @@ class TestTheInternet {
 		assertEquals("PING " + destIP + " 28 bytes of data.", lines[0].trim());
 //		assertEquals("28 bytes from "+destIP+": icmp_seq=1 ttl=61 time=4 ticks", lines[1].trim());
 
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		
 		var item0 = Jns3Logger.getItem(0);
 		assertEquals("PC1-IP", item0.deviceName());

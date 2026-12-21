@@ -50,7 +50,7 @@ class TestAPRInitisation {
         arpController.sendGARPRequest();
 
         List<LogItem> logs = Jns3Logger.getLogItems();
-        System.out.println(Jns3Logger.asString());
+        Jns3Logger.println();
         assertEquals(4, logs.size());
         assertEquals(new Jns3Logger.LogItem("PC1-ARP", 
         		Jns3Logger.LogLevel.SENT,"Sent GARP request frame"), logs.get(0));

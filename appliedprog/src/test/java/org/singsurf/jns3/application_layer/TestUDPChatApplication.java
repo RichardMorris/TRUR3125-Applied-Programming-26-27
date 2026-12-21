@@ -66,12 +66,12 @@ class TestUDPChatApplication {
 		var chat3 = new ChatApplication(pc3,pc1.getIPAddress());
 		// Act
 		chat1.say("Hello from PC1");
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.startCapture();
 		GlobalWallClock.advanceBy(1);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.print(output);
 		assertEquals("PC3: " + pc1.getIPAddress() + " says: Hello from PC1", output.trim());
 		assertTrue(Jns3Logger.isErrorFree());
@@ -87,7 +87,7 @@ class TestUDPChatApplication {
 		Jns3Logger.startCapture();
 		GlobalWallClock.advanceBy(1);
 		output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.print(output);
 		var lines = output.trim().split("\n");
 		assertEquals("PC1: " + pc2.getIPAddress() + " says: Time for tea", lines[0].trim());
@@ -224,11 +224,11 @@ class TestUDPChatApplication {
 		Jns3Logger.startCapture();
 		GlobalWallClock.advanceBy(2);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.print(output);
 		assertEquals("", output.trim());
 		assertEquals(7, Jns3Logger.size());
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		
 		var item1 = Jns3Logger.getItem(6);
 		assertEquals("PC1", item1.deviceName());
@@ -274,7 +274,7 @@ class TestUDPChatApplication {
 		System.out.print(output);
 		assertEquals("", output.trim());
 		assertEquals(3, Jns3Logger.size());
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		
 		var item1 = Jns3Logger.getItem(2);
 		assertEquals("PC1", item1.deviceName());
@@ -341,7 +341,7 @@ class TestUDPChatApplication {
 		Jns3Logger.startCapture();
 		GlobalWallClock.advanceBy(1);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.print(output);
 		var lines = output.trim().split("\n");
 		assertEquals("PC3: " + pc1.getIPAddress() + " says: Hello from PC1", lines[0].trim());
@@ -627,7 +627,7 @@ class TestUDPChatApplication {
 		var output = Jns3Logger.endCapture();
 		System.out.print(output);
 		assertEquals("PC2: "+pc1.getIPAddress()+" says: Hello from PC1", output.trim());
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertEquals(6, Jns3Logger.size());
 
 		assertTrue(Jns3Logger.isErrorFree());
@@ -666,7 +666,7 @@ class TestUDPChatApplication {
 			Jns3Logger.startCapture();
 			GlobalWallClock.advanceBy(1);
 			var output = Jns3Logger.endCapture();
-			System.out.println(Jns3Logger.asString());
+			Jns3Logger.println();
 			System.out.print(output);
 		}
 		

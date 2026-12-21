@@ -86,7 +86,7 @@ public class Jns3Logger {
 		return true;
 	}
 
-	public static String asString() {
+	private static String asString() {
 		if(logItems.isEmpty()) {
 			return "[EMPTY]";
 		}

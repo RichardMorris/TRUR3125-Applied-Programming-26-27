@@ -68,7 +68,7 @@ class TestICMPHandler {
 		
 		pc1.ping(pc2.getIPAddress(), 64);
 
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertEquals(2, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);

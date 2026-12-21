@@ -79,7 +79,7 @@ public class TestThreadedConnection {
 			Jns3Logger.logError("test_simple", e.toString());
 		}
 		executor.shutdown();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
     }
 
 	@Test
@@ -112,7 +112,7 @@ public class TestThreadedConnection {
 
 		System.out.println("Sleeping");
 		Thread.sleep(100);
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		
 		

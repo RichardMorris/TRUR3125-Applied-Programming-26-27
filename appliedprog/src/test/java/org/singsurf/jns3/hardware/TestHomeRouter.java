@@ -92,7 +92,7 @@ class TestHomeRouter {
 		System.out.println(pc3);
 		System.out.println(pc4);
 		pc1.getArpProtocol().sendGARPRequest();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertEquals(
 				pc2.getMACAddress(), 
 				pc1.getArpProtocol().lookup(pc2.getIPAddress()));
@@ -193,7 +193,7 @@ class TestHomeRouter {
 		Jns3Logger.startCapture();
 		pc1.getICMPProtocol().sendPingRequest(pc2.getIPAddress(), 64);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.println("Captured output:\n"+output);
 		var lines = output.split("\n");
 		assertEquals(2, lines.length);
@@ -225,7 +225,7 @@ class TestHomeRouter {
 		Jns3Logger.startCapture();
 		pc1.getICMPProtocol().sendPingRequest(router.getIPAddress(), 64);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.println("Captured output:\n"+output);
 		var lines = output.split("\n");
 		assertEquals(2, lines.length);
@@ -277,18 +277,18 @@ class TestHomeRouter {
 		
 		assertNull(pc1.getDnsServer());
 
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		System.out.println("Discover");
 		System.out.println("router mac"+ router.getMACAddress());
 		pc1.getDHCPProtocol().startDiscovery();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		Jns3Logger.clearLog();
 
 			Jns3Logger.clearLog();
 			System.out.println("Tick " + 1);
 			GlobalWallClock.getInstance().advanceTime();
-			System.out.println(Jns3Logger.asString());
+			Jns3Logger.println();
 
 		DHCPMessage offerMessage = null;
 		IPAddress yaddr = null;
@@ -306,7 +306,7 @@ class TestHomeRouter {
 		Jns3Logger.clearLog();
 		System.out.println("Tick " + 2);
 		GlobalWallClock.getInstance().advanceTime();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 
 		assertEquals(yaddr, pc1.getIPAddress());
 		assertEquals(pc1.getMACAddress(), router.getArpProtocol().lookup(yaddr));
@@ -347,19 +347,19 @@ class TestHomeRouter {
 		System.out.println(pc3);
 		System.out.println(pc4);
 
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		
 		System.out.println("Discover 1");
 		pc1.getDHCPProtocol().startDiscovery();
 		
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
 		
 		System.out.println("Tick");
 		GlobalWallClock.getInstance().advanceTime();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
 
@@ -368,39 +368,39 @@ class TestHomeRouter {
 		System.out.println("Discover 2");
 		pc2.getDHCPProtocol().startDiscovery();
 		
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
 		
 		System.out.println("Tick");
 		GlobalWallClock.getInstance().advanceTime();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
 
 		System.out.println("Discover 3");
 		pc3.getDHCPProtocol().startDiscovery();
 		
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
 		
 		System.out.println("Tick");
 		GlobalWallClock.getInstance().advanceTime();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
 		
 		
 		System.out.println("Discover 4");
 		pc4.getDHCPProtocol().startDiscovery();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
 		
 		System.out.println("Tick");
 		GlobalWallClock.getInstance().advanceTime();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertTrue(Jns3Logger.isErrorFree());
 		Jns3Logger.clearLog();
 
@@ -471,12 +471,12 @@ class TestHomeRouter {
 		Jns3Logger.startCapture();
 		GlobalWallClock.advanceBy(2);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.print(output);
 		assertEquals("", output.trim());
 		assertEquals(3, Jns3Logger.size());
 
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		var item1 = Jns3Logger.getItem(2);
 		assertEquals("PC1", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());

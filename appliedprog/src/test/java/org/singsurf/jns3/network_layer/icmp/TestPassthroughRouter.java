@@ -58,7 +58,7 @@ class TestPassthroughRouter {
 		
 		// Act
 		pc1.getArpProtocol().sendGARPRequest();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		assertEquals(pc1.getMACAddress(), pc2.getArpProtocol().lookup(pc1.getIPAddress()));
 		assertEquals(pc2.getMACAddress(), pc1.getArpProtocol().lookup(pc2.getIPAddress()));
@@ -78,7 +78,7 @@ class TestPassthroughRouter {
 		Jns3Logger.startCapture();
 		pingcont.sendPingRequest(pc2.getIPAddress(), 64);
 		var output = Jns3Logger.endCapture();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		System.out.println("Captured output:\n"+output);
 		var lines = output.split("\n");
 		assertEquals("PING " + pc2.getIPAddress() + " 28 bytes of data.", lines[0].trim());
@@ -104,7 +104,7 @@ class TestPassthroughRouter {
 		assertNotNull(connection2);
 		
 		pc1.getArpProtocol().sendGARPRequest();
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		// Act
 		Jns3Logger.clearLog();
 		Jns3Logger.startCapture();
@@ -114,7 +114,7 @@ class TestPassthroughRouter {
 		assertEquals("PING " + router.getIPAddress() + " 28 bytes of data.", lines[0].trim());
 //		assertEquals("28 bytes from "+router.getIPAddress()+": icmp_seq=1 ttl=64 time=0 ticks", lines[1].trim());
 		System.out.println(output);
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertEquals(2, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);
@@ -226,7 +226,7 @@ class TestPassthroughRouter {
 		assertEquals(0, Jns3Logger.size());
 		// tick
 		GlobalWallClock.advanceBy(1);
-		System.out.println(Jns3Logger.asString());
+		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		assertEquals("Router1", item0.deviceName());
