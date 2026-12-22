@@ -39,7 +39,7 @@ class TestFrameChecker {
         }
 
         var logs = Jns3Logger.getLogItems();
-        System.out.println(logs);
+        Jns3Logger.println();
         assertEquals(20, logs.size());
         for(int i=1;i<=20;++i) {
             if(i%10!=0) {

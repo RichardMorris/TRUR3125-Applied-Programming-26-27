@@ -36,7 +36,6 @@ class TestLossyConnection {
                 pc1.getEthernetProtocol().getFrameSender().send(frame);
             }
             var logs = Jns3Logger.getLogItems();
-            //System.out.println(logs);
             assertEquals(logs.size(), 24 - 2); // Every 10th frame is dropped, so 2 frames should be missing    
     }
 }

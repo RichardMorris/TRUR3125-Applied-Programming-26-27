@@ -20,6 +20,7 @@ class TestThrottledConnection {
     @BeforeEach
     public void setup() {
         Jns3Logger.clearLog();
+        GlobalWallClock.getInstance().clear();
         DeviceFactory deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");

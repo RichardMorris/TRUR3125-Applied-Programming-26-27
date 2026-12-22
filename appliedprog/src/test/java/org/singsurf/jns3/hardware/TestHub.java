@@ -60,7 +60,7 @@ class TestHub {
             var frame = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), etherType, payload);
             pc1.getEthernetProtocol().getFrameSender().send(frame);
             List<LogItem> logs = Jns3Logger.getLogItems();
-            System.out.println(logs);
+            Jns3Logger.println();
             assertEquals(1, logs.size());
             assertEquals(new Jns3Logger.LogItem("PC2", 
             		Jns3Logger.LogLevel.RECEIVED,
@@ -79,8 +79,8 @@ class TestHub {
             pc1.getArpProtocol().sendArpRequest(destIP);
 
             List<LogItem> logs = Jns3Logger.getLogItems();
-            System.out.println(logs);
-            assertEquals(4      , logs.size());
+            Jns3Logger.println();
+            assertEquals(4, logs.size());
 
             Jns3Logger.clearLog();
 
@@ -93,7 +93,7 @@ class TestHub {
             var frame = new EthernetFrame(destMAC, pc1.getMACAddress(), etherType, payload);
             pc1.getEthernetProtocol().getFrameSender().send(frame);
             logs = Jns3Logger.getLogItems();
-            System.out.println(logs);
+            Jns3Logger.println();
             assertEquals(1, logs.size());
             assertEquals(new Jns3Logger.LogItem("PC2", 
             		Jns3Logger.LogLevel.RECEIVED,
@@ -112,7 +112,7 @@ class TestHub {
             frame = new EthernetFrame(destMAC, pc2.getMACAddress(), etherType1, payload1);
             pc2.getEthernetProtocol().getFrameSender().send(frame);
             logs = Jns3Logger.getLogItems();
-            System.out.println(logs);
+            Jns3Logger.println();
             assertEquals(1, logs.size());
             
             assertEquals(new Jns3Logger.LogItem("PC1", 
@@ -168,7 +168,7 @@ class TestHub {
             var frame = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), etherType, payload);
             pc1.getEthernetProtocol().getFrameSender().send(frame);
             List<LogItem> logs = Jns3Logger.getLogItems();
-            System.out.println(logs);
+            Jns3Logger.println();
             assertEquals(2, logs.size());
             
             assertEquals(new Jns3Logger.LogItem("PC2", 

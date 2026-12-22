@@ -8,20 +8,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
-import org.singsurf.jns3.data_link_layer.MultiPortFrameSender;
+import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 
 class TestDelayNConnection {
     private PC pc1;
     private PC pc2;
+	private DeviceFactory deviceFactory;
 
     @BeforeEach
     public void setup() {
         Jns3Logger.clearLog();
-        DeviceFactory deviceFactory = new DeviceFactory();
+        deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
         pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
@@ -33,9 +35,9 @@ class TestDelayNConnection {
 	void delay5() {
         var connection = new DelayNConnection(5,pc1.getEndPoint(), pc2.getEndPoint());
         assertNotNull(connection);
-		
+		deviceFactory.setLogLevel(EthernetProtocol.class, LogLevel.SENT);
 	    var sender = pc1.getEthernetProtocol().getFrameSender();
-	    MultiPortFrameSender.LOG_MESSAGES = true;
+
 
 	    for(int i=0; i<15; i++) {
 	    	System.out.println("Tick "+ GlobalWallClock.getInstance().getTickCount());
@@ -68,16 +70,15 @@ class TestDelayNConnection {
 	    	Jns3Logger.clearLog();
 	    	GlobalWallClock.getInstance().advanceTime();
 	    }
-	    MultiPortFrameSender.LOG_MESSAGES = false;
 	}
 
 	@Test
 	void delay1() {
+		deviceFactory.setLogLevel(EthernetProtocol.class, LogLevel.SENT);
         var connection = new DelayNConnection(1,pc1.getEndPoint(), pc2.getEndPoint());
         assertNotNull(connection);
 		
 	    var sender = pc1.getEthernetProtocol().getFrameSender();
-	    MultiPortFrameSender.LOG_MESSAGES = true;
 	  
 	    for(int i=0; i<11; i++) {
 	    	System.out.println("Tick "+ GlobalWallClock.getInstance().getTickCount());
@@ -108,7 +109,6 @@ class TestDelayNConnection {
 	    	Jns3Logger.clearLog();
 	    	GlobalWallClock.getInstance().advanceTime();
 	    }
-	    MultiPortFrameSender.LOG_MESSAGES = false;
 
 	}
 

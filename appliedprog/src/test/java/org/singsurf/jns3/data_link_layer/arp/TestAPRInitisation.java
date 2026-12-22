@@ -43,7 +43,7 @@ class TestAPRInitisation {
         var frame = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), etherType, payload);
         pc1.getEthernetProtocol().getFrameSender().send(frame);
         List<LogItem> logs = Jns3Logger.getLogItems();
-        System.out.println(logs);
+        Jns3Logger.println();
         assertEquals(1, logs.size());
         assertEquals(new Jns3Logger.LogItem("PC2", Jns3Logger.LogLevel.RECEIVED,"Hello PC2 from PC1"), logs.get(0));
     }

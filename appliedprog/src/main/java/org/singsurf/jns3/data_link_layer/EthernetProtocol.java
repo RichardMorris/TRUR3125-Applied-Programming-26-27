@@ -51,6 +51,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 					Jns3Logger.logError(getName(), "Failed to parse Ethernet frame from bytes");
 					return;
 				}
+				logRec(ethFrame.toHeaderString());
 				frameReceiver.receiveFrame(portNumber, ethFrame);
 			}
 		}; 

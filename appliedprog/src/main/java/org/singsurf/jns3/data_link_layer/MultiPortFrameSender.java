@@ -11,7 +11,6 @@ import org.singsurf.jns3.physical_layer.BlockingEndPoint;
 public class MultiPortFrameSender implements FrameSender {
 	EthernetProtocol ethernetProtocol;
 	BufferedFrameSender[] senders;
-	public static boolean LOG_MESSAGES = false;
 
 	MultiPortFrameSender(EthernetProtocol routerEthernetProtocol) {
 		this.ethernetProtocol = routerEthernetProtocol;
@@ -23,9 +22,8 @@ public class MultiPortFrameSender implements FrameSender {
 	
 	@Override
 	public void send(EthernetFrame frame) {
-		if(LOG_MESSAGES) {
-			Jns3Logger.logSend(ethernetProtocol.getName(), frame.toString());
-		}
+		ethernetProtocol.logSend(frame.toString());
+
 		if(ethernetProtocol.device.getNumPorts() == 1) {
 			senders[0].send(frame);
 			return;
