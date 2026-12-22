@@ -273,11 +273,11 @@ class TestUDPChatApplication {
 		GlobalWallClock.advanceBy(2);
 		var output = Jns3Logger.endCapture();
 		System.out.print(output);
-		assertEquals("", output.trim());
-		assertEquals(3, Jns3Logger.size());
+		assertEquals("", output.trim());		
 		Jns3Logger.println();
+		assertEquals(2, Jns3Logger.size());
 		
-		var item1 = Jns3Logger.getItem(2);
+		var item1 = Jns3Logger.getItem(1);
 		assertEquals("PC1", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));

@@ -25,16 +25,15 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
  * sent via a {@link DatagramSocket} using the UDP protocol.
  */
 public class UDPController implements PacketHandler {
-	static boolean LOG_MESSAGES = false;
-	String name;
+	UDPProtocol protocol;
 	ProtocolDevice device;
 	PacketSender packetSender;
 //	Map<IPAddress,Map<Short, ProtocolSocket<UDPDatagram>>> bindings = new HashMap<>();
 	Map<Short, Set<DatagramSocket>> bindings = new HashMap<>();
 	
-	UDPController(ProtocolDevice device) {
-		this.name = device.getName() + "-UDPController";
-		this.device = device;
+	UDPController(UDPProtocol prot) {
+		this.protocol = prot;
+		this.device = prot.device;
 	}
 	
 	void setPacketSender(PacketSender packetSender) {
@@ -50,7 +49,7 @@ public class UDPController implements PacketHandler {
 		var socket = lookup(quartet.fliped());
 		if(socket == null) {
 			if(packet.getDestinationAddress().equals(IPProtocol.LIMITED_MULTICAST_ADDRESS)) {
-				Jns3Logger.logInfo(name, "Dopped: "+datagram.toExtenedHeaderString());
+				protocol.logInfo("Dopped: "+datagram.toExtenedHeaderString());
 				return;
 			}
 			
@@ -64,8 +63,7 @@ public class UDPController implements PacketHandler {
 			packetSender.send(errorPacket);
 			return;
 		}
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Received datagram from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
+		protocol.logInfo("Received datagram from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
 		socket.receive(datagram);
 	}
 	
@@ -73,12 +71,12 @@ public class UDPController implements PacketHandler {
 		var locPort = quartet.localPort();
 		var table = bindings.get(locPort);
 		if(table == null) {
-			Jns3Logger.logInfo(name, "No socket found for port " + quartet);
+			protocol.logInfo("No socket found for port " + quartet);
 			return null;
 		}
 		for(var socket : table) {
 			if(socket.getLocalPort() != locPort) {
-				Jns3Logger.logError(name, "Socket port mismatch: " + socket.getLocalPort() + " != " + quartet.remotePort());
+				protocol.logError("Socket port mismatch: " + socket.getLocalPort() + " != " + quartet.remotePort());
 				return null;
 			}
 			if(socket.getLocalAddress().equals(quartet.localIP())
@@ -94,7 +92,7 @@ public class UDPController implements PacketHandler {
 				}
 			}
 		}
-		Jns3Logger.logError(name, "No sockets found for " + quartet);
+		protocol.logError("No sockets found for " + quartet);
 		return null;
 	}
 	
@@ -111,12 +109,12 @@ public class UDPController implements PacketHandler {
 				locIP, remIP, 64);
 		var check = datagram.calculateHeaderChecksum();
 		if(!check.equals(OnesComplementNumber.MINUS_ZERO)) {
-			Jns3Logger.logError(name, "Sending UDP datagram with invalid checksum from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
+			protocol.logError("Sending UDP datagram with invalid checksum from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
 			return;
 		}
 		ValidityChecker vc = new ValidityChecker(device);
 		if(!vc.check(packet)) {
-			Jns3Logger.logError(name, "VC failed");
+			protocol.logError("VC failed");
 		}
 		packetSender.send(packet);		  
 	}

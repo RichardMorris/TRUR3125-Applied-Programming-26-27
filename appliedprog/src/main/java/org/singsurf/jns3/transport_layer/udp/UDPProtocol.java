@@ -39,7 +39,7 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	public UDPProtocol(ProtocolDevice device) {
 		super(device.getName() + "-UDP");
 		this.device = device;
-		udpController = new UDPController(device);
+		udpController = new UDPController(this);
 		socketFactory = new UDPSocketFactory(this);
 	}
 
