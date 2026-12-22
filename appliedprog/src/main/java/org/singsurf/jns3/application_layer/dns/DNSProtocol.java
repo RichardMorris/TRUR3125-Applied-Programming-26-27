@@ -7,7 +7,6 @@ import java.util.Map;
 
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseIP;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
@@ -97,7 +96,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 
 		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT,
 				message.getBytes());
-		Jns3Logger.logSend(name, message.summary());
+		logSend(message.summary());
 		
 		var socket = factory.createSocket(name);
 		socket.bind(device.getIPAddress(), privPort);
@@ -139,11 +138,11 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 			logInfo(line);
 		}
 		if(dnsMessage.getResponseCode() == DNSMessage.RCODE_NO_SUCH_ENTRY) {
-			Jns3Logger.logWarn(name, "No such entry: " + dnsMessage.summary());
+			logWarn("No such entry: " + dnsMessage.summary());
 			return;
 		}
 		if(dnsMessage.getResponseCode() != DNSMessage.RCODE_NOERROR) {
-			Jns3Logger.logWarn(name, "Received error response: " + dnsMessage.getResponseCode());
+			logWarn("Received error response: " + dnsMessage.getResponseCode());
 			return;
 		}
 		
@@ -245,7 +244,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		UDPDatagram datagram = new UDPDatagram(
 				DNS_PORT, portAddr.port(), rmsg.getBytes(), pseudo);
 
-		Jns3Logger.logSend(name, rmsg.summary());
+		logSend(rmsg.summary());
 		listenerSocket.send(datagram);
 	}
 
@@ -266,7 +265,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		var datagram = new UDPDatagram(DNS_PORT, portAddr.port(), 
 				message.getBytes(), pseudo);
 
-		Jns3Logger.logSend(name, message.summary());
+		logSend(message.summary());
 		listenerSocket.send(datagram);
 	}
 
@@ -285,7 +284,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 				DNS_PORT, portAddr.port(),
 				message.getBytes(), pseudo);
 
-		Jns3Logger.logSend(name, message.summary());
+		logSend(message.summary());
 		listenerSocket.send(datagram);
 	}
 
@@ -307,7 +306,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	 */
 	void iterateResponse(DNSMessage message) {
 		if(message.getQuestions().size() != 1) {
-			Jns3Logger.logError(name, "Only single question queries are supported."+message.toString());
+			logError("Only single question queries are supported."+message.toString());
 			return;
 		}
 		// First query the root name server for the IP of the domain
@@ -407,7 +406,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 			forwardResponse(msg, origId);
 			return;
 		}
-		Jns3Logger.logError(name, "Unsupported response format: " + rmsg.summary());
+		logError("Unsupported response format: " + rmsg.summary());
 	}
 	
 	/**
@@ -429,7 +428,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		socket.bind(srcIP, privPort);
 		socket.connect(destIP, DNS_PORT);
 		sockets.put(message.getId(), socket);
-		Jns3Logger.logSend(name, message.summary());
+		logSend(message.summary());
 		logInfo(socket.getAddressQuartet().toString());
 		socket.send(datagram);
 	}
