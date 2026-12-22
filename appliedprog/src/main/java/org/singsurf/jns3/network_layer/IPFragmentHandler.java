@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.hardware.AddressableDevice;
@@ -22,17 +21,18 @@ public class IPFragmentHandler implements PacketHandler {
 	AddressableDevice pc;
 	ProtocolDelegator<IPPacket> receiver;
 	Map<IPAddress, Map<Integer, FragmentCollector>> collectorsBySource = new HashMap<>();
-
+	IPProtocol protocol;
 	
-	public IPFragmentHandler(AddressableDevice pc, ProtocolDelegator<IPPacket> receiver) {
-		this.pc = pc;
+	public IPFragmentHandler(IPProtocol prot, ProtocolDelegator<IPPacket> receiver) {
+		this.protocol = prot;
+		pc = prot.device;
 		this.receiver = receiver;
 	}
 	
 	class FragmentCollector {
 		short identification;
 		Map<Integer,IPPacket> fragments=new TreeMap<>();
-		private byte protocol;
+		private byte protocolCode;
 		private IPAddress sourceAddress;
 		private IPAddress destinationAddress;
 		private byte ttl;
@@ -59,25 +59,25 @@ public class IPFragmentHandler implements PacketHandler {
 
 		boolean matches(IPPacket fragment) {
 			if(fragments.isEmpty()) {
-				protocol = fragment.getProtocol();
+				protocolCode = fragment.getProtocol();
 				sourceAddress = fragment.getSourceAddress();
 				destinationAddress = fragment.getDestinationAddress();
 				ttl = fragment.getTimeToLive();
 			} else {
-				if(protocol != fragment.getProtocol()) {
-					Jns3Logger.logError(pc.getName(), "Fragment protocol mismatch: " + protocol + " vs " + fragment.getProtocol());
+				if(protocolCode != fragment.getProtocol()) {
+					protocol.logError("Fragment protocol mismatch: " + protocolCode + " vs " + fragment.getProtocol());
 					return false;
 				}
 				if(!sourceAddress.equals(fragment.getSourceAddress())) {
-					Jns3Logger.logError(pc.getName(), "Fragment source address mismatch: " + sourceAddress + " vs " + fragment.getSourceAddress());
+					protocol.logError("Fragment source address mismatch: " + sourceAddress + " vs " + fragment.getSourceAddress());
 					return false;
 				}
 				if(!destinationAddress.equals(fragment.getDestinationAddress())) {
-					Jns3Logger.logError(pc.getName(), "Fragment destination address mismatch: " + pc.getIPAddress() + " vs " + fragment.getDestinationAddress());
+					protocol.logError("Fragment destination address mismatch: " + pc.getIPAddress() + " vs " + fragment.getDestinationAddress());
 					return false;
 				}
 				if(identification != fragment.getIdentification()) {
-					Jns3Logger.logError(pc.getName(), "Fragment identification mismatch: " + identification + " vs " + fragment.getIdentification());
+					protocol.logError("Fragment identification mismatch: " + identification + " vs " + fragment.getIdentification());
 					return false;
 				}
 			}
@@ -97,7 +97,7 @@ public class IPFragmentHandler implements PacketHandler {
 
 			if(isComplete()) {
 				byte[] data = combineDataSections();
-				var completePacket = new IPPacket(protocol, ttl,
+				var completePacket = new IPPacket(protocolCode, ttl,
 						sourceAddress, destinationAddress, data);
 				receiver.receive(completePacket);
 				return true;

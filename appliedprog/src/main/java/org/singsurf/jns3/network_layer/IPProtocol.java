@@ -42,13 +42,12 @@ public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>
 		super(device.getName() + "-IP");
 		this.device = device;
 		this.isRouter = isRouter;
-//		this.arpProtocol = device.getArpProtocol();
 		
         packetSender = new EthernetPacketSender(device,this);
 		
 		this.arpUpdater = new ARPUpdater(this);
 		this.delegator = new ProtocolDelegator<IPPacket>(this);
-		this.fragmentHandler = new IPFragmentHandler(device, delegator);
+		this.fragmentHandler = new IPFragmentHandler(this, delegator);
 		if(isRouter) {
 			this.ttlDecrementor = new TTLDecrementor(this, delegator);
 			this.frameHandler = new IPFrameHandler(ttlDecrementor,this);
