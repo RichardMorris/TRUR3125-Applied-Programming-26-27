@@ -6,7 +6,6 @@ import java.util.Random;
 
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
 
@@ -14,9 +13,6 @@ import org.singsurf.jns3.transport_layer.AddressQuartet;
  * A hosts view of a TCP channel between ports on two devices.
  */
 public class TransmissionControlBlock implements TickListener {
-	public static boolean LOG_MESSAGES = false;
-	public static boolean LOG_ACK = false;
-
 	
 	enum State {
 		CLOSED,  ESTABLISHED, // common states
@@ -79,7 +75,7 @@ public class TransmissionControlBlock implements TickListener {
 	 */
 	TransmissionControlBlock(TCPProtocol tcpProtocol, AddressQuartet quartet) {
 		name = tcpProtocol.device.getName() + "-TCB";
-		Jns3Logger.logInfo(name, "Creating TCB for " + quartet);
+		tcpProtocol.logInfo("Creating TCB for " + quartet);
 		this.tcpProtocol = tcpProtocol;
 		setInitialSeqNum(random.nextInt());
 		setRelSeqNum(0);
@@ -133,7 +129,7 @@ public class TransmissionControlBlock implements TickListener {
 		int synNo = datagram.getSequenceNumber();
 		int ackNo = datagram.getAcknowledgementNumber();
 		if(ackNo != getCurrentSeqNum()) {
-			Jns3Logger.logError(name, "Out of order ACK received from " + getRemoteIP() + ":" + getRemotePort());
+			tcpProtocol.logError("Out of order ACK received from " + getRemoteIP() + ":" + getRemotePort());
 			return;
 		}
 		remoteInitialSeqNum = synNo;
@@ -172,13 +168,11 @@ public class TransmissionControlBlock implements TickListener {
 			var relAckNo = getRelSeqNum(ackNo);
 			var lastMsgRelNo = getRelSeqNum(lastSentMessage.synNum()+lastSentMessage.content().length);
 			if(relAckNo < lastMsgRelNo) {
-				if(LOG_ACK)
-					Jns3Logger.logInfo(name, "Partial ACK received for " + lastSentMessage.unsigneSynNum() + " to " + (lastSentMessage.synNum()+lastSentMessage.content().length));
+				tcpProtocol.logInfo("Partial ACK received for " + lastSentMessage.unsigneSynNum() + " to " + (lastSentMessage.synNum()+lastSentMessage.content().length));
 			} else if(relAckNo > lastMsgRelNo) {
-				Jns3Logger.logError(name, "Out of order ACK received for " + lastSentMessage.unsigneSynNum() + " to " + (lastSentMessage.synNum()+lastSentMessage.content().length));
+				tcpProtocol.logError("Out of order ACK received for " + lastSentMessage.unsigneSynNum() + " to " + (lastSentMessage.synNum()+lastSentMessage.content().length));
 			} else {
-				if(LOG_ACK)
-					Jns3Logger.logInfo(name, "Full ACK received for " + lastSentMessage.unsigneSynNum() + " to " + Integer.toUnsignedString(lastSentMessage.synNum()+lastSentMessage.content().length));
+					tcpProtocol.logInfo("Full ACK received for " + lastSentMessage.unsigneSynNum() + " to " + Integer.toUnsignedString(lastSentMessage.synNum()+lastSentMessage.content().length));
 				lastSentMessage = null;
 			}
 		}
@@ -205,7 +199,7 @@ public class TransmissionControlBlock implements TickListener {
 		
 		if(ackNo != getCurrentSeqNum()) {
 			// out of order ack
-			Jns3Logger.logError(name, "Out of order ACK received from "  + datagram.toHeaderString());
+			tcpProtocol.logError("Out of order ACK received from "  + datagram.toHeaderString());
 			return;
 		}
 		if(seqNo == getRemoteSeqNum()) {
@@ -218,7 +212,7 @@ public class TransmissionControlBlock implements TickListener {
 					getLocalIP(), getLocalPort(), 
 					contents));
 		} else {
-			Jns3Logger.logWarn(name, "Out of order segment received " + datagram.toHeaderString());
+			tcpProtocol.logWarn("Out of order segment received " + datagram.toHeaderString());
 		}
 	}
 
@@ -242,14 +236,14 @@ public class TransmissionControlBlock implements TickListener {
 		
 		if(ackNo != getCurrentSeqNum()) {
 			// out of order ack
-			Jns3Logger.logError(name, "Out of order ACK for FIN received from " + getRemoteIP() + ":" + getRemotePort());
+			tcpProtocol.logError("Out of order ACK for FIN received from " + getRemoteIP() + ":" + getRemotePort());
 			return;
 		}
 		if(seqNo == getRemoteSeqNum()) {
 			state = State.CLOSE_WAIT;
 			tcpProtocol.closing(getAddressQuartet().fliped());
 		} else {
-			Jns3Logger.logError(name, "Out of order FIN received from " + getRemoteIP() + ":" + getRemotePort());
+			tcpProtocol.logError("Out of order FIN received from " + getRemoteIP() + ":" + getRemotePort());
 		}
 	}
 
@@ -274,7 +268,7 @@ public class TransmissionControlBlock implements TickListener {
 		
 		if(ackNo != getCurrentSeqNum()) {
 			// out of order ack
-			Jns3Logger.logError(name, "Out of order ACK for FIN received from " + getRemoteIP() + ":" + getRemotePort());
+			tcpProtocol.logError("Out of order ACK for FIN received from " + getRemoteIP() + ":" + getRemotePort());
 			return;
 		}
 		if(seqNo == getRemoteSeqNum()) {
@@ -282,7 +276,7 @@ public class TransmissionControlBlock implements TickListener {
 			sendAck();
 			tcpProtocol.finished(getAddressQuartet());
 		} else {
-			Jns3Logger.logError(name, "Out of order FIN received from " + getRemoteIP() + ":" + getRemotePort());
+			tcpProtocol.logError("Out of order FIN received from " + getRemoteIP() + ":" + getRemotePort());
 		}
 
 	}
@@ -319,15 +313,15 @@ public class TransmissionControlBlock implements TickListener {
 			if(lastSentMessage != null) {
 				var currentTick = GlobalWallClock.getInstance().getTickCount();
 				if(currentTick - lastSentMessage.tickCount() > tcpProtocol.resendingTimeout) {
-					Jns3Logger.logInfo(name, "Resending message due to timeout");
+					tcpProtocol.logInfo("Resending message due to timeout");
 
 					var itemRel = getRelSeqNum(lastSentMessage.synNum());
 					var curRel = getCurrentRelSeqNum();
 					if(itemRel < curRel) {
-						Jns3Logger.logError(name, 
+						tcpProtocol.logError(
 								"SeqNumber is 'before' current");
 					} else if(itemRel > curRel) {
-						Jns3Logger.logInfo(name, "Previous message not completed");
+						tcpProtocol.logInfo("Previous message not completed");
 					} else {
 						var content = lastSentMessage.content();
 						var synNum = lastSentMessage.synNum();
@@ -371,13 +365,12 @@ public class TransmissionControlBlock implements TickListener {
 		var curRel = getCurrentRelSeqNum();
 
 		if(itemRel < curRel) {
-			Jns3Logger.logError(name, 
-					"SeqNumber is 'before' current");
+			tcpProtocol.logError("SeqNumber is 'before' current");
 		} else if(itemRel > curRel) {
-			Jns3Logger.logInfo(name, "Previous message not completed");
+			tcpProtocol.logInfo("Previous message not completed");
 			var good = messageQueue.offerFirst(item); 
 			if(!good) {
-				Jns3Logger.logError(name, "Failed to requeue message");
+				tcpProtocol.logError("Failed to requeue message");
 			}
 		} else {
 			if(length > tcpProtocol.windowSize) {
