@@ -28,7 +28,6 @@ import org.singsurf.jns3.network_layer.IPPrefix;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
-import org.singsurf.jns3.transport_layer.PolledSocket;
 
 class TestDNSwithInternet {
 
@@ -411,7 +410,6 @@ class TestDNSwithInternet {
 	
 	@Test
 	void request_page_from_wikipedia() {
-//		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		var dnsProtocol = pc1.getDNSProtocol();
@@ -449,7 +447,6 @@ class TestDNSwithInternet {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Domain Name System</title>", lines2[2]);
 		assertEquals("</html>", lines2[lines2.length-1]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 }

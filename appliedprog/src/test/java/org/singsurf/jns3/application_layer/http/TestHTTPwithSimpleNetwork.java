@@ -16,7 +16,6 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
-import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHTTPwithSimpleNetwork {
@@ -90,7 +89,7 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals(1, http2.getRequests().size());
 		var lastRequest = http2.getRequests().getFirst();
 		assertEquals(request, lastRequest);
-		var item = Jns3Logger.getItem(9);
+		var item = Jns3Logger.getItem(Jns3Logger.size()-2);
 		assertEquals("PC2-HTD", item.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item.level());
 		assertEquals("SocketMessage["+ pc1.getIPAddress() + ":49152->" + pc2.getIPAddress() + ":80]", item.message());
@@ -162,7 +161,6 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>JNS3 Server - small page</title>", lines2[2]);
 		assertEquals("</html>", lines2[9]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -220,7 +218,6 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -279,7 +276,6 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -337,7 +333,6 @@ class TestHTTPwithSimpleNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test

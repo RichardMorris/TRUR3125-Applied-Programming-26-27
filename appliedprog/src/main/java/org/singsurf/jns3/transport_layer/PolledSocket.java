@@ -3,7 +3,7 @@ package org.singsurf.jns3.transport_layer;
 import java.util.ArrayDeque;
 import java.util.Queue;
 
-import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
@@ -25,9 +25,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPController;
  * @param <T>
  */
 public abstract class PolledSocket<T extends ProtocolContainer> implements ProtocolSocket<T> {
-	public static boolean LOG_MESSAGES = false;
-
-	protected final String name;
+	Protocol protocol;
 	protected final Queue<T> queue = new ArrayDeque<>();
 	protected final ProtocolReceiver<T> receiver;
 	
@@ -42,13 +40,13 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	 * @param name used for logging purposes.
 	 */
 
-	protected PolledSocket(String name) {
-		this.name = name;
+	protected PolledSocket(Protocol prot) {
+		this.protocol = prot;
 		this.receiver = null;
 	}
 
-	public PolledSocket(String name, ProtocolReceiver<T> receiver) {
-		this.name = name;
+	public PolledSocket(Protocol prot, ProtocolReceiver<T> receiver) {
+		this.protocol = prot;
 		this.receiver = receiver;
 	}
 
@@ -70,8 +68,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	@Override
 	public void receive(T datagram) {
 		var len = Math.min(datagram.toString().length(), 200);
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Received datagram " + datagram.toString().substring(0, len));
+		protocol.logInfo("Received datagram " + datagram.toString().substring(0, len));
 		if(receiver != null) {
 			receiver.receive(datagram);
 		} else {
@@ -98,11 +95,6 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	@Override
 	public abstract void close();
 
-
-	@Override
-	public String getName() {
-		return name;
-	}
 
 	@Override
 	public short getLocalPort() {
@@ -134,6 +126,11 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 
 	public AddressQuartet getAddressQuartet() {
 		return new AddressQuartet(localAddress, localPort, remoteAddress, remotePort);
+	}
+
+	@Override
+	public String getName() {
+		return protocol.getName();
 	}
 
 

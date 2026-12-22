@@ -23,7 +23,6 @@ import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.DelayNConnection;
 import org.singsurf.jns3.physical_layer.TickedLossyConnection;
-import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHTTPwithLossyNetwork {
@@ -111,7 +110,6 @@ class TestHTTPwithLossyNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>JNS3 Server - small page</title>", lines2[2]);
 		assertEquals("</html>", lines2[9]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -143,7 +141,6 @@ class TestHTTPwithLossyNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	
@@ -219,9 +216,7 @@ class TestHTTPwithLossyNetwork {
 		assertTrue(warnings.getFirst().message()
 				.startsWith("Out of order segment received"));
 		assertTrue(warnings.getLast().message()
-				.startsWith("Out of order segment received"));
-		
-		PolledSocket.LOG_MESSAGES = false;
+				.startsWith("Out of order segment received"));		
 	}
 
 	@Test
@@ -280,7 +275,6 @@ class TestHTTPwithLossyNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -318,7 +312,6 @@ class TestHTTPwithLossyNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test

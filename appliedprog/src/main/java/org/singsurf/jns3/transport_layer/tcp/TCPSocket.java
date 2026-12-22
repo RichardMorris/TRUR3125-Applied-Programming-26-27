@@ -22,19 +22,19 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 
 
 	TCPSocket(TCPProtocol protocol) {
-		super(protocol.getName());
+		super(protocol);
 		this.tcpProtocol = protocol;
-		Jns3Logger.logInfo(name, "Created socket " + this);
+		tcpProtocol.logInfo("Created socket " + this);
 	}
 
 	TCPSocket(String name, TCPProtocol protocol, ProtocolReceiver<SocketMessage> receiver) {
-		super(protocol.getName(), receiver);
+		super(protocol, receiver);
 		this.tcpProtocol = protocol;
 	}
 
 	@Override 
 	public String toString() {
-		return "TCPSocket["+name+" "+state 
+		return "TCPSocket["+tcpProtocol.getName()+" "+state 
 				+" "+ localAddress + " : " +  Short.toUnsignedInt(localPort)
 				+", "+ getRemoteAddress() + " : " +  Short.toUnsignedInt(remotePort) + "]";
 	}
@@ -49,25 +49,25 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 
 	public void send(String message) {
 		if(tcpProtocol == null) {
-			Jns3Logger.logError(name, "Socket is not bound to a controller");
+			tcpProtocol.logError("Socket is not bound to a controller");
 		}
 		if(remoteAddress == null) {
-			Jns3Logger.logError(name, "Socket is not bound to an address");
+			tcpProtocol.logError("Socket is not bound to an address");
 		}
 		var msg = new SocketMessage(localAddress, localPort, remoteAddress, remotePort, message.getBytes());
-		Jns3Logger.logSend(name, msg.toHeaderString());
+		tcpProtocol.logSend(msg.toHeaderString());
 		tcpProtocol.send(msg);
 	}
 
 	public void send(byte[] message) {
 		if(tcpProtocol == null) {
-			Jns3Logger.logError(name, "Socket is not bound to a controller");
+			tcpProtocol.logError("Socket is not bound to a controller");
 		}
 		if(remoteAddress == null) {
-			Jns3Logger.logError(name, "Socket is not bound to an address");
+			tcpProtocol.logError("Socket is not bound to an address");
 		}
 		var msg = new SocketMessage(localAddress, localPort, remoteAddress, remotePort, message);
-		Jns3Logger.logSend(name, msg.toHeaderString());
+		tcpProtocol.logSend(msg.toHeaderString());
 		tcpProtocol.send(msg);
 	}
 	
@@ -76,7 +76,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		if(msg == null) {
 			return null;
 		}
-		Jns3Logger.logRec(name, msg.toHeaderString());
+		tcpProtocol.logRec(msg.toHeaderString());
 		return new String(msg.getContents());
 	}
 
@@ -85,7 +85,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		if(msg == null) {
 			return null;
 		}
-		Jns3Logger.logRec(name, msg.toHeaderString());
+		tcpProtocol.logRec(msg.toHeaderString());
 		return msg.getContents();
 	}
 
@@ -113,7 +113,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		remoteAddress = IPProtocol.ANY_ADDRESS;
 		tcpProtocol.listen(this);
 		state = State.OPEN;
-		Jns3Logger.logInfo(name, "Socket listen " + this);
+		tcpProtocol.logInfo("Socket listen " + this);
 	}
 
 	/**
@@ -124,14 +124,14 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * @return the new socket for the connection
 	 */
 	public TCPSocket accept(IPAddress srcIP, short srcPort) {
-		var socket =  (TCPSocket) tcpProtocol.createSocket(name+"-ACCEPT");
+		var socket =  (TCPSocket) tcpProtocol.createSocket(tcpProtocol.getName()+"-ACCEPT");
 		socket.localAddress = localAddress;
 		socket.localPort = localPort;
 		socket.remoteAddress = srcIP;
 		socket.remotePort = srcPort;
 		tcpProtocol.accept(socket);
 		socket.setState(State.OPEN);
-		Jns3Logger.logInfo(name, "Socket accepted " + socket);
+		tcpProtocol.logInfo("Socket accepted " + socket);
 		return socket;
 	}
 
@@ -145,8 +145,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		this.localPort = localPort;
 		localAddress = localIP;
 		tcpProtocol.bind(this);
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Socket bound " + this);
+		tcpProtocol.logInfo("Socket bound " + this);
 	}
 
 	
@@ -168,8 +167,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 		this.remoteAddress = remoteAddress;
 		tcpProtocol.connect(this);
 		state = State.OPEN;
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Socket connected " + this);
+		tcpProtocol.logInfo("Socket connected " + this);
 	}
 
 	public boolean isClosed() {

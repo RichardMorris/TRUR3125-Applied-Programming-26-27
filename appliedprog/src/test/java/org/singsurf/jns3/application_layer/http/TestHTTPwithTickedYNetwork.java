@@ -13,13 +13,13 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.TickedYRouter;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.DelayNConnection;
-import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHTTPwithTickedYNetwork {
@@ -32,11 +32,13 @@ class TestHTTPwithTickedYNetwork {
 	short windowSize = 1024;
 	private CountingConnection connection4;
 	private CountingConnection connection2;
+	private DeviceFactory deviceFactory;
 	
 	@BeforeEach
 	void setUp() throws Exception {
-		pc1 = DeviceFactory.getInstance().createPC("PC1");
-		pc2 = DeviceFactory.getInstance().createPC("PC2");
+		deviceFactory = DeviceFactory.getInstance();
+		pc1 = deviceFactory.createPC("PC1");
+		pc2 = deviceFactory.createPC("PC2");
 		
 		tcp1 = pc1.getTCPProtocol();
 		tcp1.setWindowSize(windowSize);
@@ -81,7 +83,7 @@ class TestHTTPwithTickedYNetwork {
 
 	@Test
 	void received_small_page() {
-		PolledSocket.LOG_MESSAGES = true;
+		deviceFactory.setLogLevel(TCPProtocol.class, LogLevel.INFO);
 		pc1.getTerminal().quite = true;
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
@@ -146,7 +148,6 @@ class TestHTTPwithTickedYNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>JNS3 Server - small page</title>", lines2[2]);
 		assertEquals("</html>", lines2[9]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -187,7 +188,6 @@ class TestHTTPwithTickedYNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -246,7 +246,6 @@ class TestHTTPwithTickedYNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -304,7 +303,6 @@ class TestHTTPwithTickedYNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test

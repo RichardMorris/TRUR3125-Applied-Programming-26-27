@@ -18,7 +18,6 @@ import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.YRouter;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.CountingConnection;
-import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHTTPwithYNetwork {
@@ -150,7 +149,6 @@ class TestHTTPwithYNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>JNS3 Server - small page</title>", lines2[2]);
 		assertEquals("</html>", lines2[9]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -209,7 +207,6 @@ class TestHTTPwithYNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -268,7 +265,6 @@ class TestHTTPwithYNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -326,7 +322,6 @@ class TestHTTPwithYNetwork {
 		assertEquals("<head>", lines2[1]);
 		assertEquals("	<title>Ones Complement Table</title>", lines2[2]);
 		assertEquals("0x00FF 255", lines2[517]);
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test

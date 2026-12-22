@@ -20,14 +20,14 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 	UDPProtocol protocol;
 	
 	DatagramSocket(UDPProtocol protocol) {
-		super(protocol.getName());
+		super(protocol);
 		this.protocol = protocol;
 		this.udpController = ((UDPProtocol)protocol).udpController;
 	}
 
 	public DatagramSocket(UDPProtocol protocol, 
 			ProtocolReceiver<UDPDatagram> receiver) {
-		super(protocol.getName(), receiver);
+		super(protocol, receiver);
 		this.protocol = protocol;
 		this.udpController = ((UDPProtocol)protocol).udpController;
 	}
@@ -58,8 +58,7 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 		this.localPort = localPort;
 		localAddress = localIP;
 		protocol.bind(this);
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Socket bound " + this);
+		protocol.logInfo("Socket bound " + this);
 	}
 
 	/**
@@ -79,14 +78,13 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 		this.remotePort = remotePort;
 		this.remoteAddress = remoteAddress;
 		protocol.connect(this);
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Socket connected " + this);
+		protocol.logInfo("Socket connected " + this);
 	}
 
 	
 	@Override
 	public String toString() {
-		return "DatagramSocket["+name+" " + getLocalAddress() + ":" + Short.toUnsignedInt(getLocalPort())
+		return "DatagramSocket["+protocol.getName()+" " + getLocalAddress() + ":" + Short.toUnsignedInt(getLocalPort())
 				+ ", " + getRemoteAddress() + ":" + Short.toUnsignedInt(getRemotePort()) + "]";
 	}
 	

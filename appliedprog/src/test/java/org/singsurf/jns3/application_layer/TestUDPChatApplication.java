@@ -27,7 +27,7 @@ import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.LossyConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 import org.singsurf.jns3.physical_layer.ThrottledConnection;
-import org.singsurf.jns3.transport_layer.PolledSocket;
+import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 
 class TestUDPChatApplication {
 	DeviceFactory deviceFactory = new DeviceFactory();
@@ -44,7 +44,6 @@ class TestUDPChatApplication {
 	@AfterEach
 	void tearDown() throws Exception {
 		Jns3Logger.clearLog();
-		PolledSocket.LOG_MESSAGES = false;
 	}
 
 	@Test
@@ -213,7 +212,7 @@ class TestUDPChatApplication {
 
 	@Test
 	public void public_and_private_chat_through_simple_connection() throws IOException {
-		PolledSocket.LOG_MESSAGES = true;
+		deviceFactory.setLogLevel(UDPProtocol.class, LogLevel.INFO);
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection1);
 		
@@ -255,7 +254,6 @@ class TestUDPChatApplication {
 		System.out.print(output);
 		assertEquals("PC2: " + pc1.getIPAddress() + " says: Hello all from PC1", output.trim());
 
-		PolledSocket.LOG_MESSAGES = true;
 		assertTrue(Jns3Logger.isErrorFree());
 	}
 
@@ -613,7 +611,6 @@ class TestUDPChatApplication {
 
 	@Test
 	public void private_chat_with_no_arp() throws IOException {
-		PolledSocket.LOG_MESSAGES = false;
 		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.SEND_REC);
 		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());

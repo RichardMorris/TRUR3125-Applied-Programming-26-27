@@ -21,7 +21,6 @@ import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.FILOBufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
-import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage;
 import org.singsurf.jns3.transport_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
@@ -62,7 +61,6 @@ class TestHomeRouter {
 	
 	@AfterEach
 	void tearDown() throws Exception {
-		PolledSocket.LOG_MESSAGES = false;
 		GlobalWallClock.getInstance().clear();
 		var errorFree = Jns3Logger.isErrorFree();
 		Jns3Logger.clearLog();
@@ -330,9 +328,7 @@ class TestHomeRouter {
 		System.out.println(pc1);
 		System.out.println(pc2);
 		System.out.println(pc3);
-		System.out.println(pc4);
-		
-		PolledSocket.LOG_MESSAGES = true;
+		System.out.println(pc4);		
 	}
 
 	@Test
