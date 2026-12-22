@@ -13,11 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.Jns3Utils;
+import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.Switch;
 import org.singsurf.jns3.network_layer.EthernetPacketSender;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.CorruptedConnection;
 import org.singsurf.jns3.physical_layer.CountingConnection;
@@ -611,6 +614,8 @@ class TestUDPChatApplication {
 	@Test
 	public void private_chat_with_no_arp() throws IOException {
 		PolledSocket.LOG_MESSAGES = false;
+		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.SEND_REC);
+		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection1);
 		

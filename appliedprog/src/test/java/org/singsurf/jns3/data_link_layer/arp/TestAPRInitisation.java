@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.hardware.DeviceFactory;
@@ -19,11 +20,12 @@ class TestAPRInitisation {
 
     private PC pc1;
     private PC pc2;
+	private DeviceFactory deviceFactory;
 
     @BeforeEach
     public void setup() {
         Jns3Logger.clearLog();
-        DeviceFactory deviceFactory = new DeviceFactory();
+        deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
         pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
@@ -48,6 +50,7 @@ class TestAPRInitisation {
 
     @Test
     public void testGRAP() {
+		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.INFO);
         Jns3Logger.clearLog();
         var arpController = pc1.getArpProtocol().getArpController();
         arpController.sendGARPRequest();

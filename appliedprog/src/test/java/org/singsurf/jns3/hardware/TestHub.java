@@ -13,8 +13,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
+import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 
 class TestHub {
@@ -24,11 +26,12 @@ class TestHub {
     private PC pc1;
     private PC pc2;
     private Hub hub;
+	DeviceFactory deviceFactory;
 
     @BeforeEach
         public void setup() {
             Jns3Logger.clearLog();
-            DeviceFactory deviceFactory = new DeviceFactory();
+            deviceFactory = new DeviceFactory();
             pc1 = deviceFactory.createPC("PC1");
             pc2 = deviceFactory.createPC("PC2");
             pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
@@ -67,6 +70,7 @@ class TestHub {
 
         @Test 
         public void connection_to_unknown_mac_address() {
+    		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.INFO);
             Jns3Logger.clearLog();
             var destIP = pc2.getIPAddress();
             var destMAC = pc1.getArpProtocol().lookup(destIP);
@@ -125,11 +129,12 @@ class TestHub {
         private PC pc2;
         private PC pc3;
         private Hub hub;
+		private DeviceFactory deviceFactory;
 
         @BeforeEach
         public void setup() {
             Jns3Logger.clearLog();
-            DeviceFactory deviceFactory = new DeviceFactory();
+            deviceFactory = new DeviceFactory();
             pc1 = deviceFactory.createPC("PC1");
             pc2 = deviceFactory.createPC("PC2");
             pc3 = deviceFactory.createPC("PC3");
@@ -178,6 +183,7 @@ class TestHub {
 
         @Test 
         public void connection_to_unknown_mac_address() {
+    		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.INFO);
             Jns3Logger.clearLog();
             var destIP = pc2.getIPAddress();
             var destMAC = pc1.getArpProtocol().lookup(destIP);
@@ -186,7 +192,7 @@ class TestHub {
             pc1.getArpProtocol().sendArpRequest(destIP);
 
             List<LogItem> logs = Jns3Logger.getLogItems();
-            System.out.println(logs);
+            Jns3Logger.println();
             assertEquals(9      , logs.size());
 
             Jns3Logger.clearLog();
@@ -200,7 +206,7 @@ class TestHub {
             var frame = new EthernetFrame(destMAC, pc1.getMACAddress(), etherType, payload);
             pc1.getEthernetProtocol().getFrameSender().send(frame);
             logs = Jns3Logger.getLogItems();
-            System.out.println(logs);
+            Jns3Logger.println();
             assertEquals(2, logs.size());
 
             assertEquals(new Jns3Logger.LogItem("PC2", 
@@ -224,7 +230,7 @@ class TestHub {
             frame = new EthernetFrame(destMAC, pc2.getMACAddress(), etherType1, payload1);
             pc2.getEthernetProtocol().getFrameSender().send(frame);
             logs = Jns3Logger.getLogItems();
-            System.out.println(logs);
+            Jns3Logger.println();
             assertEquals(2, logs.size());
 
             assertEquals(new Jns3Logger.LogItem("PC1", 

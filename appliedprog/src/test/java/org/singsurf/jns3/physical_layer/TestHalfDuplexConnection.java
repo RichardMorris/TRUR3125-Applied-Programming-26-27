@@ -11,19 +11,22 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
+import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 
 class TestHalfDuplexConnection {
     private PC pc1;
     private PC pc2;
+	private DeviceFactory deviceFactory;
 
     @BeforeEach
     public void setup() {
         Jns3Logger.clearLog();
-        DeviceFactory deviceFactory = new DeviceFactory();
+        deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
         var connection = new HalfDuplexConnection(pc1.getEndPoint(), pc2.getEndPoint(),
@@ -95,6 +98,7 @@ class TestHalfDuplexConnection {
 
     @Test
     public void two_ticks_for_arp_negotiation() {
+		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.INFO);
         Jns3Logger.clearLog();
         pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
         pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));

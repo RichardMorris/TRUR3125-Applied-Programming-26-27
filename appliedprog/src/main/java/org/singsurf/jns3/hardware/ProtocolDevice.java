@@ -93,6 +93,12 @@ public abstract class ProtocolDevice implements AddressableDevice {
 		Jns3Logger.logError(name, "Protocol " + cl.getSimpleName() + " not found in device " + name);
 		return null;
 	}
+	
+	public <T extends Protocol> void setLogLevel(Class<T> cl, Jns3Logger.LogLevel level) {
+		Protocol p = getProtocol(cl);
+		p.setLogLevel(level);
+	}
+
 
 	public PhysicalProtocol getPhysicalProtocol() {
 		return physicalProtocol;
@@ -215,7 +221,6 @@ public abstract class ProtocolDevice implements AddressableDevice {
 	public void setDnsServer(IPAddress dnsServer) {
 		this.dnsServer = dnsServer;
 	}
-
 
 	
 }

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.network_layer.EthernetPacketSender;
 import org.singsurf.jns3.network_layer.IPAddress;
@@ -30,10 +31,11 @@ class TestTheInternet {
 	PC pc4;
 	HomeRouter router2;
 	PC pc5;
+	private DeviceFactory deviceFactory;
 	
 	@BeforeEach
 	void setUp() throws Exception {
-		DeviceFactory deviceFactory = DeviceFactory.getInstance();
+		deviceFactory = DeviceFactory.getInstance();
 		theInternet = deviceFactory.createTheInternet("INT");
 		router1 = deviceFactory.createHomeRouter("HR1");
 		pc1 = deviceFactory.createPC("PC1",IPProtocol.ANY_ADDRESS);
@@ -166,6 +168,8 @@ class TestTheInternet {
 
 	@Test
 	public void can_ping_across_the_internet() throws IOException {		
+		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
+
 		System.out.println(theInternet);
 		System.out.println(router1);
 		System.out.println(pc1);
@@ -322,6 +326,7 @@ class TestTheInternet {
 	
 	@Test
 	public void ping_to_unkown_host() throws IOException {		
+		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
 		System.out.println(theInternet);
 		System.out.println(router1);
 		System.out.println(pc1);
@@ -382,6 +387,7 @@ class TestTheInternet {
 
 	@Test
 	public void ping_to_unkown_host_on_remote_router() throws IOException {		
+		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
 		System.out.println(theInternet);
 		System.out.println(router1);
 		System.out.println(pc1);

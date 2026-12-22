@@ -3,10 +3,12 @@ package org.singsurf.jns3.hardware;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
+import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPrefix;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -26,6 +28,7 @@ public class DeviceFactory {
 	static DeviceFactory instance = new DeviceFactory();
     List<MACAddress> macAddresses = new ArrayList<>();
     List<IPAddress> ipAddresses = new ArrayList<>();
+    List<ProtocolDevice> devices = new ArrayList<>();
 
     public DeviceFactory() {
         macAddresses.add(MACAddress.BROADCAST_MAC);
@@ -132,6 +135,7 @@ public class DeviceFactory {
     public PC createPC(String name, IPAddress ip, MACAddress mac) {
         // boot logic for the PC
         var pc = new PC(name, mac, ip);
+        devices.add(pc);
 
         var physicalProtocol = new PhysicalProtocol(pc);
         pc.addProtocol(physicalProtocol);
@@ -174,7 +178,6 @@ public class DeviceFactory {
     }
 
     public HomeRouter createHomeRouter(String name) {
-
     	var prefix = DeviceFactory.getInstance().createPublicPrefix();
     	return createHomeRouter(name, prefix);
     }
@@ -184,6 +187,7 @@ public class DeviceFactory {
 				DeviceFactory.getInstance().createMACAddress(),
 				new IPAddress("192.168.1.1"),
 				prefix);
+        devices.add(router);
     	router.setDnsServer(router.getIPAddress());
 
 		var phys = new PhysicalProtocol(router);
@@ -231,6 +235,7 @@ public class DeviceFactory {
     	ISP isp = new ISP(name, 
 				DeviceFactory.getInstance().createMACAddress(),
 				ipAddress, prefix, 10);
+        devices.add(isp);
     	isp.setDnsServer(isp.getIPAddress());
 
 		var phys = new PhysicalProtocol(isp);
@@ -278,6 +283,7 @@ public class DeviceFactory {
         // boot logic for the PC
     	var mac = DeviceFactory.getInstance().createMACAddress();
         var ns = new NameServer(name, mac, ip);
+        devices.add(ns);
 
         var physicalProtocol = new PhysicalProtocol(ns);
         ns.addProtocol(physicalProtocol);
@@ -320,6 +326,7 @@ public class DeviceFactory {
     	TheInternet internet = new TheInternet(name, 
 				DeviceFactory.getInstance().createMACAddress(),
 				new IPAddress("195.66.226.16"),10);
+        devices.add(internet);
 
 		var phys = new PhysicalProtocol(internet);
 		internet.addProtocol(phys);
@@ -368,5 +375,14 @@ public class DeviceFactory {
 		return instance;
 	}
 
+	public void clearDevices() {
+		devices.clear();
+	}
+
+	public <T extends Protocol> void setLogLevel(Class<T> cl, Jns3Logger.LogLevel level) {
+		for(var d: devices) {
+			d.setLogLevel(cl, level);
+		}	
+	}
 
 }

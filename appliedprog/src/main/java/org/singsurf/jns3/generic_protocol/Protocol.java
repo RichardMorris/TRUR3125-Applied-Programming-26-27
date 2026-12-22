@@ -25,24 +25,29 @@ public abstract class Protocol {
 	}
 	
 	public void logWarn(String message) {
-//		if(logLevel.level() >= LogLevel.WARN.level())
+		if(logLevel.level() >= LogLevel.WARN.level())
 			Jns3Logger.logWarn(getName(),message);
 	}
 	
 	public void logRec(String message) {
-//		if(logLevel.level() >= LogLevel.SEND_REC.level()
-//				|| logLevel.level() == LogLevel.RECEIVED.level())
+		if(logLevel.level() >= LogLevel.SEND_REC.level()
+				|| logLevel.level() == LogLevel.RECEIVED.level())
 			Jns3Logger.logRec(getName(),message);
 	}
 	
 	public void logSend(String message) {
-//		if(logLevel.level() >= LogLevel.SEND_REC.level()
-//				|| logLevel.level() == LogLevel.SENT.level())
+		if(logLevel.level() >= LogLevel.SEND_REC.level()
+				|| logLevel.level() == LogLevel.SENT.level())
 			Jns3Logger.logSend(getName(),message);
 	}
 	
 	public void logInfo(String message) {
-//		if(logLevel.level() >= LogLevel.INFO.level())
+		if(logLevel.level() >= LogLevel.INFO.level())
 			Jns3Logger.logInfo(getName(),message);
+	}
+	
+	public void setLogLevel(LogLevel level) {
+		System.out.println("Setting log level for "+getName()+" to "+level);
+		this.logLevel = level;
 	}
 }
