@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.LowerAdapter;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
@@ -57,7 +56,7 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	 */
 	public void connect(ProtocolSocket<SocketMessage> tcpSocket) {
 		var portAddr = tcpSocket.getRemotePortAddr();
-		Jns3Logger.logInfo(getName(), "Binding socket " + tcpSocket);
+		logInfo("Binding socket " + tcpSocket);
 		bindings.put(portAddr, (TCPSocket) tcpSocket);
 	}
 	
@@ -121,28 +120,28 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		if(sock != null) {
 			sock.receive(msg);
 		} else {
-			Jns3Logger.logError("TCPProtocol", "No binding for " + msg);
+			logError("No binding for " + msg);
 		}
 	}
 
 	void close(TCPSocket tcpSocket) {
-		Jns3Logger.logInfo(getName(), "TCB Closing socket " + tcpSocket);
+		logInfo("TCB Closing socket " + tcpSocket);
 		if(tcpSocket.isHangup()) {
 			unlink(tcpSocket.getAddressQuartet());
 			var portAddr = tcpSocket.getRemotePortAddr();
 			var tcb = getChannels().get(portAddr);
 			if(tcb == null) {
-				Jns3Logger.logError(getName(), "No channel found for " + tcpSocket);
+				logError("No channel found for " + tcpSocket);
 				return;
 			}
-			Jns3Logger.logInfo(getName(), "TCB Closing state for " + tcb.state);
+			logInfo("TCB Closing state for " + tcb.state);
 			tcpSocket.setState(TCPSocket.State.CLOSED);
 			if(tcb.state == State.CLOSE_WAIT) {
 				tcb.sendFinAck();
 			} else if(tcb.state == State.TIME_WAIT) {
 				tcb.sendAck();
 			} else {
-				Jns3Logger.logError(getName(), "TCB Closing socket in unexpected state " + tcb.state);
+				logError("TCB Closing socket in unexpected state " + tcb.state);
 			}
 			
 			return;
@@ -151,7 +150,7 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		var portAddr = tcpSocket.getRemotePortAddr();
 		var tcb = getChannels().get(portAddr);
 		if(tcb == null) {
-			Jns3Logger.logError(getName(), "No channel found for " + tcpSocket);
+			logError("No channel found for " + tcpSocket);
 			return;
 		}
 		tcb.close();
@@ -165,15 +164,15 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		if(socket.localIP().equals(IPProtocol.ANY_ADDRESS)) {
 			var sock = listeners.remove(socket.getLocalPortAddr());
 			if(sock == null) {
-				Jns3Logger.logError(getName(), "Unlisten failed for " + socket);
+				logError("Unlisten failed for " + socket);
 			}
-			Jns3Logger.logInfo(getName(), "Unlinking socket " + socket);
+			logInfo("Unlinking socket " + socket);
 		} else {
 			var sock = bindings.remove(socket.getLocalPortAddr());
 			if(sock == null) {
-				Jns3Logger.logError(getName(), "Unbind failed for " + socket);
+				logError("Unbind failed for " + socket);
 			}	
-			Jns3Logger.logInfo(getName(), "Unlinking socket " + socket);
+			logInfo("Unlinking socket " + socket);
 		}
 	}
 
@@ -186,11 +185,11 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	void closing(AddressQuartet quartet) {
 		var sock = findSocket(quartet);
 		if(sock != null) {
-			Jns3Logger.logInfo(getName(), "Closing socket for " + quartet);
+			logInfo("Closing socket for " + quartet);
 			sock.hangup();
 			return;
 		}
-		Jns3Logger.logError(getName(), "No binding for " + quartet);
+		logError("No binding for " + quartet);
 		
 	}
 
@@ -203,11 +202,11 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		var portAddr = quartet.getRemotePortAddr();
 		var tcb = getChannels().get(portAddr);
 		if(tcb == null) {
-			Jns3Logger.logError(getName(), "lastAck: No channel found for " + quartet);
+			logError("lastAck: No channel found for " + quartet);
 			return;
 		}
 		channels.remove(portAddr);
-		Jns3Logger.logInfo(getName(), "Channel closed for " + quartet);
+		logInfo("Channel closed for " + quartet);
 	}
 
 	/**
@@ -281,7 +280,7 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 				return port;
 			}
 		}
-		Jns3Logger.logError(name, "No available private ports for device " + name);
+		logError("No available private ports for device " + name);
 		return -1;
 	}
 

@@ -2,7 +2,6 @@ package org.singsurf.jns3.transport_layer.dhcp;
 
 import java.util.ArrayList;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.hardware.ProtocolDevice;
@@ -36,7 +35,7 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 			return HandlerStatus.CONTINUE;
 		}
 		if(message.getXid() != dhcpProtocol.discoverXID) {
-			Jns3Logger.logInfo(name, "Dropped: "+ message.toHeaderString());
+			dhcpProtocol.logInfo("Dropped: "+ message.toHeaderString());
 			return HandlerStatus.COMPLETED;
 		}
 
@@ -47,7 +46,7 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 			var dnsIP = dnsOpt.getDataAsIPAddress();
 			dhcpProtocol.device.setDnsServer(dnsIP);
 		} else {
-			Jns3Logger.logError(name, "No DNS IP address in DHCP Offer message");
+			dhcpProtocol.logError("No DNS IP address in DHCP Offer message");
 		}
 
 		var offers = dhcpProtocol.offerMessages.computeIfAbsent(message.getXid(), k ->
@@ -63,7 +62,7 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 			var subnetMask = new SubnetMask(maskIP);
 			dhcpProtocol.device.setSubnetMask(subnetMask);
 		} else {
-			Jns3Logger.logError(name, "No subnet mask in DHCP Offer message");
+			dhcpProtocol.logError("No subnet mask in DHCP Offer message");
 		}
 		return HandlerStatus.COMPLETED;
 	}
