@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
@@ -59,6 +60,7 @@ class TestICMPHandler {
 	public void can_ping_across_a_simple_network() {
 		PC pc1 = deviceFactory.createPC("PC1");
 		PC pc2 = deviceFactory.createPC("PC2");
+		deviceFactory.setLogLevel(ICMPProtocol.class, LogLevel.INFO);
 				
 		var connection = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection);
@@ -76,7 +78,7 @@ class TestICMPHandler {
 		assertEquals("PC2", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+pc2.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());

@@ -6,9 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.singsurf.jns3.GlobalWallClock;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
-import org.singsurf.jns3.hardware.AddressableDevice;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.hardware.Terminal;
 import org.singsurf.jns3.network_layer.IPAddress;
@@ -33,19 +31,21 @@ public class PingController implements  ICMPMessageHandler {
 	static final short TRACEROUTE_OFFSET = (short) 0x4000; 
 	short identifier = 0;
 	short sequenceNumber = 0;
-	AddressableDevice pc;
+	ProtocolDevice pc;
 	PacketSender packetSender;
 	Terminal console;
 	Map<Short, SentPing> sentPings = new HashMap<>();
 	List<PingReplyRecord> completed = new ArrayList<>();
 	List<PingReplyRecord> warnings = new ArrayList<>();
+	private ICMPProtocol icmpProtocol;
 	
 	record SentPing(ICMPMessage request, int sentTime, IPAddress dest, int ttl) {}
 
 	public record PingReplyRecord(IPAddress ip, ICMPMessage msg, int rtt) {}
 
-	private PingController(ProtocolDevice pc2, short identifier) {
+	private PingController(ICMPProtocol prot, ProtocolDevice pc2, short identifier) {
 		this.pc = pc2;
+		icmpProtocol = prot;
 		this.identifier = identifier;
 		this.console = pc2.getTerminal();
 	}
@@ -55,7 +55,7 @@ public class PingController implements  ICMPMessageHandler {
 		var packet = makePingRequestPacket(identifier, sequenceNumber, destinationIP, ttl);
 		console.display("PING " + destinationIP + " " + packet.getTotalLength()+ " bytes of data.");
 		if(!ICMPMessage.isICMPMessage(packet)) {
-			Jns3Logger.logError(pc.getName(), "Bad packet: " + packet);
+			icmpProtocol.logError("Bad packet: " + packet);
 		}
 		packetSender.send(packet);
 	}
@@ -86,36 +86,38 @@ public class PingController implements  ICMPMessageHandler {
 		if(msg.isPingReply()) {
 			handle2(msg, msg.getIdentifier(), msg.getSequenceNumber());
 			return HandlerStatus.COMPLETED;
-		} else if(msg.isTTLExpired()) {
-			// only handle TTL expired messages for our sent pings
-			var pkt = IPPacket.fromBytes(msg.getContents());
-			if(pkt.getProtocol() != ICMPProtocol.IMCP_PROTOCOL) {
-				Jns3Logger.logInfo(pc.getName(), "Received TTL expired message not for ICMP: " + msg);
+		} else {
+			if(msg.isTTLExpired()) {
+				// only handle TTL expired messages for our sent pings
+				var pkt = IPPacket.fromBytes(msg.getContents());
+				if(pkt.getProtocol() != ICMPProtocol.IMCP_PROTOCOL) {
+					icmpProtocol.logInfo("Received TTL expired message not for ICMP: " + msg);
+					return HandlerStatus.CONTINUE;
+				}
+				var originalMsg = ICMPMessage.parsePacket(pkt);
+				if(originalMsg.getType() != ICMPMessage.PING_REQUEST_TYPE) {
+					icmpProtocol.logInfo("Received TTL expired message not for ping request: " + msg);
+					return HandlerStatus.CONTINUE;
+				}
+				if(originalMsg.getIdentifier() != identifier 
+						&& originalMsg.getIdentifier() != identifier + TRACEROUTE_OFFSET) {
+					icmpProtocol.logInfo("Received TTL expired message not for this host: " + msg);
+					return HandlerStatus.CONTINUE;
+				}
+				handle2(msg,originalMsg.getIdentifier(), originalMsg.getSequenceNumber());
+				return HandlerStatus.COMPLETED;
+			} else if(msg.isParemeterProblem()) {
+				icmpProtocol.logWarn("Received Parameter Problem: " + msg);
+				warnings.add(new PingReplyRecord(msg.getPsudoHeader().sourceIP(), msg, msg.getPsudoHeader().ttl())); // Store the received ping reply
+				return HandlerStatus.COMPLETED;
+			} else if(msg.isUnreachable()) {
+				icmpProtocol.logWarn("Received Dest Unreachable: " + msg);
+				warnings.add(new PingReplyRecord(msg.getPsudoHeader().sourceIP(), msg, msg.getPsudoHeader().ttl())); // Store the received ping reply
+				return HandlerStatus.COMPLETED;
+			}
+			else {
 				return HandlerStatus.CONTINUE;
 			}
-			var originalMsg = ICMPMessage.parsePacket(pkt);
-			if(originalMsg.getType() != ICMPMessage.PING_REQUEST_TYPE) {
-				Jns3Logger.logInfo(pc.getName(), "Received TTL expired message not for ping request: " + msg);
-				return HandlerStatus.CONTINUE;
-			}
-			if(originalMsg.getIdentifier() != identifier 
-					&& originalMsg.getIdentifier() != identifier + TRACEROUTE_OFFSET) {
-				Jns3Logger.logInfo(pc.getName(), "Received TTL expired message not for this host: " + msg);
-				return HandlerStatus.CONTINUE;
-			}
-			handle2(msg,originalMsg.getIdentifier(), originalMsg.getSequenceNumber());
-			return HandlerStatus.COMPLETED;
-		} else if(msg.isParemeterProblem()) {
-			Jns3Logger.logWarn(pc.getName(), "Received Parameter Problem: " + msg);
-			warnings.add(new PingReplyRecord(msg.getPsudoHeader().sourceIP(), msg, msg.getPsudoHeader().ttl())); // Store the received ping reply
-			return HandlerStatus.COMPLETED;
-		} else if(msg.isUnreachable()) {
-			Jns3Logger.logWarn(pc.getName(), "Received Dest Unreachable: " + msg);
-			warnings.add(new PingReplyRecord(msg.getPsudoHeader().sourceIP(), msg, msg.getPsudoHeader().ttl())); // Store the received ping reply
-			return HandlerStatus.COMPLETED;
-		}
-		else {
-			return HandlerStatus.CONTINUE;
 		}
 	}
 
@@ -123,11 +125,11 @@ public class PingController implements  ICMPMessageHandler {
 		var sourceAddress = message.psudoHeader.sourceIP();
 		var destinationAddress = message.psudoHeader.destIP();
 		if(!destinationAddress.equals(pc.getIPAddress())) {
-			Jns3Logger.logError(pc.getName(), "Received ping reply not for this host: " + message);
+			icmpProtocol.logError("Received ping reply not for this host: " + message);
 			return;
 		}
 		if(!sentPings.containsKey(seqNum)) {
-			Jns3Logger.logError(pc.getName(), 
+			icmpProtocol.logError( 
 					"Received orphaned ping reply from " + sourceAddress 
 					+ " " + message.toString());
 			return;
@@ -142,7 +144,7 @@ public class PingController implements  ICMPMessageHandler {
 			return;
 		}
 		if(message.isPingReply()) {				
-				Jns3Logger.logRec(pc.getName(), 
+			icmpProtocol.logRec( 
 						"Received ping reply from " + sourceAddress 
 						+ " " + message.toString()
 						+ " RTT: " + rtt + " ticks");
@@ -154,7 +156,7 @@ public class PingController implements  ICMPMessageHandler {
 
 				completed.add(new PingReplyRecord(sourceAddress, message, rtt)); // Store the received ping reply
 		} else {
-			Jns3Logger.logWarn(pc.getName(), 
+			icmpProtocol.logWarn(
 					"Received error from " + sourceAddress 
 					+ " " + message.toString()
 					+ " RTT: " + rtt + " ticks");
@@ -167,7 +169,7 @@ public class PingController implements  ICMPMessageHandler {
 		console.display(String.format("%4d\t%s\t%d ticks",
 			sentReq.ttl(), message.psudoHeader.sourceIP(), rtt));
 		if(message.psudoHeader.sourceIP().equals(sentReq.dest())) {
-			Jns3Logger.logInfo(pc.getName(),"Traceroute completed");
+			icmpProtocol.logInfo("Traceroute completed");
 			return;
 		}
 		++sequenceNumber;
@@ -181,8 +183,8 @@ public class PingController implements  ICMPMessageHandler {
 		this.packetSender = packetSender;
 	}
 
-	static PingController newInstance(ProtocolDevice pc) {
-		PingController controller = new PingController(pc, currentIdentifier++);
+	static PingController newInstance(ICMPProtocol prot, ProtocolDevice pc) {
+		PingController controller = new PingController(prot, pc, currentIdentifier++);
 		return controller;
 	}
 

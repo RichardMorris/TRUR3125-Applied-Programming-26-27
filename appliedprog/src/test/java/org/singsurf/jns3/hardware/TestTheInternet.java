@@ -17,6 +17,7 @@ import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPFrameHandler;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 
@@ -132,7 +133,9 @@ class TestTheInternet {
 	}
 
 	@Test
-	public void can_ping_the_internet() throws IOException {		
+	public void can_ping_the_internet() throws IOException {
+		deviceFactory.setLogLevel(ICMPProtocol.class, LogLevel.INFO);
+
 		Jns3Logger.clearLog();
 		System.out.println(theInternet);
 		System.out.println(router1);
@@ -159,7 +162,7 @@ class TestTheInternet {
 		assertEquals("INT", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from 81."));
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+theInternet.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
@@ -368,7 +371,7 @@ class TestTheInternet {
 		assertTrue(item4.message().startsWith("Host unreachable"));
 
 		var item9 = Jns3Logger.getItem(9);
-		assertEquals("PC1", item9.deviceName());
+		assertEquals("PC1-ICMP", item9.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item9.level());
 		assertTrue(item9.message().startsWith("Received Dest Unreachable: ICMP[3"));
 
@@ -421,7 +424,7 @@ class TestTheInternet {
 		assertTrue(item2.message().endsWith(suffix));
 
 		var item9 = Jns3Logger.getItem(13);
-		assertEquals("PC1", item9.deviceName());
+		assertEquals("PC1-ICMP", item9.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item9.level());
 		assertTrue(item9.message().startsWith("Received Dest Unreachable: ICMP[3"));
 
@@ -459,7 +462,7 @@ class TestTheInternet {
 		Jns3Logger.println();
 		assertEquals(2, Jns3Logger.size());
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));
 	}

@@ -27,10 +27,10 @@ public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 	PingRequestHandler pingRequestHandler;
 	
 	public ICMPProtocol(ProtocolDevice device) {
-		super(device.getName() + "-ICM");
+		super(device.getName() + "-ICMP");
 		this.device = device;
 		icmpPacketReceiver = new ICMPPacketReceiver(device.getName());
-		pingController = PingController.newInstance(device);
+		pingController = PingController.newInstance(this,device);
 		icmpPacketReceiver.addHandler(pingController);
 		pingRequestHandler = new PingRequestHandler(device);
 		icmpPacketReceiver.addHandler(pingRequestHandler);

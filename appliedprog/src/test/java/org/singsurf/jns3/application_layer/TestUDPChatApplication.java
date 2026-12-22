@@ -233,7 +233,7 @@ class TestUDPChatApplication {
 		Jns3Logger.println();
 		
 		var item1 = Jns3Logger.getItem(6);
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));
 
@@ -278,7 +278,7 @@ class TestUDPChatApplication {
 		assertEquals(2, Jns3Logger.size());
 		
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));
 

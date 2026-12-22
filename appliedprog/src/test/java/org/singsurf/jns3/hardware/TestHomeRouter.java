@@ -18,6 +18,7 @@ import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.physical_layer.CountingConnection;
 import org.singsurf.jns3.physical_layer.FILOBufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
@@ -173,15 +174,16 @@ class TestHomeRouter {
 		var fs1 = pc1.getIPProtocol().getPacketSender();
 		fs1.send(packet);
 		Jns3Logger.println();
-		assertEquals(5, Jns3Logger.size());
-		assertEquals("PC1", Jns3Logger.getItem(4).deviceName());
+		assertEquals(4, Jns3Logger.size());
+		assertEquals("PC1", Jns3Logger.getItem(3).deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, 
-				Jns3Logger.getItem(4).level());
+				Jns3Logger.getItem(3).level());
 		assertTrue(Jns3Logger.isErrorFree());
 	}
 
 	@Test
 	void can_ping_across_a_simple_network() throws IOException {		
+		deviceFactory.setLogLevel(ICMPProtocol.class, LogLevel.INFO);
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), router.getEndPoint(0));
 		var connection2 = new SimpleConnection(pc2.getEndPoint(), router.getEndPoint(1));
 		assertNotNull(connection1);
@@ -206,7 +208,7 @@ class TestHomeRouter {
 		assertEquals("PC2", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+pc2.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
@@ -214,6 +216,8 @@ class TestHomeRouter {
 
 	@Test
 	void can_ping_the_router() throws IOException {		
+		deviceFactory.setLogLevel(ICMPProtocol.class, LogLevel.INFO);
+
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), router.getEndPoint(0));
 		var connection2 = new SimpleConnection(pc2.getEndPoint(), router.getEndPoint(1));
 		assertNotNull(connection1);
@@ -239,7 +243,7 @@ class TestHomeRouter {
 		assertEquals("HomeRouter", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+router.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
@@ -476,7 +480,7 @@ class TestHomeRouter {
 
 		Jns3Logger.println();
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received Dest Unreachable: ICMP[3"));
 		Jns3Logger.clearLog();

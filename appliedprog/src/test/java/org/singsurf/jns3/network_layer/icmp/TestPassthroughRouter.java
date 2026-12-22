@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.PassthroughRouter;
@@ -46,6 +47,8 @@ class TestPassthroughRouter {
 
 		var routerIP = deviceFactory.createLocalIPAddress();
 		router = new PassthroughRouter("Router1", routerIP);
+		
+		deviceFactory.setLogLevel(ICMPProtocol.class, LogLevel.INFO);
 	}
 
 	@Test
@@ -90,7 +93,7 @@ class TestPassthroughRouter {
 		assertEquals("PC2", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+pc2.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
@@ -121,7 +124,7 @@ class TestPassthroughRouter {
 		assertEquals("Router1", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+router.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
@@ -165,7 +168,7 @@ class TestPassthroughRouter {
 		System.out.print(output);
 		assertEquals(2, Jns3Logger.size());
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+pc2.getIPAddress()));
 		assertTrue(item1.message().endsWith("RTT: 4 ticks"));
@@ -267,7 +270,7 @@ class TestPassthroughRouter {
 		output = Jns3Logger.endCapture();
 		assertEquals(2, Jns3Logger.size());
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item1.level());
 		assertTrue(item1.message().startsWith("Received error from "+router.getIPAddress()));
 		assertEquals("", output.trim());
@@ -334,7 +337,7 @@ class TestPassthroughRouter {
 
 		assertEquals(1, Jns3Logger.size());
 		item0 = Jns3Logger.getItem(0);
-		assertEquals("PC1", item0.deviceName());
+		assertEquals("PC1-ICMP", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.INFO, item0.level());
 		assertTrue(item0.message().startsWith("Traceroute completed"));
 

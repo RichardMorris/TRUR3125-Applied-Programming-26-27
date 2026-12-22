@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
 import org.singsurf.jns3.application_layer.http.HTTPServer;
 import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
@@ -26,6 +27,7 @@ import org.singsurf.jns3.hardware.TheInternet;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPrefix;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 
@@ -41,11 +43,12 @@ class TestDNSwithInternet {
 	HTTPClient http1;
 	HTTPServer http2;
 	HTTPVisibilityHelper helper = new HTTPVisibilityHelper();
+	private DeviceFactory deviceFactory;
 
 	@BeforeEach
 	void setUp() throws Exception {
 		Jns3Logger.clearLog();
-		DeviceFactory deviceFactory = DeviceFactory.getInstance();
+		deviceFactory = DeviceFactory.getInstance();
 		var fileLoader = new FileLoader() {
 			@Override
 			public InputStream loadFile(String path) {
@@ -125,6 +128,8 @@ class TestDNSwithInternet {
 		
 		theInternet.registerDevice(4, pc2, new IPPrefix("185.15.59.224/32"));		
 		
+		deviceFactory.setLogLevel(ICMPProtocol.class, LogLevel.INFO);
+
 		pc1.getDHCPProtocol().startDiscovery();
 		GlobalWallClock.advanceBy(6);
 
@@ -165,7 +170,7 @@ class TestDNSwithInternet {
 		assertEquals("INT", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from 81."));
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+theInternet.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
@@ -198,7 +203,7 @@ class TestDNSwithInternet {
 		assertEquals("RootNS", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from 81."));
-		assertEquals("PC1", item1.deviceName());
+		assertEquals("PC1-ICMP", item1.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item1.level());
 		assertTrue(item1.message().startsWith("Received ping reply from "+rootNameServer.getIPAddress()));
 		assertTrue(Jns3Logger.isErrorFree());
