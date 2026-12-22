@@ -68,7 +68,6 @@ class TestHTTPwithLossyNetwork {
 
 	@Test
 	void received_small_page() {
-//		PolledSocket.LOG_MESSAGES = true;
 		Jns3Logger.clearLog();
 		pc1.getTerminal().quite = true;
 		http1.requestPage(pc2.getIPAddress(), "/small.html");
@@ -114,7 +113,6 @@ class TestHTTPwithLossyNetwork {
 
 	@Test
 	void received_large_page() {
-//		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
 		tcp1.setWindowSize((short) 1024);
 		tcp2.setWindowSize((short) 1024);
@@ -167,8 +165,6 @@ class TestHTTPwithLossyNetwork {
 		assertNotNull(connection3);
 		assertNotNull(connection4);
 
-		
-//		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
 		tcp1.setWindowSize((short) 1024);
 		tcp2.setWindowSize((short) 1024);
@@ -221,7 +217,6 @@ class TestHTTPwithLossyNetwork {
 
 	@Test
 	void received_large_page_in_fragments() {
-//		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
 		tcp1.setWindowSize((short) 2048);
 		tcp2.setWindowSize((short) 2048);

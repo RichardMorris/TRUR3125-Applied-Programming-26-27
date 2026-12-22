@@ -87,7 +87,6 @@ class TestHTTPwithYNetwork {
 
 	@Test
 	void received_small_page() {
-//		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
 		Jns3Logger.clearLog();
 		http1.requestPage(pc2.getIPAddress(), "/small.html");
@@ -153,7 +152,6 @@ class TestHTTPwithYNetwork {
 
 	@Test
 	void received_large_page() {
-//		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
 		tcp1.setWindowSize((short) 1024);
 		tcp2.setWindowSize((short) 1024);
@@ -211,7 +209,6 @@ class TestHTTPwithYNetwork {
 
 	@Test
 	void received_large_page_in_fragments() {
-//		PolledSocket.LOG_MESSAGES = true;
 		pc1.getTerminal().quite = true;
 		tcp1.setWindowSize((short) 2048);
 		tcp2.setWindowSize((short) 2048);

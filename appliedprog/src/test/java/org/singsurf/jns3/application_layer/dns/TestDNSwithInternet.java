@@ -173,7 +173,6 @@ class TestDNSwithInternet {
 
 	@Test
 	public void can_ping_the_root_ns() throws IOException {
-//		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.println();
 		System.out.println(rootNameServer);
 		System.out.println(theInternet);
@@ -207,7 +206,6 @@ class TestDNSwithInternet {
 	
 	@Test
 	void query_nameserver_for_known_host() {
-//		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		System.out.println("Sending an A query for en.wikipedia.org");
@@ -281,7 +279,6 @@ class TestDNSwithInternet {
 
 	@Test
 	void query_nameserver_for_unknown_host() {
-//		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		var dnsProtocol = pc1.getDNSProtocol();
