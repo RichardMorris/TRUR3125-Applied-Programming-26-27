@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
-import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
@@ -34,8 +33,8 @@ class TestSwitch {
             deviceFactory = new DeviceFactory();
             pc1 = deviceFactory.createPC("PC1");
             pc2 = deviceFactory.createPC("PC2");
-            pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
-            pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+            pc1.getEthernetProtocol().addDefaultHandler();
+            pc2.getEthernetProtocol().addDefaultHandler();
 
             sw = deviceFactory.createSwitch("Switch1", 8);
 
@@ -138,9 +137,10 @@ class TestSwitch {
             pc1 = deviceFactory.createPC("PC1");
             pc2 = deviceFactory.createPC("PC2");
             pc3 = deviceFactory.createPC("PC3");
-            pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
-            pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
-            pc3.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc3));
+            pc1.getEthernetProtocol().addDefaultHandler();
+            pc2.getEthernetProtocol().addDefaultHandler();
+            pc3.getEthernetProtocol().addDefaultHandler();
+
             sw = deviceFactory.createSwitch("Switch1", 8);
 
             var connection1 = new SimpleConnection(pc1.getEndPoint(), sw.getEndPoint(0));

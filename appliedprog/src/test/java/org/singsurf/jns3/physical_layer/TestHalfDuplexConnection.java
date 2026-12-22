@@ -12,7 +12,6 @@ import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
-import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
@@ -40,8 +39,8 @@ class TestHalfDuplexConnection {
     public void only_transmit_frames_in_one_direction_per_tick() {
         Jns3Logger.clearLog();
         
-        pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
-        pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+        pc1.getEthernetProtocol().addDefaultHandler();
+        pc2.getEthernetProtocol().addDefaultHandler();
 
 		byte[] payload = "Forward 1".getBytes();
 		short etherType = (short) payload.length;
@@ -100,8 +99,8 @@ class TestHalfDuplexConnection {
     public void two_ticks_for_arp_negotiation() {
 		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.INFO);
         Jns3Logger.clearLog();
-        pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
-        pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+        pc1.getEthernetProtocol().addDefaultHandler();
+        pc2.getEthernetProtocol().addDefaultHandler();
 
         pc1.getArpProtocol().sendGARPRequest();
         Jns3Logger.println();
@@ -119,7 +118,9 @@ class TestHalfDuplexConnection {
         assertEquals(new LogItem("PC1-ARP",RECEIVED,"Received ARP frame from "
         	+ pc2.getIPAddress() + " ("+ pc2.getMACAddress()+")"),	
         		logs.get(0));
-        
+
+//		deviceFactory.setLogLevel(EthernetProtocol.class, LogLevel.INFO);
+
         Jns3Logger.clearLog();
         GlobalWallClock.getInstance().advanceTime();
         var mac1 = pc2.getArpProtocol().lookup(pc1.getIPAddress());
@@ -136,7 +137,7 @@ class TestHalfDuplexConnection {
         pc2.getEthernetProtocol().getFrameSender().send(frame2);
         
         logs = Jns3Logger.getLogItems();
-        
+        Jns3Logger.println();
         assertEquals(1, logs.size());
         assertEquals(new LogItem("PC2",RECEIVED,"Forward 1"), logs.get(0));
         assertTrue(Jns3Logger.isErrorFree());

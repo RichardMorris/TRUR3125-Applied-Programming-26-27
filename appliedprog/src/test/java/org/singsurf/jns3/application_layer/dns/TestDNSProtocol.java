@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.HomeRouter;
 import org.singsurf.jns3.hardware.ISP;
@@ -17,13 +18,17 @@ import org.singsurf.jns3.network_layer.IPPrefix;
 import org.singsurf.jns3.physical_layer.SimpleConnection;
 
 class TestDNSProtocol {
-	PC pc = DeviceFactory.getInstance().createPC("PC1");
-	HomeRouter router = DeviceFactory.getInstance().createHomeRouter("Router1");
+	PC pc;
+	HomeRouter router;
 	ISP isp;
 	DNSProtocol dnsProtocol;
+	private DeviceFactory deviceFactory;
 
 	@BeforeEach
 	void setUp() throws Exception {
+		deviceFactory = DeviceFactory.getInstance();
+		pc = deviceFactory.createPC("PC1");
+		router = deviceFactory.createHomeRouter("Router1");
 		dnsProtocol = pc.getDNSProtocol();
 		assertNotNull(dnsProtocol);
 		var prefix = new IPPrefix("89.240.192.0/18");
@@ -31,7 +36,7 @@ class TestDNSProtocol {
 		var fixedIP = new IPAddress("89.240.225.42");
 		
 		assertTrue(prefix.matches(fixedIP));
-		isp = DeviceFactory.getInstance().createISP("ISP1",ispIP, prefix);
+		isp = deviceFactory.createISP("ISP1",ispIP, prefix);
 		
 		var connection = new SimpleConnection(pc.getEndPoint(), router.getEndPoint(1));
 		var connectio2 = new SimpleConnection(router.getEndPoint(4), isp.getEndPoint(0));
@@ -48,6 +53,8 @@ class TestDNSProtocol {
 
 	@Test
 	void can_query_router_for_known_host() {
+		deviceFactory.setLogLevel(DNSProtocol.class, LogLevel.RECEIVED);
+
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
 		System.out.println("Sending an A query for en.wikipedia.org");
@@ -83,6 +90,7 @@ class TestDNSProtocol {
 	void can_query_ISP_for_known_host() {
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
+		deviceFactory.setLogLevel(DNSProtocol.class, LogLevel.RECEIVED);
 		
 		System.out.println(isp);
 		System.out.println(router);

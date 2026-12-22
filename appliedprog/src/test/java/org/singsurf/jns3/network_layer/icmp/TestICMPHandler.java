@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
@@ -24,7 +23,7 @@ class TestICMPHandler {
 	@Test
 	void pc_can_log_an_imcp_message() {
 		PC pc = deviceFactory.createPC("PC1");
-        pc.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc));
+        pc.getEthernetProtocol().addDefaultHandler();
 		
 		var senderIP = deviceFactory.createLocalIPAddress();
 		var destinationIP = pc.getIPAddress();

@@ -8,7 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.data_link_layer.DefaultFrameHandler;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
@@ -24,8 +23,9 @@ class TestThrottledConnection {
         DeviceFactory deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
-        pc1.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc1));
-        pc2.getEthernetProtocol().addHandler(new DefaultFrameHandler(pc2));
+        pc1.getEthernetProtocol().addDefaultHandler();
+        pc2.getEthernetProtocol().addDefaultHandler();
+
         var connection = new ThrottledConnection(pc1.getEndPoint(), pc2.getEndPoint(),
         		ThrottledConnection.CAT3);
         

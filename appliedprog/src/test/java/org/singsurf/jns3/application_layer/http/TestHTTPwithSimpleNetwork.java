@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.physical_layer.BufferedConnection;
@@ -29,9 +30,9 @@ class TestHTTPwithSimpleNetwork {
 	
 	@BeforeEach
 	void setUp() throws Exception {
-		pc1 = DeviceFactory.getInstance().createPC("PC1");
-		pc2 = DeviceFactory.getInstance().createPC("PC2");
-		
+		var deviceFactory = DeviceFactory.getInstance();
+		pc1 = deviceFactory.createPC("PC1");
+		pc2 = deviceFactory.createPC("PC2");
 		tcp1 = pc1.getTCPProtocol();
 		tcp1.setWindowSize(windowSize);
 		http1 = new HTTPClient(pc1);
@@ -50,7 +51,10 @@ class TestHTTPwithSimpleNetwork {
 		
 		var connection = new BufferedConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection);
-		
+
+		deviceFactory.setLogLevel(HTTPClient.class, LogLevel.INFO);
+		deviceFactory.setLogLevel(HTTPServer.class, LogLevel.INFO);
+
 		pc1.getArpProtocol().sendGARPRequest();
 		GlobalWallClock.advanceBy(2);
 	}
@@ -90,6 +94,7 @@ class TestHTTPwithSimpleNetwork {
 		var lastRequest = http2.getRequests().getFirst();
 		assertEquals(request, lastRequest);
 		var item = Jns3Logger.getItem(Jns3Logger.size()-2);
+		Jns3Logger.println();
 		assertEquals("PC2-HTD", item.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item.level());
 		assertEquals("SocketMessage["+ pc1.getIPAddress() + ":49152->" + pc2.getIPAddress() + ":80]", item.message());
@@ -373,6 +378,7 @@ class TestHTTPwithSimpleNetwork {
 		var str = new String(response);
 		var lines = str.split("\r\n");
 		assertEquals("HTTP/0.1 200 OK", lines[0]);
+		Jns3Logger.println();
 	}
 		
 	@AfterEach
