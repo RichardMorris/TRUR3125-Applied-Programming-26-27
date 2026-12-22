@@ -93,9 +93,18 @@ public abstract class ProtocolDevice implements AddressableDevice {
 		Jns3Logger.logError(name, "Protocol " + cl.getSimpleName() + " not found in device " + name);
 		return null;
 	}
-	
+
+	public <T extends Protocol> T getProtocolUnchecked(Class<T> cl) {
+		for(Protocol p: protocols) {
+			if(cl.isInstance(p)) {
+				return cl.cast(p);
+			}
+		}
+		return null;
+	}
+
 	public <T extends Protocol> void setLogLevel(Class<T> cl, Jns3Logger.LogLevel level) {
-		Protocol p = getProtocol(cl);
+		Protocol p = getProtocolUnchecked(cl);
 		if(p != null) {
 			p.setLogLevel(level);
 		}
