@@ -24,7 +24,7 @@ public abstract class AbstractVisitor<R> implements ProtocolVisitor<R> {
 	 * Constructor for AbstractVisitor.
 	 * @param device used to find the correct protocol for the data type being visited.
 	 */
-	public AbstractVisitor(ProtocolDevice device) {
+	protected AbstractVisitor(ProtocolDevice device) {
 		this.device = device;
 	}
 	/**

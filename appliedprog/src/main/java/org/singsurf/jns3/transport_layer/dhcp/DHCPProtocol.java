@@ -18,6 +18,7 @@ import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
+import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
 
 /**
  * Implements the Dynamic Host Configuration Protocol (DHCP) for dynamically assigning IP addresses to devices on a network.
@@ -35,7 +36,7 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 	String name;
 
 	DatagramSocket multicast_socket;	
-	SocketFactory<UDPDatagram> factory;
+	UDPSocketFactory factory;
 	ProtocolDelegator<DHCPMessage> delgator;
 	
 	/** Sockets used by server to send offers/acknowledgements to clients.
@@ -80,9 +81,9 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 
 
 	@Override
-	public void setSocketFactory(SocketFactory<UDPDatagram> factory) {
-		this.factory = factory;
-		multicast_socket = (DatagramSocket) factory.createSocket("DHCP Socket", this);
+	public void setSocketFactory(SocketFactory<UDPDatagram> fact) {
+		this.factory = (UDPSocketFactory) fact;
+		multicast_socket = factory.createSocket("DHCP Socket", this);
 //		multicast_socket.bind(IPProtocol.LIMITED_MULTICAST_ADDRESS,
 		multicast_socket.bind(IPProtocol.ANY_ADDRESS,
 				(short) (isServer ? DHCP_SERVER_PORT : DHCP_CLIENT_PORT));

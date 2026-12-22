@@ -23,6 +23,7 @@ import org.singsurf.jns3.transport_layer.PortAddr;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
+import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
 
 /**
  * Protocol for handling DNS messages over UDP. 
@@ -67,7 +68,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	 * Maps the ID of a DNS query to the socket used to send it.
 	 */
 	Map<Short,DatagramSocket> sockets = new HashMap<>();
-	SocketFactory<UDPDatagram> factory;
+	UDPSocketFactory factory;
 	
 	public DNSProtocol(ProtocolDevice device, Type type) {
 		this.device = device;
@@ -81,7 +82,7 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	
 	@Override
 	public void setSocketFactory(SocketFactory<UDPDatagram> factory) {
-		this.factory = factory;
+		this.factory = (UDPSocketFactory) factory;
 		if(type == Type.SERVER || type == Type.RESOLVER || type == Type.NAME_SERVER) {
 			listenerSocket = (DatagramSocket) factory.createSocket("DHCP Socket", this);
 			listenerSocket.bind(IPProtocol.ANY_ADDRESS, DNS_PORT);
@@ -99,10 +100,10 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 				message.getBytes());
 		Jns3Logger.logSend(name, message.summary());
 		
-		var socket = (DatagramSocket) factory.createSocket(name);
+		var socket = factory.createSocket(name);
 		socket.bind(device.getIPAddress(), privPort);
 		socket.connect(device.getDnsServer(), DNS_PORT);
-		sockets.put(message.getId(),socket);
+		sockets.put(message.getId(), socket);
 		socket.send(datagram);
 	}
 	

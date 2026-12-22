@@ -7,7 +7,6 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
-import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 
 /**
@@ -59,7 +58,7 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 		sock.bind(device.getIPAddress(), DHCPProtocol.DHCP_SERVER_PORT);
 		sock.connect(IPProtocol.LIMITED_MULTICAST_ADDRESS, DHCPProtocol.DHCP_CLIENT_PORT);
 		
-		dhcpProtocol.offerSockets.put(message.getXid(), (DatagramSocket) sock);
+		dhcpProtocol.offerSockets.put(message.getXid(), sock);
 		
 		if(DHCPProtocol.LOG_MESSAGES)
 			Jns3Logger.logInfo(name, "Sending DHCP Offer message yiaddr " + reply.yiaddr);
