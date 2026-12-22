@@ -23,7 +23,7 @@ public class PhysicalProtocol extends Protocol implements UpperPhysicalPort {
 		this.numPorts = device.getNumPorts();
         this.endPoints = new BlockingEndPoint[numPorts];
         for(int i=0; i<numPorts; i++) {
-        		endPoints[i] = new BlockingEndPoint(device.getName()); 
+        		endPoints[i] = new BlockingEndPoint(this); 
         }
 	}
 

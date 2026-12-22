@@ -12,6 +12,10 @@ public class BlockingEndPoint extends PhysicalEndPoint implements BlockingByteSe
 		super(name);
 	}
 
+	public BlockingEndPoint(PhysicalProtocol prot) {
+		super(prot.getName());
+	}
+
 	public boolean blocked() {
 	    if (!isConnected()) {
 	    	return true;

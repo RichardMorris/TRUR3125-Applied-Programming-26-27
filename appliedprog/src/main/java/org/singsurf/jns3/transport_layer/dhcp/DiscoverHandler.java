@@ -1,6 +1,5 @@
 package org.singsurf.jns3.transport_layer.dhcp;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.hardware.ProtocolDevice;
@@ -32,7 +31,7 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 		dhcpProtocol.logInfo("Received DHCP Discover message");
 		IPAddress currentIP=message.getOption(DHCPMessage.OPT_REQ_IP).getDataAsIPAddress();
 		if(currentIP == null) {
-			Jns3Logger.logError(name, "No requested IP address in DHCP Discover message");
+			dhcpProtocol.logError("No requested IP address in DHCP Discover message");
 			return HandlerStatus.COMPLETED;
 		}
 		

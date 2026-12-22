@@ -1,6 +1,5 @@
 package org.singsurf.jns3.network_layer.routing;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.hardware.RoutingDevice;
@@ -49,7 +48,7 @@ public class RoutingHandler implements ProtocolHandler<IPPacket> {
 						ICMPProtocol.IMCP_PROTOCOL, 64,
 						device.getIPAddress(), packet.getSourceAddress(), 
 						errorMsg.getBytes());
-					Jns3Logger.logWarn(device.getName(), "Host unreachable "+packet);
+					routingProtocol.logWarn("Host unreachable "+packet);
 					
 					packetSender.send(errorPacket);
 					return HandlerStatus.COMPLETED;

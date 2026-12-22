@@ -2,6 +2,7 @@ package org.singsurf.jns3.hardware;
 
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
+import org.singsurf.jns3.physical_layer.PhysicalProtocol;
 
 /**
  * Base class for devices that have multiple ports. 
@@ -9,6 +10,7 @@ import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
  * See <a href="../../../../../../Week6.md">Week 6</a> for details on Hub's and Switches.
  */
 public abstract class MultiPortDevice implements NamedDevice {
+	PhysicalProtocol physicalProtocol;
     String name;
     int numPorts;
     Port[] ports;

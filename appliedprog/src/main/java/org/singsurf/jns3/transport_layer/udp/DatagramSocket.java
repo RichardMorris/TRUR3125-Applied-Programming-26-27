@@ -1,6 +1,5 @@
 package org.singsurf.jns3.transport_layer.udp;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
@@ -35,7 +34,7 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 
 	public void send(UDPDatagram datagram) {
 		if(udpController == null) {
-			Jns3Logger.logError("DatagramSocket", "Socket is not bound to a controller");
+			protocol.logError("Socket is not bound to a controller");
 		}
 		udpController.sendDatagram(datagram,this);
 	}

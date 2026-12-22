@@ -34,7 +34,7 @@ public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 		icmpPacketReceiver.addHandler(pingController);
 		pingRequestHandler = new PingRequestHandler(this);
 		icmpPacketReceiver.addHandler(pingRequestHandler);
-		icmpPacketReceiver.addHandler(new ICMPMessageLogger(device.getName()));
+		icmpPacketReceiver.addHandler(new ICMPMessageLogger(this));
 	}
 
 	@Override

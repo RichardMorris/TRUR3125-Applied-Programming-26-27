@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.generic_protocol.LowerAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
@@ -59,7 +58,7 @@ public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> 
 	 */
 	public IPAddress allocatePublicIP(IPAddress localIP) {
 		if(seqNumber == 255) {
-			Jns3Logger.logError(name,"No more available addresses");
+			logError("No more available addresses");
 			return null;
 		}
 		var preIP = device.getPrefix().getAddress();

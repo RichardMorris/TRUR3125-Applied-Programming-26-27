@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.visitors.ValidityChecker;
@@ -58,7 +57,7 @@ public class UDPController implements PacketHandler {
 					ICMPProtocol.IMCP_PROTOCOL, 64,
 					device.getIPAddress(), packet.getSourceAddress(), 
 					errorMsg.getBytes());
-			Jns3Logger.logWarn(device.getName(), "Host unreachable "+packet);
+			protocol.logWarn("Host unreachable "+packet);
 				
 			packetSender.send(errorPacket);
 			return;

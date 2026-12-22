@@ -1,6 +1,5 @@
 package org.singsurf.jns3.transport_layer.tcp;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
@@ -44,7 +43,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * @param message the message to send
 	 */
 	public void send(SocketMessage message) {
-		Jns3Logger.logError(tcpProtocol.getName(), "send(SocketMessage) Not implented fot TCP");
+		tcpProtocol.logError("send(SocketMessage) Not implented fot TCP");
 	}
 
 	public void send(String message) {

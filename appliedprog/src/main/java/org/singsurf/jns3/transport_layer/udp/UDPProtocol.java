@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.LowerAdapter;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
@@ -83,7 +82,7 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 				return port;
 			}
 		}
-		Jns3Logger.logError(name, "No available private ports for device " + name);
+		logError("No available private ports for device " + name);
 		return -1;
 	}
 

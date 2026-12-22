@@ -165,6 +165,8 @@ class TestHomeRouter {
 		pc1.getArpProtocol().sendGARPRequest();
 		pc2.getArpProtocol().sendGARPRequest();
 		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
+		deviceFactory.setLogLevel(ICMPProtocol.class, LogLevel.RECEIVED);
+
 		Jns3Logger.clearLog();
 		byte[] payload = "Hello from PC1".getBytes();
 		
@@ -175,7 +177,7 @@ class TestHomeRouter {
 		fs1.send(packet);
 		Jns3Logger.println();
 		assertEquals(4, Jns3Logger.size());
-		assertEquals("PC1", Jns3Logger.getItem(3).deviceName());
+		assertEquals("PC1-ICMP", Jns3Logger.getItem(3).deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, 
 				Jns3Logger.getItem(3).level());
 		assertTrue(Jns3Logger.isErrorFree());
