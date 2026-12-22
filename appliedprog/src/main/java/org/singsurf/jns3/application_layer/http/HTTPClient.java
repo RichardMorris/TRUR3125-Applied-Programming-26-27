@@ -7,7 +7,6 @@ import java.util.regex.Pattern;
 
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Messages;
 import org.singsurf.jns3.application_layer.dns.DomainName;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
@@ -71,7 +70,7 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMes
 		List<TCPSocket> toRemove = new ArrayList<>();
 		for(var socket : sockets) {
 			if( socket.isClosed()) {
-				Jns3Logger.logInfo(name, "Socket is closed: " + socket);
+				logInfo("Socket is closed: " + socket);
 				toRemove.add(socket);
 				continue; // Skip sockets that are closing
 			}
@@ -141,7 +140,7 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMes
 						String statusCode = statusParts[1];
 						if(statusCode.equals("200")) {
 						} else {
-							Jns3Logger.logError(name, "Received non-200 status code: " + statusCode);
+							logError("Received non-200 status code: " + statusCode);
 							return false;
 						}
 					}
@@ -155,7 +154,7 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMes
 							try {
 								contentLength = Integer.parseInt(lengthStr);
 							} catch(NumberFormatException e) {
-								Jns3Logger.logError(name, "Invalid Content-Length value: " + lengthStr);
+								logError("Invalid Content-Length value: " + lengthStr);
 								return false;
 							}
 						}
@@ -169,10 +168,10 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMes
 						compiledMessage = "";
 						return true;
 					} else {
-						Jns3Logger.logInfo(name, "Waiting for more data. Current body length: " + body.length() + ", expected: " + contentLength);
+						logInfo("Waiting for more data. Current body length: " + body.length() + ", expected: " + contentLength);
 					}
 				} else {
-					Jns3Logger.logInfo(name, "Content-Length header not found.");
+					logInfo("Content-Length header not found.");
 				}
 			}
 		}
@@ -210,7 +209,7 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMes
 			this.requestPage = page;
 			dnsProtocol.lookupIpByName(name);
 		} else {
-			Jns3Logger.logError(name, "No match for "+ url);
+			logError("No match for "+ url);
 		}
 	}
 	

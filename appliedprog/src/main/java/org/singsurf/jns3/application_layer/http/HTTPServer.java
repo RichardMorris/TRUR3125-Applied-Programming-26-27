@@ -8,7 +8,6 @@ import java.util.List;
 import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Messages;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
@@ -87,14 +86,14 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 		List<TCPSocket> toRemove = new ArrayList<>();
 		for(var socket : sockets) {
 			if( socket.isHangup()) {
-				Jns3Logger.logInfo(name, "Socket is closing: " + socket);
+				logInfo("Socket is closing: " + socket);
 				toRemove.add(socket);
 				continue; // Skip sockets that are closing
 			}
 			
 			if(!IPProtocol.ANY_ADDRESS.equals(socket.getRemoteAddress())) {
 				if(!socket.isEmpty()) {
-					Jns3Logger.logError(name, "Incoming messages on non listerning sockets not yet implemented: " + socket);
+					logError("Incoming messages on non listerning sockets not yet implemented: " + socket);
 				}
 				continue; // Skip sockets that are not listening
 			}
@@ -131,7 +130,7 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 	String getHTTPCodeMessage(int code) {
 		var res = Messages.getString("HTTPServer.Code"+code); //$NON-NLS-1$
 		if(res.startsWith("!")) { //$NON-NLS-1$
-			Jns3Logger.logError(name, "Unknown HTTP code: " + code); //$NON-NLS-1$
+			logError("Unknown HTTP code: " + code); //$NON-NLS-1$
 			return "" + code +" Unknown"; //$NON-NLS-1$ //$NON-NLS-2$
 		} else {
 			return "" + code + " " + res; //$NON-NLS-1$ //$NON-NLS-2$ 
@@ -178,7 +177,7 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 	String getFullResponse(String path) {
 		var stream = loadFile(path);
 		if(stream == null) {
-			Jns3Logger.logError(name, "File not found: " + path); //$NON-NLS-1$
+			logError("File not found: " + path); //$NON-NLS-1$
 			var header = getErrorHeader(404);
 			return header;
 		}
@@ -190,7 +189,7 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 			System.arraycopy(bytes, 0, res, header.length(), bytes.length);
 			return new String(res);
 		} catch (Exception e) {
-			Jns3Logger.logError(name, "Error reading file: " + path); //$NON-NLS-1$
+			logError("Error reading file: " + path); //$NON-NLS-1$
 			var header = getErrorHeader(500);
 			return header;
 		}
@@ -210,10 +209,10 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 			if(parts.length >= 2) {
 				return getFullResponse(parts[1]);
 			}
-			Jns3Logger.logError(name, "Malformed GET request: " + lines[0]); //$NON-NLS-1$
+			logError("Malformed GET request: " + lines[0]); //$NON-NLS-1$
 			return getErrorHeader(400);
 		} else {
-			Jns3Logger.logError(name, "Unknown request type: "+lines[0]); //$NON-NLS-1$
+			logError("Unknown request type: "+lines[0]); //$NON-NLS-1$
 			return getErrorHeader(405);
 		}
 	}
