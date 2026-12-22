@@ -49,7 +49,7 @@ class TestFrameChecker {
                 		"Hello PC2 from PC1 "+i), 
                 	logs.get(i-1));
             } else {
-                assertEquals(new Jns3Logger.LogItem("PC2", 
+                assertEquals(new Jns3Logger.LogItem("PC2-ETH", 
                 		Jns3Logger.LogLevel.ERROR,
                 		"Invalid message: Detected invalid CRC in frame"), 
                 	logs.get(i-1));

@@ -8,7 +8,6 @@ import java.util.Queue;
 
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameSender;
 import org.singsurf.jns3.data_link_layer.MACAddress;
@@ -126,7 +125,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 					ICMPProtocol.IMCP_PROTOCOL, 64,
 					device.getIPAddress(), packet.getSourceAddress(), 
 					errorMsg.getBytes());
-				Jns3Logger.logWarn(device.getName(), "Host unreachable "+packet);
+				ipProtocol.logWarn("Host unreachable "+packet);
 				
 				send(errorPacket);
 				return;
@@ -158,7 +157,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 			ipProtocol.logSend(srcMac.toString() +" -> " 
 					+ destMac.toString() + " " + packet.toShortString());
 		if(!vc.check(packet, ValidityChecker.Level.NETWORK)) {
-			Jns3Logger.logError(device.getName(), "VC failed for unfragmented package");
+			ipProtocol.logError("VC failed for unfragmented package");
 		}
 		List<IPPacket> packets = packetFragmentor.getFragments(packet);
 		for(IPPacket p : packets) {
@@ -170,7 +169,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 				ipProtocol.logError( "Frame is not extractable as IP packet. Frame: " + frame);
 			}
 			if(!vc.check(frame, ValidityChecker.Level.NETWORK)) {
-				Jns3Logger.logError(device.getName(), "VC failed fragmented package");
+				ipProtocol.logError("VC failed fragmented package");
 			}
 			frameSender.send(frame);
 		}

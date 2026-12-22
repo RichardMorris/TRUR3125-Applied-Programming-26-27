@@ -1,0 +1,48 @@
+classDiagram
+class ValidityChecker { 
+~ level Level 
++ ValidityChecker(ProtocolDevice) ValidityChecker 
++ check(ProtocolContainer) boolean 
++ check(ProtocolContainer,Level) boolean 
++ visit(EthernetProtocol,EthernetFrame) Boolean 
++ visit(IPProtocol,IPPacket) Boolean 
++ visit(ARPProtocol,ARPMessage) Boolean 
++ visit(ICMPProtocol,ICMPMessage) Boolean 
++ visit(UDPProtocol,UDPDatagram) Boolean 
++ visit(DHCPProtocol,DHCPMessage) Boolean 
++ visit(TCPProtocol,TCPSegment) Boolean 
++ visit(DNSProtocol,DNSMessage) Boolean 
+}
+
+class ValidityChecker_Level { 
+<<enum>>
++ DATA_LINK $
++ NETWORK $
++ TRANSPORT $
++ ALL $
+}
+
+class AbstractVisitor { 
+<<abstract>>
+# device ProtocolDevice 
++ AbstractVisitor(ProtocolDevice) AbstractVisitor 
+# start(ProtocolContainer) R 
+}
+
+class ToStringVisitor { 
++ ToStringVisitor(ProtocolDevice) ToStringVisitor 
++ ToStringVisitor() ToStringVisitor 
++ toString(ProtocolContainer) String 
+~ indent(String) String 
++ visit(EthernetProtocol,EthernetFrame) String 
++ visit(IPProtocol,IPPacket) String 
++ visit(ARPProtocol,ARPMessage) String 
++ visit(ICMPProtocol,ICMPMessage) String 
++ visit(UDPProtocol,UDPDatagram) String 
++ visit(DHCPProtocol,DHCPMessage) String 
++ visit(TCPProtocol,TCPSegment) String 
++ visit(DNSProtocol,DNSMessage) String 
+}
+
+ValidityChecker_Level <.. ValidityChecker : << contains >>
+

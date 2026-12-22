@@ -1,0 +1,153 @@
+classDiagram
+class ByteConverter { 
+<<interface>>
++ fromBytes(byte[]) H *
++ toBytes(H) byte[] *
+}
+
+class ProtocolHandler { 
+<<interface>>
++ handle(T) HandlerStatus *
+}
+
+class LowerPhysicalAdapter { 
+<<interface>>
++ setByteSenders(BlockingEndPoint[]) void *
++ getMultiByteReceiver() MultiPortByteReceiver *
+}
+
+class ProtocolExtractor { 
+<<interface>>
++ extract(L) H *
++ isExtractable(L) boolean *
+}
+
+class ProtocolVisitor { 
+<<interface>>
+~ visit(EthernetProtocol,EthernetFrame) R *
+~ visit(IPProtocol,IPPacket) R *
+~ visit(ARPProtocol,ARPMessage) R *
+~ visit(ICMPProtocol,ICMPMessage) R *
+~ visit(UDPProtocol,UDPDatagram) R *
+~ visit(DHCPProtocol,DHCPMessage) R *
+~ visit(TCPProtocol,TCPSegment) R *
+~ visit(DNSProtocol,DNSMessage) R *
+}
+
+class LowerAdapter { 
+<<interface>>
++ getInboundHandlers() List~ProtocolHandler~A~~ *
++ setOutboundSender(ProtocolSender~A~) void *
++ accept(ProtocolVisitor~R~,A) R 
+}
+
+class LowerSocketAdapter { 
+<<interface>>
++ setSocketFactory(SocketFactory~A~) void *
++ accept(ProtocolVisitor~R~,A) R 
+}
+
+class UpperPort { 
+<<interface>>
++ register(LowerAdapter~T~) void *
+~ finalise() void *
+~ getChildProtocols() List~LowerAdapter~T~~ *
+}
+
+class ProtocolContainer { 
+<<interface>>
++ getBytes() byte[] *
++ getContents() byte[] *
++ isValid() boolean *
+~ toHeaderString() String *
+}
+
+class ProtocolReceiver { 
+<<interface>>
++ receive(T) void *
+}
+
+class UpperPhysicalPort { 
+<<interface>>
++ register(LowerPhysicalAdapter) void *
+}
+
+class UpperSocketPort { 
+<<interface>>
++ register(LowerSocketAdapter~T~) void *
+~ getChildProtocols() List~LowerSocketAdapter~T~~ *
+}
+
+class Protocol { 
+<<interface>>
+~ getName() String *
+}
+
+class ProtocolSocket { 
+<<interface>>
+~ send(T) void *
+~ receive(T) void *
+~ bind(IPAddress,short) void *
+~ connect(IPAddress,short) void *
+~ close() void *
+~ getName() String *
+~ getLocalPort() short *
+~ getLocalAddress() IPAddress *
+~ setLocalAddress(IPAddress) void *
+~ setLocalPort(short) void *
+~ getRemoteAddress() IPAddress *
+~ setRemoteAddress(IPAddress) void *
+~ getRemotePort() short *
+~ setRemotePort(short) void *
+~ getRemotePortAddr() PortAddr *
+~ getLocalPortAddr() PortAddr *
+}
+
+class ProtocolDelegator { 
+~ name String 
+~ handlers List~ProtocolHandler~T~~ 
++ ProtocolDelegator(String) ProtocolDelegator 
++ receive(T) void 
++ addHandler(ProtocolHandler~T~) void 
++ getHandlers() List~ProtocolHandler~T~~ 
+}
+
+class SocketFactory { 
+<<interface>>
+~ createSocket(String) ProtocolSocket~T~ *
+~ createSocket(String,ProtocolReceiver~T~) ProtocolSocket~T~ *
+}
+
+class ProtocolSender { 
+<<interface>>
++ send(T) void *
+}
+
+class HandlerStatus { 
++ COMPLETED Handled $
++ CONTINUE HandlerStatus $
++ invalid(String) Invalid $
+}
+
+class HandlerStatus_Handled { 
+}
+
+class HandlerStatus_Ignored { 
+}
+
+class HandlerStatus_Invalid { 
++ reason String 
++ Invalid(String) HandlerStatus.Invalid 
++ reason() String 
+}
+
+HandlerStatus .. ProtocolHandler
+LowerPhysicalAdapter .. UpperPhysicalPort
+HandlerStatus -- HandlerStatus
+HandlerStatus_Handled <.. HandlerStatus : << contains >>
+HandlerStatus <|-- HandlerStatus_Handled
+HandlerStatus_Ignored <.. HandlerStatus : << contains >>
+HandlerStatus <|-- HandlerStatus_Ignored
+HandlerStatus_Invalid <.. HandlerStatus : << contains >>
+HandlerStatus <|-- HandlerStatus_Invalid
+

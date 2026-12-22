@@ -63,7 +63,7 @@ public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPData
 		super(device.getName() + "-DHC");
 		this.isServer = isServer;
 		this.device = device;
-		delgator = new ProtocolDelegator<DHCPMessage>(device.getName());
+		delgator = new ProtocolDelegator<DHCPMessage>(this);
 		if(isServer) {
 			delgator.addHandler(new DiscoverHandler(this));
 			delgator.addHandler(new RequestHandler(this));

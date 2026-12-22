@@ -1,6 +1,5 @@
 package org.singsurf.jns3.data_link_layer;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.physical_layer.BlockingEndPoint;
 
 /**
@@ -33,7 +32,7 @@ public class MultiPortFrameSender implements FrameSender {
 		var indicies = ethernetProtocol.getPortsForMacAddress(destMac,srcMac);
 		
 		if(indicies.size() == 0) {
-			Jns3Logger.logError(ethernetProtocol.getName(), "Destination MAC address " + destMac + " not found in any port mapping");
+			ethernetProtocol.logError("Destination MAC address " + destMac + " not found in any port mapping");
 		}
 		for(int i : indicies) {
 			senders[i].send(frame);

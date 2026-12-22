@@ -47,7 +47,7 @@ public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>
         packetSender = new EthernetPacketSender(device,this);
 		
 		this.arpUpdater = new ARPUpdater(this);
-		this.delegator = new ProtocolDelegator<IPPacket>(device.getName());
+		this.delegator = new ProtocolDelegator<IPPacket>(this);
 		this.fragmentHandler = new IPFragmentHandler(device, delegator);
 		if(isRouter) {
 			this.ttlDecrementor = new TTLDecrementor(this, delegator);

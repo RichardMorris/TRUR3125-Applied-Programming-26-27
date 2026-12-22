@@ -3,6 +3,7 @@ package org.singsurf.jns3.network_layer.icmp;
 import java.util.List;
 
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
+import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.IPPacket;
@@ -12,13 +13,13 @@ import org.singsurf.jns3.network_layer.PacketHandler;
  * it delegates messages to the appropriate handler.
  */
 public class ICMPPacketReceiver implements PacketHandler {
-	String name;
+	Protocol protocol;
 	
 	ProtocolDelegator<ICMPMessage> delegator;
 	
-	public ICMPPacketReceiver(String name) {
-		this.name = name;
-		delegator = new ProtocolDelegator<>(name);
+	public ICMPPacketReceiver(Protocol prot) {
+		this.protocol = prot;
+		delegator = new ProtocolDelegator<>(prot);
 	}
 	
 	public void addHandler(ICMPMessageHandler handler) {

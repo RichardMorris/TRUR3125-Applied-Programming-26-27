@@ -1,0 +1,107 @@
+classDiagram
+class FileLoader { 
+<<interface>>
+~ loadFile(String): InputStream *
+}
+
+class Jns3Utils { 
++ Jns3Utils(): Jns3Utils 
++ generateOnesComplementTable(): String $
++ odc(byte[]): String $
++ odx(byte[]): String $
++ odxc(byte[]): String $
++ odi(byte[]): String $
++ odw(byte[]): String $
++ odl(byte[]): String $
++ bytesToASCIIorHex(byte): String $
++ bytesToASCIIorDot(byte): String $
+}
+
+class AbstractAddress { 
+<<abstract>>
+~ size: int 
+# bytes: byte[] 
+# AbstractAddress(int,byte[]): AbstractAddress 
+# AbstractAddress(int,Byte[]): AbstractAddress 
+# AbstractAddress(int,int[]): AbstractAddress 
+# AbstractAddress(int,String): AbstractAddress 
++ getBytes(): byte[] 
++ getUnsignedByte(int): int 
++ getUnsignedBytes(): int[] 
++ hashCode(): int 
++ equals(Object): boolean 
+}
+
+class Jns3Logger { 
+~ logItems: List~LogItem~ $
++ log(String,LogLevel,String): void $
++ logRec(String,String): void $
++ logSend(String,String): void $
++ logIgn(String,String): void $
++ logError(String,String): void $
++ logInfo(String,String): void $
++ logWarn(String,String): void $
++ getLogItems(): List~LogItem~ $
++ getErrorLogItems(): List~LogItem~ $
++ getItem(int): LogItem $
++ clearLog(): void $
++ isErrorFree(): boolean $
++ asString(): String $
++ println(): void $
++ size(): int $
++ startCapture(): void $
++ endCapture(): String $
+}
+
+class Jns3Logger_LogLevel { 
+<<enum>>
++ RECEIVED: $
++ IGNORED: $
++ ERROR: $
++ WARN: $
++ SENT: $
++ INFO: $
+}
+
+class Jns3Logger_LogItem { 
+<<record>>
++ deviceName: String 
++ level: LogLevel 
++ message: String 
++ toString(): String 
+}
+
+class GlobalWallClock { 
++ INIT: int $
++ RELEASE: int $
++ TCP: int $
+~ instance: GlobalWallClock $
+~ tickCount: int 
+~ listnersByPriority: Map~Integer,List~TickListener~~ 
+~ initListners: List~TickListener~ 
+~ releaseListners: List~TickListener~ 
++ advanceTime(): void 
++ addTickListener(TickListener): void 
++ addTickListener(int,TickListener): void 
++ removeTickListener(TickListener): void 
++ clear(): void 
++ getTickCount(): int 
++ getInstance(): GlobalWallClock $
++ getTime(): int $
++ advanceBy(int): void $
+}
+
+class GlobalWallClock_TickListener { 
+<<interface>>
+~ onTick(): void *
+}
+
+class Messages { 
++ getString(String): String $
+}
+
+Jns3Logger_LogLevel <.. Jns3Logger : << contains >>
+Jns3Logger_LogItem <.. Jns3Logger : << contains >>
+GlobalWallClock -- GlobalWallClock
+GlobalWallClock_TickListener <.. GlobalWallClock : << contains >>
+

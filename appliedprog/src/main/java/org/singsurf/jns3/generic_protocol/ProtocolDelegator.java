@@ -3,8 +3,6 @@ package org.singsurf.jns3.generic_protocol;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.singsurf.jns3.Jns3Logger;
-
 /**
  * Delegates processing of a message to handlers
  * provided either by this protocol, or those provided
@@ -13,11 +11,11 @@ import org.singsurf.jns3.Jns3Logger;
  * @param <T> container type for this protocol
  */
 public class ProtocolDelegator<T extends ProtocolContainer> implements ProtocolReceiver<T> {
-	String name;
 	List<ProtocolHandler<T>> handlers = new ArrayList<>();
-	
-	public ProtocolDelegator(String name) {
-		this.name = name;
+	Protocol protocol;
+
+	public ProtocolDelegator(Protocol prot) {
+		this.protocol = prot;
 	}
 	
 	@Override
@@ -28,13 +26,13 @@ public class ProtocolDelegator<T extends ProtocolContainer> implements ProtocolR
 			case HandlerStatus.Handled h -> { return; }
 			case HandlerStatus.Ignored i -> { break; }
 			case HandlerStatus.Invalid i -> {
-				Jns3Logger.logError(name, "Invalid message: " + i.reason());
+				protocol.logError("Invalid message: " + i.reason());
 				return;
 				}
 			default -> throw new IllegalArgumentException("Unexpected value: " + state);
 			}
 		}
-		Jns3Logger.logError(name, "No handler found for message: " + message);		
+		protocol.logError("No handler found for message: " + message);		
 	}
 	
 	public void addHandler(ProtocolHandler<T> handler) {
@@ -43,7 +41,7 @@ public class ProtocolDelegator<T extends ProtocolContainer> implements ProtocolR
 		}
 		var b = handlers.add(handler);
 		if(!b) {
-			Jns3Logger.logError(name, "Failed to add handler: " + handler);
+			protocol.logError("Failed to add handler: " + handler);
 		}
 	}
 		

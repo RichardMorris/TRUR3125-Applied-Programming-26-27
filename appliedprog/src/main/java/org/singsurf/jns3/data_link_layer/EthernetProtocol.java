@@ -3,7 +3,6 @@ package org.singsurf.jns3.data_link_layer;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.LowerAdapter;
 import org.singsurf.jns3.generic_protocol.LowerPhysicalAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
@@ -38,7 +37,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 			device.getNumExternalPorts());
 
 		this.frameSender = new MultiPortFrameSender(this);
-		this.delegator = new FrameDelegator(device.getName());
+		this.delegator = new FrameDelegator(this);
 		this.delegator.addHandler(new FrameChecker(device));
 
 		this.frameReceiver = new MultiPortFrameReceiver(this, (FrameReceiver) delegator);
@@ -48,7 +47,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 			public void receiveFrame(int portNumber, byte[] frame) {
 				var ethFrame = converter.fromBytes(frame);
 				if(ethFrame == null) {
-					Jns3Logger.logError(getName(), "Failed to parse Ethernet frame from bytes");
+					logError("Failed to parse Ethernet frame from bytes");
 					return;
 				}
 				logRec(ethFrame.toHeaderString());

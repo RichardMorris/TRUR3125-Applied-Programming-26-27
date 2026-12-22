@@ -366,7 +366,7 @@ class TestTheInternet {
 		assertTrue(item2.message().endsWith(suffix));
 
 		var item4 = Jns3Logger.getItem(4);
-		assertEquals("INT", item4.deviceName());
+		assertEquals("INT-IP", item4.deviceName());
 		assertEquals(Jns3Logger.LogLevel.WARN, item4.level());
 		assertTrue(item4.message().startsWith("Host unreachable"));
 
