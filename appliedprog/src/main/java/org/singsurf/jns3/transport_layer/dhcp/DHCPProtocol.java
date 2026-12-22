@@ -29,8 +29,6 @@ public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPData
 	public static final short DHCP_SERVER_PORT = 67; 
 	public static final short DHCP_CLIENT_PORT = 68;
 
-	public static boolean LOG_MESSAGES = false;
-
 	boolean isServer;
 	ProtocolDevice device;
 
@@ -118,8 +116,7 @@ public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPData
 		DHCPMessage message = DHCPMessage.createDiscoverMessage(device.getMACAddress(), device.getIPAddress());
 		discoverXID = message.getXid();
 		UDPDatagram datagram = new UDPDatagram(DHCP_CLIENT_PORT, DHCP_SERVER_PORT, message.getBytes());
-		if(LOG_MESSAGES)
-			Jns3Logger.logInfo(device.getName()+"-DHCP", "Sending DCHP Discover current IP "+ device.getIPAddress().toString());
+		Jns3Logger.logInfo(device.getName()+"-DHCP", "Sending DCHP Discover current IP "+ device.getIPAddress().toString());
 		multicast_socket.send(datagram);
 	}
 

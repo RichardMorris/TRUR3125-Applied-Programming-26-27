@@ -40,8 +40,7 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 			return HandlerStatus.COMPLETED;
 		}
 
-		if(DHCPProtocol.LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Received DHCP Offer message YIADDR "+ message.getYiaddr().toString());
+		dhcpProtocol.logInfo("Received DHCP Offer message YIADDR "+ message.getYiaddr().toString());
 		
 		var dnsOpt = message.getOption(DHCPMessage.OPT_DNS_IPS);
 		if(dnsOpt != null) {
@@ -74,8 +73,7 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 	 * @param message The DHCP Offer message to accept.
 	 */
 	public void acceptOffer(DHCPMessage message) {
-		if(DHCPProtocol.LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Sending DCHP Request YIADDR "+ message.getYiaddr().toString());
+		dhcpProtocol.logInfo("Sending DCHP Request YIADDR "+ message.getYiaddr().toString());
 		DHCPMessage reply = DHCPMessage.createRequestMessage(message);
 		
 		UDPDatagram datagram = new UDPDatagram(

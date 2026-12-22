@@ -1,6 +1,5 @@
 package org.singsurf.jns3.transport_layer.dhcp;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.hardware.AddressableDevice;
@@ -32,12 +31,11 @@ public class AckHandler implements ProtocolHandler<DHCPMessage> {
 		}
 		
 		if(message.getXid() != dhcpProtocol.discoverXID) {
-			Jns3Logger.logInfo(name, "Dropped: "+ message.toHeaderString());
+			dhcpProtocol.logInfo("Dropped: "+ message.toHeaderString());
 			return HandlerStatus.COMPLETED;
 		}
 
-		if(DHCPProtocol.LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Received DHCP Ack message YIADDR "+ message.getYiaddr().toString());
+		dhcpProtocol.logInfo("Received DHCP Ack message YIADDR "+ message.getYiaddr().toString());
 
 		dhcpProtocol.device.setIPAddress(message.getYiaddr());
 		dhcpProtocol.device.setSubnetMask(new SubnetMask(

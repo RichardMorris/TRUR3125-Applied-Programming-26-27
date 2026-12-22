@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.application_layer.ChatApplication;
 import org.singsurf.jns3.network_layer.IPAddress;
@@ -31,11 +32,12 @@ class TestHomeRouter {
 	PC pc3;
 	PC pc4;
 	HomeRouter router;
+	private DeviceFactory deviceFactory;
 	
 	@BeforeEach
 	void setUp() throws Exception {
 		Jns3Logger.clearLog();
-		DeviceFactory deviceFactory = DeviceFactory.getInstance();
+		deviceFactory = DeviceFactory.getInstance();
 		pc1 = deviceFactory.createPC("PC1");
 		pc2 = deviceFactory.createPC("PC2");
 		pc3 = deviceFactory.createPC("PC3");
@@ -335,7 +337,7 @@ class TestHomeRouter {
 
 	@Test
 	void all_pcs_discover_across_simple_network() {
-		DHCPProtocol.LOG_MESSAGES = true;
+		deviceFactory.setLogLevel(DHCPProtocol.class, LogLevel.INFO);
 		DeviceFactory.getInstance().resetSequentialLocalIPAddress();
 		pc1.setIPAddress(IPProtocol.ANY_ADDRESS);
 		pc2.setIPAddress(IPProtocol.ANY_ADDRESS);
@@ -445,7 +447,6 @@ class TestHomeRouter {
 		System.out.println(pc3);
 		System.out.println(pc4);
 		
-		DHCPProtocol.LOG_MESSAGES = false;
 	}
 
 	@Test

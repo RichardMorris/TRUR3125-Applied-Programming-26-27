@@ -96,7 +96,9 @@ public abstract class ProtocolDevice implements AddressableDevice {
 	
 	public <T extends Protocol> void setLogLevel(Class<T> cl, Jns3Logger.LogLevel level) {
 		Protocol p = getProtocol(cl);
-		p.setLogLevel(level);
+		if(p != null) {
+			p.setLogLevel(level);
+		}
 	}
 
 

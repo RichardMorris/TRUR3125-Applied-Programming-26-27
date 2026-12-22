@@ -1,6 +1,5 @@
 package org.singsurf.jns3.transport_layer.dhcp;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.hardware.ProtocolDevice;
@@ -31,12 +30,11 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 			return HandlerStatus.CONTINUE;
 		}		
 		if(!device.getIPAddress().equals(message.getSiaddr())) {
-			Jns3Logger.logInfo(name, "Requested IP address " + message.getSiaddr() + " does not match device IP address " + device.getIPAddress());
+			dhcpProtocol.logInfo("Requested IP address " + message.getSiaddr() + " does not match device IP address " + device.getIPAddress());
 			return HandlerStatus.COMPLETED;
 		}
 		
-		if(DHCPProtocol.LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Received DHCP request message");
+		dhcpProtocol.logInfo("Received DHCP request message");
 
 		DHCPMessage reply = DHCPMessage.createAckMessage(
 				device.getMACAddress(), message, device.getSubnetMask(), device.getDnsServer());
@@ -49,11 +47,10 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 		// Send to socket that was created for this XID in the DiscoverHandler
 		var sock = dhcpProtocol.offerSockets.get(message.getXid());
 		if(sock == null) {
-			Jns3Logger.logError(name, "No socket found for DHCP request with XID " + message.getXid());
+			dhcpProtocol.logError("No socket found for DHCP request with XID " + message.getXid());
 			return HandlerStatus.COMPLETED;
 		}
-		if(DHCPProtocol.LOG_MESSAGES)
-			Jns3Logger.logInfo(name, "Sending DCHP Acknowledge YIADDR "+ message.getYiaddr().toString());
+		dhcpProtocol.logInfo("Sending DCHP Acknowledge YIADDR "+ message.getYiaddr().toString());
 
 		sock.send(datagram);
 		sock.close();
