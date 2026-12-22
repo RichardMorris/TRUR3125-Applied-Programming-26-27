@@ -11,6 +11,7 @@ import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Messages;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
+import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -26,11 +27,10 @@ import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
  * The format of the HTTP response can be configured using the 
  * properties file.
  */
-public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListener {
+public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMessage>, TickListener {
 	public static final short PUBLIC_PORT = 80;
 	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
-	String name;
 	ProtocolDevice device;
 
 	TCPSocketFactory socketFactory;
@@ -46,9 +46,10 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 	 * @param pageLoader The PageLoader used to load requested pages.
 	 */
 	public HTTPServer(ProtocolDevice device, FileLoader pageLoader) {
+		super(device.getName() + "-HTD");
 		this.device = device;
-		name = device.getName() + "-HTD"; //$NON-NLS-1$
 		this.pageLoader = pageLoader;
+		device.addProtocol(this);
 		device.getTCPProtocol().register(this);
 		GlobalWallClock.getInstance().addTickListener(this);
 	}
@@ -103,7 +104,7 @@ public class HTTPServer implements LowerSocketAdapter<SocketMessage>, TickListen
 			// now we have a listening socket, check for incoming messages
 			SocketMessage datagram;
 			while((datagram = socket.poll()) != null) {
-				Jns3Logger.logRec(name, datagram.toHeaderString());
+				logRec(datagram.toHeaderString());
 				var lastRequest = new String(datagram.getContents());
 				requests.add(lastRequest);
 				var responseStr = parseRequest(lastRequest);

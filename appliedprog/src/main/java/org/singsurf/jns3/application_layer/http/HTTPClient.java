@@ -11,6 +11,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Messages;
 import org.singsurf.jns3.application_layer.dns.DomainName;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
+import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.hardware.ProtocolDevice;
@@ -23,10 +24,9 @@ import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
 /**
  * A simple HTTP client that can send HTTP GET requests to a server and receive HTTP responses.
  */
-public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListener {
+public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMessage>, TickListener {
 	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
-	String name;
 	ProtocolDevice device;
 
 	List<String> receivedPages = new ArrayList<>();
@@ -38,8 +38,9 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 	String requestPage=null;
 	
 	public HTTPClient(ProtocolDevice device) {
+		super(device.getName() + "-HTC");
 		this.device = device;
-		this.name = device.getName() + "-HTC";
+		device.addProtocol(this);
 		device.getTCPProtocol().register(this);
 		GlobalWallClock.getInstance().addTickListener(this);
 	}
@@ -164,7 +165,7 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 					if(body.length() >= contentLength) {
 						String responseBody = body.substring(0, contentLength);
 						receivedPages.add(responseBody);
-						Jns3Logger.logRec(name, "Received completed response: " + responseBody.length() + " bytes");
+						logRec("Received completed response: " + responseBody.length() + " bytes");
 						compiledMessage = "";
 						return true;
 					} else {

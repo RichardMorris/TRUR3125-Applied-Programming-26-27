@@ -115,7 +115,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 				var datagram = socket.poll();
 				if(datagram != null) {
 					var dnsMessage = DNSMessage.fromBytes(this,datagram.getContents());
-					Jns3Logger.logRec(name, dnsMessage.summary());
+					logRec(dnsMessage.summary());
 					processResponse(dnsMessage);
 					toRemove.add(ent.getKey());
 					responses.add(dnsMessage);
@@ -189,8 +189,8 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	@Override
 	public void receive(UDPDatagram datagram) {
 		var dnsMessage = DNSMessage.fromBytes(this,datagram.getContents());
-		Jns3Logger.logRec(name, dnsMessage.summary());
-		Jns3Logger.logInfo(name, datagram.getAddressQuartet().toString());
+		logRec(dnsMessage.summary());
+		logInfo(datagram.getAddressQuartet().toString());
 
 		var id = dnsMessage.getId();
 		var sock = sockets.get(id);
@@ -216,7 +216,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 			var dname = query.name();
 			var ip = dnsCache.get(dname);
 			if(ip != null) {
-				Jns3Logger.logInfo(name, "Found IP for " + dname + ": " + ip);
+				logInfo("Found IP for " + dname + ": " + ip);
 				respondFromCache(dnsMessage.getId(), query, ip);
 			} else {
 				if(type == Type.RESOLVER) {
