@@ -25,7 +25,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
  * It handles DHCP Discover, Offer, Request, and Acknowledgment messages, 
  * Local IP addresses are allocated from the {@link RoutingProtocol}.
  */
-public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, ProtocolReceiver<UDPDatagram>, TickListener {
+public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPDatagram>, ProtocolReceiver<UDPDatagram>, TickListener {
 	public static final short DHCP_SERVER_PORT = 67; 
 	public static final short DHCP_CLIENT_PORT = 68;
 
@@ -33,7 +33,6 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 
 	boolean isServer;
 	ProtocolDevice device;
-	String name;
 
 	DatagramSocket multicast_socket;	
 	UDPSocketFactory factory;
@@ -64,9 +63,9 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 	 * @param isServer true if this is a server, false if it is a client
 	 */
 	public DHCPProtocol(ProtocolDevice device,boolean isServer) {
+		super(device.getName() + "-DHC");
 		this.isServer = isServer;
 		this.device = device;
-		this.name = device.getName() + "-DHC";
 		delgator = new ProtocolDelegator<DHCPMessage>(device.getName());
 		if(isServer) {
 			delgator.addHandler(new DiscoverHandler(this));
@@ -148,12 +147,6 @@ public class DHCPProtocol implements Protocol, LowerSocketAdapter<UDPDatagram>, 
 		
 	}
 	
-	@Override
-	public String getName() {
-		return name;
-	}
-
-
 	@Override
 	public <R> R accept(ProtocolVisitor<R> visitor, UDPDatagram container) {
 		if(container.getDestinationPort() !=  DHCP_SERVER_PORT  

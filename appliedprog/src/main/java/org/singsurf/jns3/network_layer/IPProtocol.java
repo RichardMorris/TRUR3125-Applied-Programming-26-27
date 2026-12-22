@@ -21,13 +21,12 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
  * It can be configured as a router or a host, 
  * and handles IP fragmentation, TTL decrementing, and LAN forwarding.
  */	
-public class IPProtocol implements Protocol, LowerAdapter<EthernetFrame>, UpperPort<IPPacket> {
+public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>, UpperPort<IPPacket> {
 	public static final IPAddress ANY_ADDRESS = new IPAddress("0.0.0.0");
 	public static final IPAddress LOOPBACK_ADDRESS = new IPAddress("127.0.0.1");
 	public static final IPAddress LIMITED_MULTICAST_ADDRESS = new IPAddress("255.255.255.255");
 
 	public static final short ETHERTYPE = 0x800;
-	String name;
 	ProtocolDevice device;
 	boolean isRouter;
 	
@@ -40,9 +39,9 @@ public class IPProtocol implements Protocol, LowerAdapter<EthernetFrame>, UpperP
 	DefaultPacketHandler defaultReciver;
 	List<LowerAdapter<IPPacket>> childProtocols = new ArrayList<>();
 	public IPProtocol(ProtocolDevice device, boolean isRouter) {
+		super(device.getName() + "-IP");
 		this.device = device;
 		this.isRouter = isRouter;
-		this.name = device.getName() + "-IP";
 //		this.arpProtocol = device.getArpProtocol();
 		
         packetSender = new EthernetPacketSender(device,this);
@@ -148,11 +147,6 @@ Wireless LAN adapter WiFi:
 		return isRouter;
 	}
 
-	@Override
-	public String getName() {
-		return name;
-	}
-	
 	@Override
 	public <R> R accept(ProtocolVisitor<R> visitor, EthernetFrame frame) {
 		var extractor = IPPacketExtractor.getInstance();

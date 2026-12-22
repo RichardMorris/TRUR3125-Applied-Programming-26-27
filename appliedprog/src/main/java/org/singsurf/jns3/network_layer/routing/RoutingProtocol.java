@@ -29,8 +29,7 @@ import org.singsurf.jns3.network_layer.PacketSender;
  * Outgoing packets are sent via the {@link EthernetPacketSender} 
  * that uses this protocol to translate the source IP.
  */
-public class RoutingProtocol implements Protocol, LowerAdapter<IPPacket> {
-	String name;
+public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> {
 	RoutingDevice device;
 	
 	NATTable natTable = new NATTable();
@@ -40,7 +39,7 @@ public class RoutingProtocol implements Protocol, LowerAdapter<IPPacket> {
 	RoutingHandler routingHandler;
 		
 	public RoutingProtocol(RoutingDevice device) {
-		this.name = device.getName() + "-NAT";
+		super(device.getName() + "-NAT");
 		this.device = device;
 		routingHandler = new RoutingHandler(this);
 		if(device.getPublicIP() != null) {
@@ -153,11 +152,5 @@ public class RoutingProtocol implements Protocol, LowerAdapter<IPPacket> {
 			append(entry.getValue()).append("\n");
 		}
 		return sb.toString();
-	}
-	
-	@Override
-	public String getName() {
-		return name;
-	}
-	
+	}	
 }

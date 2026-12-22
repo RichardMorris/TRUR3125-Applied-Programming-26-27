@@ -24,10 +24,9 @@ import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.PortAddr;
 import org.singsurf.jns3.transport_layer.tcp.TransmissionControlBlock.State;
 
-public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
+public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
 	public static final byte TCP_PROTOCOL = 0x06;
 
-	String name;
 	public ProtocolDevice device;
 	short windowSize = 2048;
 	int resendingTimeout = 10;
@@ -46,8 +45,8 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	List<Short> usedPrivatePorts = new ArrayList<>();
 		
 	public TCPProtocol(ProtocolDevice device) {
+		super(device.getName() + "-TCP");
 		this.device = device;
-		this.name = device.getName() + "-TCP";
 		socketFactory = new TCPSocketFactory(this);
 		packetHandler = new TCPPacketHandler(this);
 	}
@@ -260,10 +259,6 @@ public class TCPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	@Override
 	public List<LowerSocketAdapter<SocketMessage>> getChildProtocols() {
 		return childProtocols;
-	}
-
-	public String getName() {
-		return name;
 	}
 
 	@Override

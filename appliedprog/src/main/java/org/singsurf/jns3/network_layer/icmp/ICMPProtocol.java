@@ -18,18 +18,17 @@ import org.singsurf.jns3.network_layer.PacketSender;
  *   sending and receiving, 
  * ping requests, and delegation to handlers.
  */
-public class ICMPProtocol implements Protocol, LowerAdapter<IPPacket> {
+public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 	public static final byte IMCP_PROTOCOL = 0x01;
 	
 	ProtocolDevice device;
-	String name;
 	ICMPPacketReceiver icmpPacketReceiver;
 	PingController pingController;
 	PingRequestHandler pingRequestHandler;
 	
 	public ICMPProtocol(ProtocolDevice device) {
+		super(device.getName() + "-ICM");
 		this.device = device;
-		this.name = device.getName() + "-ICM";
 		icmpPacketReceiver = new ICMPPacketReceiver(device.getName());
 		pingController = PingController.newInstance(device);
 		icmpPacketReceiver.addHandler(pingController);
@@ -66,11 +65,6 @@ public class ICMPProtocol implements Protocol, LowerAdapter<IPPacket> {
 		return pingController.getWarnings();
 	}
 	
-	@Override
-	public String getName() {
-		return name;
-	}
-
 	@Override
 	public <R> R accept(ProtocolVisitor<R> visitor, IPPacket frame) {
 		if(! ICMPMessage.isICMPMessage(frame)) return null;

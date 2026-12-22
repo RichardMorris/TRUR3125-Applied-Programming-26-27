@@ -18,8 +18,7 @@ import org.singsurf.jns3.network_layer.IPProtocol;
  * Implements the Address Resolution Protocol (ARP) for resolving IP addresses to MAC addresses.
  * It handles ARP requests and replies, maintains an ARP table, and provides methods for sending ARP requests.
  */
-public class ARPProtocol implements Protocol, LowerAdapter<EthernetFrame> {
-	String name;
+public class ARPProtocol extends Protocol implements LowerAdapter<EthernetFrame> {
 	ProtocolDevice device;
 	boolean isRouter;
 	ARPController arpController;
@@ -30,7 +29,7 @@ public class ARPProtocol implements Protocol, LowerAdapter<EthernetFrame> {
 	public static short ARP_ETHER_TYPE = 0x0806;
 
 	public ARPProtocol(ProtocolDevice device, boolean isRouter) {
-		name = device.getName() + "-ARP";
+		super(device.getName() + "-ARP");
 		this.device = device;
 		this.arpController = new ARPController(this);
 		this.isRouter = isRouter;
@@ -93,11 +92,6 @@ public class ARPProtocol implements Protocol, LowerAdapter<EthernetFrame> {
 		arpController.remove(ciaddr);		
 	}
 	
-	@Override
-	public String getName() {
-		return name;
-	}
-
 	@Override
 	public <R> R accept(ProtocolVisitor<R> visitor, EthernetFrame frame) {
 		if(frame.getEtherType() != ARPProtocol.ARP_ETHER_TYPE) return null;

@@ -3,7 +3,6 @@ package org.singsurf.jns3.data_link_layer.arp;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameHandler;
 import org.singsurf.jns3.data_link_layer.FrameSender;
@@ -20,20 +19,14 @@ import org.singsurf.jns3.network_layer.IPAddress;
  * For each device hold a table of IP to MAC address mappings and vice versa.
  */
 public class ARPController implements FrameHandler {
-	String name;
     Map<IPAddress, MACAddress> arpTable = new HashMap<>();
     AddressableDevice device;
     FrameSender sender;
-
-    public ARPController(AddressableDevice device, FrameSender sender) {
-		this.device = device;
-		this.name = device.getName() + "-ARPController";
-		this.sender = sender;
-	}
+    ARPProtocol arpProtocol;
     
     ARPController(ARPProtocol prot) {
 		this.device = prot.device;
-		this.name = prot.name;	
+		this.arpProtocol = prot;
 	}
 
 	private boolean handleFrame(EthernetFrame frame) {
@@ -43,7 +36,7 @@ public class ARPController implements FrameHandler {
             || frame.getDestination().equals(device.getMACAddress())) {
 
                 var arpMessage = ARPMessage.fromFrame(frame);
-                Jns3Logger.logRec(name, "Received ARP frame from "
+                arpProtocol.logRec("Received ARP frame from "
                 	+ arpMessage.getSenderIp() 
                 	+ " (" + arpMessage.getSenderMac() + ")");
                 // Update ARP tables
@@ -58,11 +51,11 @@ public class ARPController implements FrameHandler {
                         arpMessage.getSenderMac(), 
                         arpMessage.getSenderIp());
                     var replyFrame = new EthernetFrame(arpMessage.getSenderMac(), device.getMACAddress(), ARPProtocol.ARP_ETHER_TYPE, reply.getBytes());
-                Jns3Logger.logSend(name, "Sent ARP reply frame");
+                    arpProtocol.logSend("Sent ARP reply frame");
                     sender.send(replyFrame);
                 }
         } else {
-            Jns3Logger.logInfo(name, "Received ARP frame not for this device");
+        	arpProtocol.logInfo("Received ARP frame not for this device");
         }
         return true;
     }
@@ -77,7 +70,7 @@ public class ARPController implements FrameHandler {
         
         var garpFrame = new EthernetFrame(MACAddress.BROADCAST_MAC, device.getMACAddress(), ARPProtocol.ARP_ETHER_TYPE, garpMessage.getBytes());
         
-        Jns3Logger.logSend(name, "Sent GARP request frame");
+        arpProtocol.logSend("Sent GARP request frame");
         sender.send(garpFrame);
     }
 
@@ -93,7 +86,7 @@ public class ARPController implements FrameHandler {
             MACAddress.ZERO_MAC,
             ip);
         var requestFrame = new EthernetFrame(MACAddress.BROADCAST_MAC, device.getMACAddress(), ARPProtocol.ARP_ETHER_TYPE, request.getBytes());
-        Jns3Logger.logSend(name, "Sent ARP Probe request frame");
+        arpProtocol.logSend("Sent ARP Probe request frame");
         sender.send(requestFrame);
     }
 

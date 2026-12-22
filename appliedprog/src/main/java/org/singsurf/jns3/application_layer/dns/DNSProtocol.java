@@ -29,7 +29,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
  * Protocol for handling DNS messages over UDP. 
  * This class can act as a client, server, resolver, or name server depending on its type.	
  */
-public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, ProtocolReceiver<UDPDatagram>, GlobalWallClock.TickListener {
+public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatagram>, ProtocolReceiver<UDPDatagram>, GlobalWallClock.TickListener {
 	public static final short DNS_PORT = 53;
 	/**
 	 * Type of DNS server or client.
@@ -39,7 +39,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	}
 
 	Type type;
-	String name;
 	ProtocolDevice device;
 
 	IPAddress rootNameServer;
@@ -71,9 +70,9 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 	UDPSocketFactory factory;
 	
 	public DNSProtocol(ProtocolDevice device, Type type) {
+		super(device.getName() + "-DNS");
 		this.device = device;
 		this.type = type;
-		this.name = device.getName() + "-DNS";
 		zoneTable = new ZoneTable(device, name);
 		if(type == Type.CLIENT) {
 			GlobalWallClock.getInstance().addTickListener(this);
@@ -454,11 +453,6 @@ public class DNSProtocol implements LowerSocketAdapter<UDPDatagram>, Protocol, P
 		}
 		var dnsMessage = DNSMessage.fromBytes(device,container.getContents());
 		return visitor.visit(this, dnsMessage);
-	}
-
-	@Override
-	public String getName() {
-		return name;
 	}
 
 	public void setPageLoader(FileLoader pageLoader) {

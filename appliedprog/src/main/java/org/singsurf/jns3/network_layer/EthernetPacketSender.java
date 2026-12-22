@@ -73,7 +73,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 			
 			var srcMac = device.getArpProtocol().lookup(srcIP);
 			if(srcMac == null) {
-				Jns3Logger.logError(ipProtocol.name, "No ARP entry for source IP " + srcIP + ". Cannot send packet.");
+				ipProtocol.logError("No ARP entry for source IP " + srcIP + ". Cannot send packet.");
 				return;
 			}
 			if(destMac == null) {
@@ -93,7 +93,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 				if(publicIP != null) {
 					packet.setSourceIP(publicIP);
 				} else {
-					Jns3Logger.logError(ipProtocol.name, "No public IP found for source IP " + srcIP + ". Cannot send packet.");
+					ipProtocol.logError("No public IP found for source IP " + srcIP + ". Cannot send packet.");
 					return;
 				}
 			} else {
@@ -101,7 +101,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 				destMac = device.getArpProtocol().lookup(gate);
 			}
 			if(destMac == null) {
-				Jns3Logger.logError(ipProtocol.name, "No IP entry for destination IP " + destIP + ". Cannot send packet.");
+				ipProtocol.logError( "No IP entry for destination IP " + destIP + ". Cannot send packet.");
 				return;
 			}
 			sendPacket(packet, srcMac, destMac);
@@ -133,7 +133,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 				return;
 			}
 			if(srcMac == null) {
-				Jns3Logger.logError(ipProtocol.name, "No ARP entry for source IP " + srcIP + ". Cannot send packet.");
+				ipProtocol.logError( "No ARP entry for source IP " + srcIP + ". Cannot send packet.");
 				return;
 			}
 			sendPacket(packet, srcMac, destMac);
@@ -152,12 +152,12 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 			queue.requested = true;
 		}
 		packetQueue.put(destIP, new TaggedQueue(queue.queue(), true));
-		Jns3Logger.logInfo(ipProtocol.name, "No ARP entry for " + destIP + ". Packet queud.");
+		ipProtocol.logInfo("No ARP entry for " + destIP + ". Packet queud.");
 	}
 
 	private void sendPacket(IPPacket packet, MACAddress srcMac, MACAddress destMac) {
 		if(LOG_MESSAGES) {
-			Jns3Logger.logSend(ipProtocol.name, srcMac.toString() +" -> " 
+			ipProtocol.logSend(srcMac.toString() +" -> " 
 					+ destMac.toString() + " " + packet.toShortString());
 		}
 		if(!vc.check(packet, ValidityChecker.Level.NETWORK)) {
@@ -170,7 +170,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 					IPProtocol.ETHERTYPE,
 					p.getBytes());
 			if(!IPPacketExtractor.getInstance().isExtractable(frame)) {
-				Jns3Logger.logError(ipProtocol.name, "Frame is not extractable as IP packet. Frame: " + frame);
+				ipProtocol.logError( "Frame is not extractable as IP packet. Frame: " + frame);
 			}
 			if(!vc.check(frame, ValidityChecker.Level.NETWORK)) {
 				Jns3Logger.logError(device.getName(), "VC failed fragmented package");
@@ -193,7 +193,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 					send(packet);
 				}
 				toRemove.add(destIp);
-				Jns3Logger.logInfo(ipProtocol.name, "Sent "+size+" queued packets to " + destIp + " after ARP resolution.");
+				ipProtocol.logInfo("Sent "+size+" queued packets to " + destIp + " after ARP resolution.");
 			}
 		}
 		for(var ip: toRemove) {

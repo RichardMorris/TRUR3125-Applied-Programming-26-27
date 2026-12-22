@@ -25,7 +25,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
  * and a controller for handling incoming UDP packets
  * directed them to the appropriate socket.
  */
-public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocketPort<UDPDatagram> {
+public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, UpperSocketPort<UDPDatagram> {
 	public static final byte UDP_PROTOCOL = 0x11;
 
 	UDPController udpController;
@@ -37,8 +37,8 @@ public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 	List<Short> usedPrivatePorts = new ArrayList<>();
 
 	public UDPProtocol(ProtocolDevice device) {
+		super(device.getName() + "-UDP");
 		this.device = device;
-		this.name = device.getName() + "-UDP";
 		udpController = new UDPController(device);
 		socketFactory = new UDPSocketFactory(this);
 	}
@@ -59,11 +59,6 @@ public class UDPProtocol implements Protocol, LowerAdapter<IPPacket>, UpperSocke
 		childProtocols.add(adapter);
 	}
 	
-	@Override
-	public String getName() {
-		return name;
-	}
-
 	@Override
 	public <R> R accept(ProtocolVisitor<R> visitor, IPPacket packet) {
 		if(packet.getProtocol() != UDPProtocol.UDP_PROTOCOL) return null;

@@ -6,6 +6,7 @@ import org.singsurf.jns3.data_link_layer.FrameSender;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.data_link_layer.arp.ARPController;
 import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
+import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPPacketExtractor;
@@ -75,9 +76,12 @@ public class PassthroughRouter extends MultiPortDevice implements AddressableDev
 		this.ipAddress = address;
 	    fSender = new FSender();
 	    pSender = new PSender();
-	    var addr1 = AddressableDevice.createAddressableDevice(name, macAddress, address);
-		arpController = new ARPController(addr1, fSender);
-		pingreq = new PingRequestHandler(addr1, pSender);
+	    var pc = DeviceFactory.getInstance().createPC(name, address, macAddress);
+	    var arpProtocol = new ARPProtocol(pc, false);
+	    arpProtocol.setOutboundSender(fSender);
+//	    var addr1 = AddressableDevice.createAddressableDevice(name, macAddress, address);
+		arpController = arpProtocol.getArpController();
+		pingreq = new PingRequestHandler(pc, pSender);
 
 	}
 

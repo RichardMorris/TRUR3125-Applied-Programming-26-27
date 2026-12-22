@@ -1,6 +1,5 @@
 package org.singsurf.jns3.network_layer;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameHandler;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
@@ -35,7 +34,7 @@ public class IPFrameHandler implements FrameHandler {
 		var packet = IPPacketExtractor.getInstance().extract(frame);
 		if(logMessages) {
 			if(logMessages) {
-				Jns3Logger.logRec(ipProtocol.name, 
+				ipProtocol.logRec( 
 						frame.getSource().toString() +" -> " 
 						+ frame.getDestination().toString() + " " + packet.toShortString());
 			}

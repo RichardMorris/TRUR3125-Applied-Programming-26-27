@@ -10,7 +10,7 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
  * It provides a number of {@link PhysicalEndPoint} objects, one for each port on the device,
  * and directs traffic through the {@link LowerPhysicalAdapter}.
  */
-public class PhysicalProtocol implements Protocol, UpperPhysicalPort {
+public class PhysicalProtocol extends Protocol implements UpperPhysicalPort {
 	ProtocolDevice device;
 	String name;
 	int numPorts;
@@ -18,9 +18,8 @@ public class PhysicalProtocol implements Protocol, UpperPhysicalPort {
 	BlockingEndPoint[] endPoints;
 
 	public PhysicalProtocol(ProtocolDevice device) {
-		super();
+		super(device.getName() + "-PHY");
 		this.device = device;
-		this.name = device.getName() + "-PHY";
 		this.numPorts = device.getNumPorts();
         this.endPoints = new BlockingEndPoint[numPorts];
         for(int i=0; i<numPorts; i++) {
@@ -47,11 +46,4 @@ public class PhysicalProtocol implements Protocol, UpperPhysicalPort {
 	public PhysicalEndPoint getEndPoint(int i) {
 		return endPoints[i];
 	}
-
-	@Override
-	public String getName() {
-		return name;
-	}
-
-
 }

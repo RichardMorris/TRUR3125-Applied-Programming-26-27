@@ -15,15 +15,24 @@ public class Jns3Logger {
 	 */
 	public enum LogLevel {
         /** Error messages, should not occur */
-        ERROR,
+        ERROR(0),
         /** Warning messages, host unreachable etc. */
-        WARN, 
+        WARN(1), 
 		/** Receive messages */
-        RECEIVED,
+        RECEIVED(2),
         /** Sent messages */
-        SENT,
+        SENT(3),
+        /** Sent and received messages */
+        SEND_REC(4),
         /** Informational messages */
-        INFO
+        INFO(5);
+		final int level;
+        LogLevel(int level) {
+			this.level = level;
+		}
+        public int level() {
+        	return level;
+        }
     }
 	
 	/**
