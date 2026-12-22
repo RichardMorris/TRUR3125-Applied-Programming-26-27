@@ -316,7 +316,7 @@ class TestDNSwithInternet {
 		var response = dnsProtocol.responses.get(0);
 		assertEquals((byte) 0x03, response.getResponseCode());
 		
-		var responses = dnsProtocol.getResponsesFor(DomainName.fromString(pc1, domainStr));
+		var responses = dnsProtocol.getResponsesFor(DomainName.fromString(dnsProtocol, domainStr));
 		assertEquals(1, responses.size());
 	}
 
@@ -416,7 +416,7 @@ class TestDNSwithInternet {
 
 		System.out.println("Sending an http request");
 		http1.requestPage("http://en.wikipedia.org/wiki/Domain_Name_System");
-		var domain = DomainName.fromString(pc1,"en.wikipedia.org");
+		var domain = DomainName.fromString(dnsProtocol,"en.wikipedia.org");
 		assertEquals(domain, helper.getRequestDomain(http1));
 		assertEquals("wiki/Domain_Name_System", helper.getRequestPage(http1));
 		Jns3Logger.println();

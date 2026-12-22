@@ -5,8 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.hardware.ProtocolDevice;
+import org.singsurf.jns3.generic_protocol.Protocol;
 
 /**
  * Represents a domain name in the DNS system.
@@ -138,20 +137,20 @@ public class DomainName {
 		return Objects.equals(name, other.name);
 	}
 	
-	public static DomainName fromString(ProtocolDevice device,String name) {
+	public static DomainName fromString(Protocol prot,String name) {
 		if (name == null ) {
-			Jns3Logger.logError(device.getName(), "Domain name is null");
+			prot.logError("Domain name is null");
 			return null;
 		}
 		if (name.isEmpty()) {
 			return emptyName();
 		}
 		if (!pattern.matcher(name).matches()) {
-			Jns3Logger.logError(device.getName(), "Domain name is invalid: " + name);
+			prot.logError("Domain name is invalid: " + name);
 			return null;
 		}
 		if (name.length() > 253) {
-			Jns3Logger.logError(device.getName(), "Domain name is too long: " + name);
+			prot.logError("Domain name is too long: " + name);
 			return null;
 		}
 		return new DomainName(name.toLowerCase());
@@ -165,17 +164,17 @@ public class DomainName {
 	 * @param offset The starting index in the byte array.
 	 * @return A DomainName object, or null if the input is invalid.
 	 */
-	static DomainName fromBytes(ProtocolDevice device, byte[] bytes, int offset) {
+	static DomainName fromBytes(Protocol prot, byte[] bytes, int offset) {
 		if (bytes == null || bytes.length == 0) {
-			Jns3Logger.logError(device.getName(), "Domain name bytes are null or empty");
+			prot.logError("Domain name bytes are null or empty");
 			return null;
 		}
 		if (offset < 0 || offset >= bytes.length) {
-			Jns3Logger.logError(device.getName(), "Offset is out of bounds");
+			prot.logError("Offset is out of bounds");
 			return null;
 		}
 		if(bytes.length - offset < 1) {
-			Jns3Logger.logError(device.getName(), "Not enough bytes to read domain name");
+			prot.logError("Not enough bytes to read domain name");
 			return null;
 		}
 		StringBuilder nameBuilder = new StringBuilder();
@@ -186,7 +185,7 @@ public class DomainName {
 				break; // end of domain name
 			}
 			if (index + length > bytes.length) {
-				Jns3Logger.logError(device.getName(), "Domain name bytes are invalid");
+				prot.logError("Domain name bytes are invalid");
 				return null;
 			}
 			if (nameBuilder.length() > 0) {
@@ -195,7 +194,7 @@ public class DomainName {
 			nameBuilder.append(new String(bytes, index, length));
 			index += length;
 		}
-		return fromString(device, nameBuilder.toString());
+		return fromString(prot, nameBuilder.toString());
 	}
 	
 	/**
@@ -216,13 +215,13 @@ public class DomainName {
 	 * @param string
 	 * @return
 	 */
-	static DomainName fromDotString(ProtocolDevice dev, String string) {
+	static DomainName fromDotString(Protocol dev, String string) {
 		if(string == null || string.isEmpty()) {
-			Jns3Logger.logError(dev.getName(), "Domain name is null or empty");
+			dev.logError("Domain name is null or empty");
 			return null;
 		}
 		if(!string.endsWith(".")) {
-			Jns3Logger.logError(dev.getName(), "Domain name does not end with a dot: " + string);
+			dev.logError("Domain name does not end with a dot: " + string);
 			return null;
 		}
 		string = string.substring(0, string.length() - 1);

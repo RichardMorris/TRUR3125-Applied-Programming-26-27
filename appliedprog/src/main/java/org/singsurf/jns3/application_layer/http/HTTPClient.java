@@ -204,9 +204,10 @@ public class HTTPClient implements LowerSocketAdapter<SocketMessage>, TickListen
 		if(matcher.matches()) {
 			var name = matcher.group(1);
 			var page = matcher.group(2);
-			this.requestDomain = DomainName.fromString(device,name);
+			var dnsProtocol = device.getDNSProtocol();
+			this.requestDomain = DomainName.fromString(dnsProtocol,name);
 			this.requestPage = page;
-			device.getDNSProtocol().lookupIpByName(name);
+			dnsProtocol.lookupIpByName(name);
 		} else {
 			Jns3Logger.logError(name, "No match for "+ url);
 		}

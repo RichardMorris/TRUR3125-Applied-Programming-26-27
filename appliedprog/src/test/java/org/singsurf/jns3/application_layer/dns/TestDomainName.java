@@ -14,15 +14,16 @@ import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 
 class TestDomainName {
-	PC pc = DeviceFactory.getInstance().createPC("PC1");
-	
+	DNSProtocol dnsProtocol;
 	@BeforeEach
 	void setUp() throws Exception {
+		PC pc = DeviceFactory.getInstance().createPC("PC1");
+		dnsProtocol = pc.getDNSProtocol();
 	}
 
 	@Test
 	void test_en_wikipedia_org() {
-		DomainName domainName = DomainName.fromString(pc, "en.wikipedia.org");
+		DomainName domainName = DomainName.fromString(dnsProtocol, "en.wikipedia.org");
 		assertNotNull(domainName);
 		assertEquals(3, domainName.getLabels().size());
 		assertEquals("en", domainName.getLabels().get(0).toString());
@@ -40,7 +41,7 @@ class TestDomainName {
 
 	@Test
 	void test_a_dot_b() {
-		DomainName domainName = DomainName.fromString(pc, "a.b");
+		DomainName domainName = DomainName.fromString(dnsProtocol, "a.b");
 		assertNotNull(domainName);
 		assertEquals(2, domainName.getLabels().size());
 		assertEquals("a", domainName.getLabels().get(0).toString());
@@ -56,7 +57,7 @@ class TestDomainName {
 
 	@Test
 	void test_A_dot_B_is_lowercase() {
-		DomainName domainName = DomainName.fromString(pc, "A.B");
+		DomainName domainName = DomainName.fromString(dnsProtocol, "A.B");
 		assertNotNull(domainName);
 		assertEquals(2, domainName.getLabels().size());
 		assertEquals("a", domainName.getLabels().get(0).toString());
@@ -72,7 +73,7 @@ class TestDomainName {
 
 	@Test
 	void test_ab() {
-		DomainName domainName = DomainName.fromString(pc, "ab");
+		DomainName domainName = DomainName.fromString(dnsProtocol, "ab");
 		assertNotNull(domainName);
 		assertEquals(1, domainName.getLabels().size());
 		assertEquals("ab", domainName.getLabels().get(0).toString());
@@ -87,7 +88,7 @@ class TestDomainName {
 
 	@Test
 	void test_numeric() {
-		DomainName domainName = DomainName.fromString(pc, "en.wiki-0123.org");
+		DomainName domainName = DomainName.fromString(dnsProtocol, "en.wiki-0123.org");
 		assertNotNull(domainName);
 		assertEquals(3, domainName.getLabels().size());
 		assertEquals("en", domainName.getLabels().get(0).toString());
@@ -101,56 +102,56 @@ class TestDomainName {
 	@Test
 	void test_invalid_domain_name() {
 		Jns3Logger.clearLog();
-		DomainName domainName = DomainName.fromString(pc, null);
+		DomainName domainName = DomainName.fromString(dnsProtocol, null);
 		assertNull(domainName);
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
 				
 		Jns3Logger.clearLog();
-		domainName = DomainName.fromString(pc, "invalid_domain_name");
+		domainName = DomainName.fromString(dnsProtocol, "invalid_domain_name");
 		assertNull(domainName);
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
 
 		Jns3Logger.clearLog();
-		domainName = DomainName.fromString(pc, "invalid-.com");
+		domainName = DomainName.fromString(dnsProtocol, "invalid-.com");
 		assertNull(domainName);
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
 
 		Jns3Logger.clearLog();
-		domainName = DomainName.fromString(pc, "0invalid.com");
+		domainName = DomainName.fromString(dnsProtocol, "0invalid.com");
 		assertNull(domainName);
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
 
 		Jns3Logger.clearLog();
-		domainName = DomainName.fromString(pc, "-invalid.com");
+		domainName = DomainName.fromString(dnsProtocol, "-invalid.com");
 		assertNull(domainName);
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
 
 		Jns3Logger.clearLog();
-		domainName = DomainName.fromString(pc, ".invalid.com");
+		domainName = DomainName.fromString(dnsProtocol, ".invalid.com");
 		assertNull(domainName);
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
 
 		Jns3Logger.clearLog();
-		domainName = DomainName.fromString(pc, "invalid.com.");
+		domainName = DomainName.fromString(dnsProtocol, "invalid.com.");
 		assertNull(domainName);
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
 
 		Jns3Logger.clearLog();
-		domainName = DomainName.fromString(pc, "invalid..com");
+		domainName = DomainName.fromString(dnsProtocol, "invalid..com");
 		assertNull(domainName);
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
@@ -168,10 +169,10 @@ class TestDomainName {
 			longLabel.append(i);
 		}
 		longLabel.append('0'); // 63 characters
-		domainName = DomainName.fromString(pc, longLabel.toString() + ".com");
+		domainName = DomainName.fromString(dnsProtocol, longLabel.toString() + ".com");
 		assertNotNull(domainName);
 		longLabel.append('1'); // 64 characters, which is invalid
-		domainName = DomainName.fromString(pc, longLabel.toString() + ".com");
+		domainName = DomainName.fromString(dnsProtocol, longLabel.toString() + ".com");
 		Jns3Logger.println();
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
@@ -186,7 +187,7 @@ class TestDomainName {
 				longDomain.append(c);
 			}
 		}
-		domainName = DomainName.fromString(pc, longDomain.toString());
+		domainName = DomainName.fromString(dnsProtocol, longDomain.toString());
 		assertNull(domainName);
 		assertEquals(1, Jns3Logger.size());
 		assertFalse(Jns3Logger.isErrorFree());
@@ -197,10 +198,10 @@ class TestDomainName {
 	@Test
 	void test_match_tail() {
 		var root = DomainName.emptyName();
-		var org = DomainName.fromString(pc, "org");
-		var com = DomainName.fromString(pc, "com");
-		var wiki_org = DomainName.fromString(pc, "wikipedia.org");
-		var en_wiki_org = DomainName.fromString(pc, "en.wikipedia.org");
+		var org = DomainName.fromString(dnsProtocol, "org");
+		var com = DomainName.fromString(dnsProtocol, "com");
+		var wiki_org = DomainName.fromString(dnsProtocol, "wikipedia.org");
+		var en_wiki_org = DomainName.fromString(dnsProtocol, "en.wikipedia.org");
 		
 		assertTrue(root.matchTail(root));
 		assertTrue(root.matchTail(org));
@@ -230,7 +231,7 @@ class TestDomainName {
 	@Test
 	void parseEmpty() {
 		Jns3Logger.clearLog();
-		var domainName = DomainName.fromString(pc, "");
+		var domainName = DomainName.fromString(dnsProtocol, "");
 		assertNotNull(domainName);
 		assertEquals(0,domainName.numLabels());
 		assertTrue(Jns3Logger.isErrorFree());
@@ -238,7 +239,7 @@ class TestDomainName {
 	
 	@Test
 	void parseDottedName() {
-		var domainName = DomainName.fromDotString(pc, "en.wikipedia.org.");
+		var domainName = DomainName.fromDotString(dnsProtocol, "en.wikipedia.org.");
 		assertNotNull(domainName);
 		assertEquals("en.wikipedia.org", domainName.toString());
 		assertEquals(3, domainName.numLabels());
@@ -246,7 +247,7 @@ class TestDomainName {
 	
 	@Test
 	void parseSingleDotName() {
-		var empty = DomainName.fromDotString(pc, ".");
+		var empty = DomainName.fromDotString(dnsProtocol, ".");
 		assertNotNull(empty);
 		assertEquals(0, empty.numLabels());
 		assertEquals("<Root>", empty.toString());
@@ -254,7 +255,7 @@ class TestDomainName {
 
 	@Test
 	void parseEmailName() {
-		var domainName = DomainName.fromDotString(pc, "hostmaster.wikimedia.org.");
+		var domainName = DomainName.fromDotString(dnsProtocol, "hostmaster.wikimedia.org.");
 		assertNotNull(domainName);
 		assertEquals("hostmaster@wikimedia.org", domainName.asEmail());
 	}

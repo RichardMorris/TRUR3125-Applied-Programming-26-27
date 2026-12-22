@@ -18,7 +18,7 @@ class TestJns3Utils {
 		var helper = new DNSVisibilityHelper();
 		String domainStr = "en.wikipedia.org";
 		PC pc = DeviceFactory.getInstance().createPC("PC1");
-		query = helper.createQuery(pc,DNSMessage.TYPE_A, domainStr);
+		query = helper.createQuery(pc.getDNSProtocol(),DNSMessage.TYPE_A, domainStr);
 	}
 
 	@Test

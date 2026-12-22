@@ -8,21 +8,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.singsurf.jns3.FileLoader;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Question;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.Response;
 import org.singsurf.jns3.application_layer.dns.DNSMessage.ResponseSOA;
-import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 
 /**
  * Represents a DNS zone table, which contains DNS records for a specific domain.
  */
 class ZoneTable {
-	public static boolean LOG_MESSAGES = false;
-	
-	ProtocolDevice device;
-	String name;
+	DNSProtocol dnsProtocol;
 
 	/**
 	 * Names of name servers for which this zone is an authority.
@@ -35,10 +30,8 @@ class ZoneTable {
 
 	FileLoader pageLoader;
 
-	ZoneTable(ProtocolDevice device, String name) {
-		super();
-		this.device = device;
-		this.name = name;
+	ZoneTable(DNSProtocol prot) {
+		this.dnsProtocol = prot;
 	}
 	
 	/**
@@ -51,8 +44,6 @@ class ZoneTable {
 			String line;
 			while((line = in.readLine()) != null) {
 				line = line.trim();
-				if(LOG_MESSAGES)
-					System.out.println("Parsing line [" + line+"]");
 				if(line.isEmpty() ) {
 					continue; // Skip empty lines and comments
 				}
@@ -60,74 +51,70 @@ class ZoneTable {
 				
 				if(line.startsWith("$ORIGIN")) {
 					if(parts.length < 2) {
-						Jns3Logger.logError(name, "Invalid $ORIGIN directive: " + line);
+						dnsProtocol.logError("Invalid $ORIGIN directive: " + line);
 						return;
 					}
-					var origin = DomainName.fromDotString(device, parts[1]);
+					var origin = DomainName.fromDotString(dnsProtocol, parts[1]);
 					origins.add(origin);
-					if(LOG_MESSAGES)
-						Jns3Logger.logInfo(name, "Set origin to: " + origin);
+					dnsProtocol.logInfo("Set origin to: " + origin);
 					continue;
 				}
 				if(parts.length < 3) {
-					Jns3Logger.logError(name, "Invalid zone file entry: " + line);
+					dnsProtocol.logError("Invalid zone file entry: " + line);
 					return;
 				}
-				var dname = DomainName.fromDotString(device, parts[0]);
+				var dname = DomainName.fromDotString(dnsProtocol, parts[0]);
 				int ttl;
 				try {
 					ttl = Integer.valueOf(parts[1]);
 				} catch (NumberFormatException e) {
-					Jns3Logger.logError(name, "Invalid TTL value in zone file entry: [" + parts[1]+"]");
+					dnsProtocol.logError("Invalid TTL value in zone file entry: [" + parts[1]+"]");
 					return;
 				}
 				var cls = parts[2];
 				if(!cls.equalsIgnoreCase("IN")) {
-					Jns3Logger.logError(name, "Unsupported class in zone file entry: " + line);
+					dnsProtocol.logError("Unsupported class in zone file entry: " + line);
 					return;
 				}
 				switch(parts[3].toUpperCase()) {
 				case "A":
 						if(parts.length < 5) {
-							Jns3Logger.logError(name, "Invalid A record in zone file entry: " + line);
+							dnsProtocol.logError("Invalid A record in zone file entry: " + line);
 							return;
 						}
 						var ip = new IPAddress(parts[4]);
 						var arec = new DNSMessage.ResponseIP(dname, ip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, ttl);
 						zoneEntries.add(arec);
-						if(LOG_MESSAGES)
-							Jns3Logger.logInfo(name, "Loaded A record: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
+						dnsProtocol.logInfo("Loaded A record: " + dname + " -> " + ip + " (TTL: " + ttl + ")");
 						break;
 				case "NS":
 						if(parts.length < 5) {
-							Jns3Logger.logError(name, "Invalid NS record in zone file entry: " + line);
+							dnsProtocol.logError("Invalid NS record in zone file entry: " + line);
 							return;
 						}
-						var ns = DomainName.fromDotString(device, parts[4]);
+						var ns = DomainName.fromDotString(dnsProtocol, parts[4]);
 						var nrec = new DNSMessage.ResponseName(dname, ns, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, ttl);
 						zoneEntries.add(nrec);
-						if(LOG_MESSAGES)
-							Jns3Logger.logInfo(name, "Loaded NS record: " + dname + " -> " + ns );
+						dnsProtocol.logInfo("Loaded NS record: " + dname + " -> " + ns );
 						break;
 				case "CNAME":
 					if(parts.length < 5) {
-						Jns3Logger.logError(name, "Invalid CNAME record in zone file entry: " + line);
+						dnsProtocol.logError("Invalid CNAME record in zone file entry: " + line);
 						return;
 					}
-					var cname = DomainName.fromDotString(device, parts[4]);
+					var cname = DomainName.fromDotString(dnsProtocol, parts[4]);
 					var crec = new DNSMessage.ResponseName(dname, cname, DNSMessage.TYPE_CNAME, DNSMessage.CLASS_IN, ttl);
 					zoneEntries.add(crec);
-					if(LOG_MESSAGES)
-						Jns3Logger.logInfo(name, "Loaded CNAME record: " + dname + " -> " + cname );
+					dnsProtocol.logInfo("Loaded CNAME record: " + dname + " -> " + cname );
 					break;
 				case "SOA":
 					// . 86400  IN  SOA a.root-servers.net. nstld.verisign-grs.com. 2026120902  1800   900 604800 86400
 					if(parts.length < 11) {
-						Jns3Logger.logError(name, "Invalid SOA record in zone file entry: " + line);
+						dnsProtocol.logError("Invalid SOA record in zone file entry: " + line);
 						return;
 					}
-					var soans = DomainName.fromDotString(device, parts[4]);
-					var email = DomainName.fromDotString(device, parts[5]);
+					var soans = DomainName.fromDotString(dnsProtocol, parts[4]);
+					var email = DomainName.fromDotString(dnsProtocol, parts[5]);
 					int serial = Integer.valueOf(parts[6]);
 					int refresh = Integer.valueOf(parts[7]);
 					int retry = Integer.valueOf(parts[8]);
@@ -135,16 +122,15 @@ class ZoneTable {
 					int minttl = Integer.valueOf(parts[10]);
 					var soaRec = new DNSMessage.ResponseSOA(dname, ttl, soans, email, serial, refresh, retry, expire, minttl);
 					zoneEntries.add(soaRec);
-					if(LOG_MESSAGES)
-						Jns3Logger.logInfo(name, line);
+					dnsProtocol.logInfo(line);
 					break;
 					default:
-						Jns3Logger.logError(name, "Unsupported record type in zone file entry: " + line);
+						dnsProtocol.logError("Unsupported record type in zone file entry: " + line);
 						return;
 				}
 			}
 		} catch (IOException e) {
-			Jns3Logger.logError(name, "Error reading zone file: " + e.getMessage());
+			dnsProtocol.logError("Error reading zone file: " + e.getMessage());
 		}
 	}
 	
@@ -156,17 +142,17 @@ class ZoneTable {
 	 */
 	DNSMessage buildResponse(DNSMessage qmsg) {
 		if(qmsg.getQuestions().size() != 1) {
-			Jns3Logger.logError(name, "Only single question queries are supported."+qmsg.toString());
+			dnsProtocol.logError("Only single question queries are supported."+qmsg.toString());
 			return buildErrorResponse(qmsg.getId(), qmsg.getQuestions().getFirst(), DNSMessage.RCODE_NOT_IMP);
 		}
 		var question = qmsg.getQuestions().get(0);
 		var responses = getResponses(question);
 		if(responses.isEmpty()) {
-			Jns3Logger.logWarn(name, "No responses found for " + question.name());
+			dnsProtocol.logWarn("No responses found for " + question.name());
 			return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NO_SUCH_ENTRY);
 		}
 		if(responses.size() != 1) {
-			Jns3Logger.logError(name, "Expected 1 A record for " + question.name() + ", but found " + responses.size());
+			dnsProtocol.logError("Expected 1 A record for " + question.name() + ", but found " + responses.size());
 			return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 		}
 		var rsp = responses.get(0);
@@ -175,21 +161,20 @@ class ZoneTable {
 		case DNSMessage.TYPE_A: {
 			var flags = (short) 0x8400; // standard query response, authorative no error
 
-			var msg = DNSMessage.createAResponse(device, qmsg.getId(), flags, question, rsp);
-			if(LOG_MESSAGES)
-				Jns3Logger.logInfo(name, "Building A response for " + question.name());
+			var msg = DNSMessage.createAResponse(dnsProtocol, qmsg.getId(), flags, question, rsp);
+			dnsProtocol.logInfo("Building A response for " + question.name());
 			return msg;
 			}
 		case DNSMessage.TYPE_NS: {
 			var q2 = new Question(rsp.rname(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
 			var resp2 = getResponses(q2);
 			if(resp2.size() != 1) {
-				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				dnsProtocol.logError("Failed to build A response for NS record: " + question.name());
 				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 			}
 			var r2 = resp2.get(0);
 			var authorative = origins.contains(rsp.name());
-			var msg = DNSMessage.createNSResponse(device, qmsg.getId(), 
+			var msg = DNSMessage.createNSResponse(dnsProtocol, qmsg.getId(), 
 					question, rsp, r2, authorative);
 			return msg;
 		}
@@ -197,14 +182,13 @@ class ZoneTable {
 			var q2 = new Question(rsp.rname(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
 			var resp2 = getResponses(q2);
 			if(resp2.size() != 1) {
-				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				dnsProtocol.logError("Failed to build A response for NS record: " + question.name());
 				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 			}
 			var r2 = resp2.get(0);
-			var msg = DNSMessage.createCnameResponse(device, qmsg.getId(),
+			var msg = DNSMessage.createCnameResponse(dnsProtocol, qmsg.getId(),
 					question, rsp, r2);
-			if(LOG_MESSAGES)
-				Jns3Logger.logInfo(name, "Building CNAME response for " + question.name());
+			dnsProtocol.logInfo("Building CNAME response for " + question.name());
 			return msg;
 			}
 		case DNSMessage.TYPE_SOA: {
@@ -212,7 +196,7 @@ class ZoneTable {
 			var q2 = new Question(soa.name(), DNSMessage.TYPE_NS, DNSMessage.CLASS_IN);
 			var resp2 = getResponses(q2);
 			if(resp2.size() != 1) {
-				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				dnsProtocol.logError("Failed to build A response for NS record: " + question.name());
 				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 			}
 			var r2 = resp2.get(0);
@@ -220,22 +204,22 @@ class ZoneTable {
 			var q3 = new Question(soa.ns(), DNSMessage.TYPE_A, DNSMessage.CLASS_IN);
 			var resp3 = getResponses(q3);
 			if(resp3.size() != 1) {
-				Jns3Logger.logError(name, "Failed to build A response for NS record: " + question.name());
+				dnsProtocol.logError("Failed to build A response for NS record: " + question.name());
 				return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 			}
 			var r3 = resp3.get(0);
 
-			var msg = DNSMessage.createSOAResponse(device, qmsg.getId(), question, soa, r2, r3);
+			var msg = DNSMessage.createSOAResponse(dnsProtocol, qmsg.getId(), question, soa, r2, r3);
 			return msg;
 		}
 		}		
-		Jns3Logger.logError(name, "Unsupported query type: " + question.type());
+		dnsProtocol.logError("Unsupported query type: " + question.type());
 		return buildErrorResponse(qmsg.getId(), question, DNSMessage.RCODE_NOT_IMP);
 	}
 
 	DNSMessage buildErrorResponse(short id, Question question, short rcode) {
 		var soa = (ResponseSOA) zoneEntries.getFirst();
-		var msg = DNSMessage.createErrorResponse(device, id, question, rcode, soa);
+		var msg = DNSMessage.createErrorResponse(dnsProtocol, id, question, rcode, soa);
 		return msg;
 	}
 

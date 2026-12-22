@@ -73,7 +73,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		super(device.getName() + "-DNS");
 		this.device = device;
 		this.type = type;
-		zoneTable = new ZoneTable(device, name);
+		zoneTable = new ZoneTable(this);
 		if(type == Type.CLIENT) {
 			GlobalWallClock.getInstance().addTickListener(this);
 		}
@@ -92,7 +92,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	 * Starts the loopkup process for a given domain name. The DNS message is sent to the DNS server.
 	 */
 	public void lookupIpByName(String domainName) {
-		DNSMessage message = DNSMessage.createQuery(device, DNSMessage.TYPE_A, domainName);
+		DNSMessage message = DNSMessage.createQuery(this, DNSMessage.TYPE_A, domainName);
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
 
 		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT,
@@ -114,7 +114,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 			if(!socket.isEmpty()) {
 				var datagram = socket.poll();
 				if(datagram != null) {
-					var dnsMessage = DNSMessage.fromBytes(device,datagram.getContents());
+					var dnsMessage = DNSMessage.fromBytes(this,datagram.getContents());
 					Jns3Logger.logRec(name, dnsMessage.summary());
 					processResponse(dnsMessage);
 					toRemove.add(ent.getKey());
@@ -188,7 +188,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 
 	@Override
 	public void receive(UDPDatagram datagram) {
-		var dnsMessage = DNSMessage.fromBytes(device,datagram.getContents());
+		var dnsMessage = DNSMessage.fromBytes(this,datagram.getContents());
 		Jns3Logger.logRec(name, dnsMessage.summary());
 		Jns3Logger.logInfo(name, datagram.getAddressQuartet().toString());
 
@@ -257,7 +257,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	 * @param foundIP the IP address to respond with
 	 */
 	void respondFromCache(short id, Question question, IPAddress foundIP) {
-		DNSMessage message = DNSMessage.createAResponse(device, id, 
+		DNSMessage message = DNSMessage.createAResponse(this, id, 
 				(short) 0x8180, question, foundIP);
 		var portAddr = originalAddr.get(id);
 		var pseudo = new UDPDatagram.PseudoHeader(
@@ -336,14 +336,14 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 					? DNSMessage.TYPE_A
 					: DNSMessage.TYPE_NS;
 
-			var qmsg = DNSMessage.createQuery(device, qtype, qname);
+			var qmsg = DNSMessage.createQuery(this, qtype, qname);
 			originalId.put(qmsg.getId(), message.getId());
 			var nsip = bestResp.getAdditionals().get(0).ip();
 			sendWithNewSocket(qmsg, nsip);
 			return;			
 		}
 		// not found in cache, query the root name server
-		var qmsg = DNSMessage.createQuery(device, DNSMessage.TYPE_NS, qname );
+		var qmsg = DNSMessage.createQuery(this, DNSMessage.TYPE_NS, qname );
 		originalId.put(qmsg.getId(), message.getId());
 		sendWithNewSocket(qmsg, rootNameServer);		
 	}
@@ -372,7 +372,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 					? DNSMessage.TYPE_A
 					: DNSMessage.TYPE_NS;
 			// Response with Auth NS and Additional A record
-			var qmsg = DNSMessage.createQuery(device, qtype, qname );
+			var qmsg = DNSMessage.createQuery(this, qtype, qname );
 			originalId.put(qmsg.getId(), origId);
 			var nsip = rmsg.getAdditionals().get(0).ip();
 			sendWithNewSocket(qmsg, nsip);
@@ -382,7 +382,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		if(nQst == 1 && nAns == 1 && nAut == 0 && nAdd == 0) {
 			var ans = rmsg.getAnswers().get(0);
 			if(ans.type() == DNSMessage.TYPE_A) {
-				var msg = DNSMessage.createAResponse(device, origId, ans.name(), ((ResponseIP) ans).ip(), rmsg.getFlags());
+				var msg = DNSMessage.createAResponse(this, origId, ans.name(), ((ResponseIP) ans).ip(), rmsg.getFlags());
 				forwardResponse(msg, origId);
 				return;
 			}
@@ -393,7 +393,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 			var ans2 = rmsg.getAnswers().get(1);
 			if(ans1.type() == DNSMessage.TYPE_CNAME
 					&& ans2.type() == DNSMessage.TYPE_A) {
-				var msg = DNSMessage.createCnameResponse(device, origId,
+				var msg = DNSMessage.createCnameResponse(this, origId,
 						rmsg.getQuestions().get(0), ans1, ans2);
 				forwardResponse(msg, origId);
 				return;
@@ -402,7 +402,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		if(nQst == 1 && nAns == 0 && nAut == 1 && nAdd == 0) {
 			var rcode = rmsg.getResponseCode();
 			var auth = rmsg.getAuthorities().get(0);
-			var msg = DNSMessage.createErrorResponse(device, origId,
+			var msg = DNSMessage.createErrorResponse(this, origId,
 					rmsg.getQuestions().get(0), rcode, auth);
 			forwardResponse(msg, origId);
 			return;
@@ -435,7 +435,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	}
 
 	public IPAddress getCacheAddressByName(String key) {
-		return dnsCache.get(DomainName.fromString(device, key));
+		return dnsCache.get(DomainName.fromString(this, key));
 	}
 
 	public IPAddress getCacheAddressByName(DomainName domain) {
@@ -443,7 +443,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	}
 
 	public void addEntry(String key, String string) {
-		dnsCache.put(DomainName.fromString(device,key), new IPAddress(string));
+		dnsCache.put(DomainName.fromString(this,key), new IPAddress(string));
 	}
 	
 	@Override
@@ -451,7 +451,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		if(container.getDestinationPort() != DNS_PORT && container.getSourcePort() != DNS_PORT) {
 			return null;
 		}
-		var dnsMessage = DNSMessage.fromBytes(device,container.getContents());
+		var dnsMessage = DNSMessage.fromBytes(this,container.getContents());
 		return visitor.visit(this, dnsMessage);
 	}
 

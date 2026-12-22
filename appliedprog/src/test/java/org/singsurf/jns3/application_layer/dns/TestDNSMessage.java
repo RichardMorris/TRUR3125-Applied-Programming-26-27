@@ -19,17 +19,18 @@ import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.network_layer.IPAddress;
 
 class TestDNSMessage {
-	PC pc = DeviceFactory.getInstance().createPC("PC1");
 	HomeRouter router = DeviceFactory.getInstance().createHomeRouter("Router1");
-
+	DNSProtocol dnsProtocol;
 	@BeforeEach
 	void setUp() throws Exception {
+		PC pc = DeviceFactory.getInstance().createPC("PC1");
+		dnsProtocol = pc.getDNSProtocol();
 	}
 
 	@Test
 	void an_A_query_to_wikipedia() {
 		String domainStr = "en.wikipedia.org";
-		var msg = DNSMessage.createQuery(pc,DNSMessage.TYPE_A, domainStr);
+		var msg = DNSMessage.createQuery(dnsProtocol,DNSMessage.TYPE_A, domainStr);
 		assertNotNull(msg);
 		var id = msg.getId();
 		assertFalse(msg.isResponse());
@@ -84,7 +85,7 @@ class TestDNSMessage {
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
 		
-		DNSMessage parsedMsg = DNSMessage.fromBytes(pc, actualBytes);
+		DNSMessage parsedMsg = DNSMessage.fromBytes(dnsProtocol, actualBytes);
 		assertNotNull(parsedMsg);
 		assertEquals(expected, parsedMsg.toHeaderString());
 
@@ -97,10 +98,10 @@ class TestDNSMessage {
 
 	@Test
 	void an_A_response_to_wikipedia() {
-		var domain = DomainName.fromString(router,"en.wikipedia.org");
+		var domain = DomainName.fromString(router.getDNSProtocol(),"en.wikipedia.org");
 		var ip = new IPAddress("185.15.59.240");
 		short id = 12345;
-		var msg = DNSMessage.createAResponse(pc,id,domain,ip, (short) 0x8580);
+		var msg = DNSMessage.createAResponse(dnsProtocol,id,domain,ip, (short) 0x8580);
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
@@ -183,7 +184,7 @@ class TestDNSMessage {
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
 		
-		DNSMessage parsedMsg = DNSMessage.fromBytes(pc, actualBytes);
+		DNSMessage parsedMsg = DNSMessage.fromBytes(dnsProtocol, actualBytes);
 		assertNotNull(parsedMsg);
 		assertEquals(expected, parsedMsg.toHeaderString());
 
@@ -201,12 +202,12 @@ class TestDNSMessage {
 	
 	@Test
 	void an_CNAME_response_for_wikipedia() {
-		var domain = DomainName.fromString(pc,"en.wikipedia.org");
-		var ns1 = DomainName.fromString(pc, "dyna.wikimedia.org");
+		var domain = DomainName.fromString(dnsProtocol,"en.wikipedia.org");
+		var ns1 = DomainName.fromString(dnsProtocol, "dyna.wikimedia.org");
 		short id = 12345;
 		int ttl = 3600;
 		var question = new DNSMessage.Question(domain,DNSMessage.TYPE_A);
-		var msg = DNSMessage.createCnameResponse(pc,id, question, ns1, ttl);
+		var msg = DNSMessage.createCnameResponse(dnsProtocol,id, question, ns1, ttl);
 
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
@@ -294,7 +295,7 @@ class TestDNSMessage {
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
 		
-		DNSMessage parsedMsg = DNSMessage.fromBytes(pc, actualBytes);
+		DNSMessage parsedMsg = DNSMessage.fromBytes(dnsProtocol, actualBytes);
 		assertNotNull(parsedMsg);
 		assertEquals(expected, parsedMsg.toHeaderString());
 
@@ -310,9 +311,9 @@ class TestDNSMessage {
 
 	@Test
 	void an_NS_response_for_wikipedia() {
-		var domain = DomainName.fromString(pc,"en.wikipedia.org");
-		var rdomain = DomainName.fromString(pc,"wikipedia.org");
-		var ns1 = DomainName.fromString(pc, "ns1.wikimedia.org");
+		var domain = DomainName.fromString(dnsProtocol,"en.wikipedia.org");
+		var rdomain = DomainName.fromString(dnsProtocol,"wikipedia.org");
+		var ns1 = DomainName.fromString(dnsProtocol, "ns1.wikimedia.org");
 		var nsip = new IPAddress("208.80.153.231");
 		short id = 12345;
 		int ttl = 3600;
@@ -320,7 +321,7 @@ class TestDNSMessage {
 		var question = new DNSMessage.Question(domain,DNSMessage.TYPE_NS);
 		var auth = new ResponseName(rdomain, ns1, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, ttl);
 		var add = new ResponseIP(ns1, nsip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, ttl);
-		var msg = DNSMessage.createNSResponse(pc,id,question,auth, add, true);
+		var msg = DNSMessage.createNSResponse(dnsProtocol,id,question,auth, add, true);
 		
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
@@ -429,7 +430,7 @@ class TestDNSMessage {
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
 		
-		DNSMessage parsedMsg = DNSMessage.fromBytes(pc, actualBytes);
+		DNSMessage parsedMsg = DNSMessage.fromBytes(dnsProtocol, actualBytes);
 		assertNotNull(parsedMsg);
 		assertEquals(expected, parsedMsg.toHeaderString());
 
@@ -448,10 +449,10 @@ class TestDNSMessage {
 	void an_SOA_response() {
 		// org. 3600    IN  SOA v0n0.pir-ns.org hostmaster.donuts.email 1796882233 7200 900 1209600 3600
 
-		var domain = DomainName.fromString(pc,"org");
+		var domain = DomainName.fromString(dnsProtocol,"org");
 		int soattl = 86400;
-		var ns = DomainName.fromString(pc, "v0n0.pir-ns.org");
-		var email = DomainName.fromString(pc, "hostmaster.donuts.email");
+		var ns = DomainName.fromString(dnsProtocol, "v0n0.pir-ns.org");
+		var email = DomainName.fromString(dnsProtocol, "hostmaster.donuts.email");
 		var emailstr = "hostmaster@donuts.email";
 		int serial = 1796882233;
 		int refresh = 7200;
@@ -467,7 +468,7 @@ class TestDNSMessage {
 		var auth = new ResponseName(domain, ns, DNSMessage.TYPE_NS, DNSMessage.CLASS_IN, nsttl);
 		var add = new ResponseIP(ns, nsip, DNSMessage.TYPE_A, DNSMessage.CLASS_IN, nsttl);
 
-		var msg = DNSMessage.createSOAResponse(pc,id, question, soa, auth, add);
+		var msg = DNSMessage.createSOAResponse(dnsProtocol,id, question, soa, auth, add);
 		assertNotNull(msg);
 		assertEquals(id, msg.getId());
 		assertTrue(msg.isResponse());
@@ -634,7 +635,7 @@ class TestDNSMessage {
 		assertEquals(expectedBytes.length, actualBytes.length);
 		assertArrayEquals(expectedBytes, actualBytes);
 		
-		DNSMessage parsedMsg = DNSMessage.fromBytes(pc, actualBytes);
+		DNSMessage parsedMsg = DNSMessage.fromBytes(dnsProtocol, actualBytes);
 		assertNotNull(parsedMsg);
 		assertEquals(expected, parsedMsg.toHeaderString());
 

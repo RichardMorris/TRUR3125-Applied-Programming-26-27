@@ -500,7 +500,7 @@ class TestToStringVisitor {
 	@Test
 	void A_query_inside_a_packet() {
 		String domainStr = "en.wikipedia.org";
-		var msg = dnshelper.createQuery(pc1,DNSMessage.TYPE_A, domainStr);
+		var msg = dnshelper.createQuery(pc1.getDNSProtocol(),DNSMessage.TYPE_A, domainStr);
 
 		var datagram = new UDPDatagram((short) 1234, 
 				DNSProtocol.DNS_PORT, 
@@ -522,7 +522,7 @@ class TestToStringVisitor {
 	@Test
 	void DNS_A_query() {
 		String domainStr = "en.wikipedia.org";
-		var msg = dnshelper.createQuery(pc1,DNSMessage.TYPE_A, domainStr);
+		var msg = dnshelper.createQuery(pc1.getDNSProtocol(),DNSMessage.TYPE_A, domainStr);
 
 		String result = visitor.toString(msg);
 		System.out.println(result);

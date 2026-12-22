@@ -93,7 +93,7 @@ class TestZoneFile {
 		@Test
 		void query_tld_ns_for_en_wikipedia_org() {
 			Question question = new Question(
-					DomainName.fromString(pc, "en.wikipedia.org"), 
+					DomainName.fromString(dnsProtocol, "en.wikipedia.org"), 
 					DNSMessage.TYPE_NS);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -108,7 +108,7 @@ class TestZoneFile {
 		@Test
 		void query_org_tld_ns_ip() {
 			Question question = new Question(
-					DomainName.fromString(pc, "v0n0.pir-ns.org"), 
+					DomainName.fromString(dnsProtocol, "v0n0.pir-ns.org"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -123,7 +123,7 @@ class TestZoneFile {
 		@Test
 		void query_root_ns_ip() {
 			Question question = new Question(
-					DomainName.fromString(pc, "a.root-servers.net"), 
+					DomainName.fromString(dnsProtocol, "a.root-servers.net"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -138,7 +138,7 @@ class TestZoneFile {
 		
 		@Test
 		void build_response_message_root_ns() {
-			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "" );
+			var qmsg = DNSMessage.createQuery(dnsProtocol, DNSMessage.TYPE_NS, "" );
 			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
@@ -158,7 +158,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_wikipedia_ns() {
-			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(dnsProtocol, DNSMessage.TYPE_NS, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			Jns3Logger.println();
 			assertNotNull(rmsg);
@@ -179,7 +179,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_SOA() {
-			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_SOA, "" );
+			var qmsg = DNSMessage.createQuery(dnsProtocol, DNSMessage.TYPE_SOA, "" );
 			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			System.out.println(rmsg.toString());
@@ -222,7 +222,7 @@ class TestZoneFile {
 			// 1796882233 7200 900 1209600 3600
 
 			Question question = new Question(
-					DomainName.fromString(pc, "org"), 
+					DomainName.fromString(dnsProtocol, "org"), 
 					DNSMessage.TYPE_SOA);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -245,7 +245,7 @@ class TestZoneFile {
 		void query_tld_ns() {
 			// org. 172800  IN  NS  v0n0.pir-ns.org.
 			Question question = new Question(
-					DomainName.fromString(pc, "org"), 
+					DomainName.fromString(dnsProtocol, "org"), 
 					DNSMessage.TYPE_NS);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -260,7 +260,7 @@ class TestZoneFile {
 		@Test
 		void query_root_ns_ip() {
 			Question question = new Question(
-					DomainName.fromString(pc, "v0n0.pir-ns.org"), 
+					DomainName.fromString(dnsProtocol, "v0n0.pir-ns.org"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -275,7 +275,7 @@ class TestZoneFile {
 		@Test
 		void query_auth_ns_for_en_wikipedia_org() {
 			Question question = new Question(
-					DomainName.fromString(pc, "en.wikipedia.org"), 
+					DomainName.fromString(dnsProtocol, "en.wikipedia.org"), 
 					DNSMessage.TYPE_NS);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -290,7 +290,7 @@ class TestZoneFile {
 		@Test
 		void query_auth_ns_ip_for_en_wikipedia_org() {
 			Question question = new Question(
-					DomainName.fromString(pc, "ns0.wikimedia.org"), 
+					DomainName.fromString(dnsProtocol, "ns0.wikimedia.org"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -304,7 +304,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_wikipedia_ns() {
-			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(dnsProtocol, DNSMessage.TYPE_NS, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8000, rmsg.getFlags());
@@ -345,7 +345,7 @@ class TestZoneFile {
 			// 2026120914 43200 7200 1209600 600
 
 			Question question = new Question(
-					DomainName.fromString(pc, "wikimedia.org"), 
+					DomainName.fromString(dnsProtocol, "wikimedia.org"), 
 					DNSMessage.TYPE_SOA);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -368,7 +368,7 @@ class TestZoneFile {
 		void query_auth_ns() {
 			//wikimedia.org.      3600    IN  NS  ns0.wikimedia.org.
 			Question question = new Question(
-					DomainName.fromString(pc, "wikimedia.org"), 
+					DomainName.fromString(dnsProtocol, "wikimedia.org"), 
 					DNSMessage.TYPE_NS);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -384,7 +384,7 @@ class TestZoneFile {
 		void query_root_ns_ip() {
 			// ns0.wikimedia.org.  3600    IN  A   208.80.154.238
 			Question question = new Question(
-					DomainName.fromString(pc, "ns0.wikimedia.org"), 
+					DomainName.fromString(dnsProtocol, "ns0.wikimedia.org"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -399,7 +399,7 @@ class TestZoneFile {
 		@Test
 		void query_auth_ns_for_en_wikipedia_org() {
 			Question question = new Question(
-					DomainName.fromString(pc, "en.wikipedia.org"), 
+					DomainName.fromString(dnsProtocol, "en.wikipedia.org"), 
 					DNSMessage.TYPE_NS);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -414,7 +414,7 @@ class TestZoneFile {
 		@Test
 		void query_auth_ns_ip_for_en_wikipedia_org() {
 			Question question = new Question(
-					DomainName.fromString(pc, "ns0.wikimedia.org"), 
+					DomainName.fromString(dnsProtocol, "ns0.wikimedia.org"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -429,7 +429,7 @@ class TestZoneFile {
 		@Test
 		void query_dyna_for_en_wikipedia_org() {
 			Question question = new Question(
-					DomainName.fromString(pc, "dyna.wikimedia.org"), 
+					DomainName.fromString(dnsProtocol, "dyna.wikimedia.org"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -443,7 +443,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_wikipedia_ns() {
-			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_NS, "en.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(dnsProtocol, DNSMessage.TYPE_NS, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
@@ -464,7 +464,7 @@ class TestZoneFile {
 		@Test
 		void query_ip_for_en_wikipedia_org() {
 			Question question = new Question(
-					DomainName.fromString(pc, "en.wikipedia.org"), 
+					DomainName.fromString(dnsProtocol, "en.wikipedia.org"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
@@ -478,7 +478,7 @@ class TestZoneFile {
 		
 		@Test
 		void build_response_message_wikipedia_cname() {
-			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "en.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(dnsProtocol, DNSMessage.TYPE_A, "en.wikipedia.org" );
 			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			assertEquals((short) 0x8400, rmsg.getFlags());
@@ -498,7 +498,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_wikipedia_dyna() {
-			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "dyna.wikimedia.org" );
+			var qmsg = DNSMessage.createQuery(dnsProtocol, DNSMessage.TYPE_A, "dyna.wikimedia.org" );
 			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			System.out.println(rmsg.toString());
@@ -517,7 +517,7 @@ class TestZoneFile {
 
 		@Test
 		void build_response_message_unknowm() {
-			var qmsg = DNSMessage.createQuery(pc, DNSMessage.TYPE_A, "dyna.wikipedia.org" );
+			var qmsg = DNSMessage.createQuery(dnsProtocol, DNSMessage.TYPE_A, "dyna.wikipedia.org" );
 			var rmsg = dnsProtocol.zoneTable.buildResponse(qmsg);
 			assertNotNull(rmsg);
 			System.out.println(rmsg.toString());
@@ -538,7 +538,7 @@ class TestZoneFile {
 		@Test
 		void query_unknown() {
 			Question question = new Question(
-					DomainName.fromString(pc, "dyna.wikipedia.org"), 
+					DomainName.fromString(dnsProtocol, "dyna.wikipedia.org"), 
 					DNSMessage.TYPE_A);
 				
 			var entries = dnsProtocol.zoneTable.getResponses(question);
