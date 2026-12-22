@@ -24,7 +24,6 @@ import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
  * Our implementation uses the low size of 140 bytes.
  */
 public class EthernetPacketSender implements PacketSender, TickListener {
-	public static boolean LOG_MESSAGES = false;
 
 	ProtocolDevice device;
 	IPProtocol ipProtocol;
@@ -156,10 +155,8 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 	}
 
 	private void sendPacket(IPPacket packet, MACAddress srcMac, MACAddress destMac) {
-		if(LOG_MESSAGES) {
 			ipProtocol.logSend(srcMac.toString() +" -> " 
 					+ destMac.toString() + " " + packet.toShortString());
-		}
 		if(!vc.check(packet, ValidityChecker.Level.NETWORK)) {
 			Jns3Logger.logError(device.getName(), "VC failed for unfragmented package");
 		}

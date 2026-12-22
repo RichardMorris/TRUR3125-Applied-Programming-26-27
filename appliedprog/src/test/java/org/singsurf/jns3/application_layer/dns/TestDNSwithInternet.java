@@ -23,7 +23,6 @@ import org.singsurf.jns3.hardware.ISP;
 import org.singsurf.jns3.hardware.NameServer;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.TheInternet;
-import org.singsurf.jns3.network_layer.EthernetPacketSender;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPrefix;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -134,7 +133,6 @@ class TestDNSwithInternet {
 	
 	@AfterEach
 	void tearDown() throws Exception {
-		EthernetPacketSender.LOG_MESSAGES = false;
 		GlobalWallClock.getInstance().clear();
 		var errorFree = Jns3Logger.isErrorFree();
 		Jns3Logger.clearLog();

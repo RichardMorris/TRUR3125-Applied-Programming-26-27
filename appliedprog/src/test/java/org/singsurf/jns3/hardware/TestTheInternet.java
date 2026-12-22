@@ -14,7 +14,6 @@ import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.application_layer.ChatApplication;
-import org.singsurf.jns3.network_layer.EthernetPacketSender;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPFrameHandler;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -183,7 +182,6 @@ class TestTheInternet {
 		
 		Jns3Logger.clearLog();
 		IPFrameHandler.logMessages = true;
-		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.startCapture();
 		
 		
@@ -218,8 +216,6 @@ class TestTheInternet {
 		assertTrue(item4.message().startsWith(theInternet.getMACAddress().toString()));
 		
 		IPFrameHandler.logMessages = false;
-		EthernetPacketSender.LOG_MESSAGES = false;
-
 	}
 	
 	@Test
@@ -338,7 +334,6 @@ class TestTheInternet {
 		
 		Jns3Logger.clearLog();
 		IPFrameHandler.logMessages = true;
-		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.startCapture();
 		
 		
@@ -381,8 +376,6 @@ class TestTheInternet {
 		assertEquals(1, warning.size());
 		System.out.println("Warnings:\n"+warning.get(0));
 		IPFrameHandler.logMessages = false;
-		EthernetPacketSender.LOG_MESSAGES = false;
-
 	}
 
 	@Test
@@ -399,7 +392,6 @@ class TestTheInternet {
 		var destIP = new IPAddress(pc5pub.toString()+"23");
 		Jns3Logger.clearLog();
 		IPFrameHandler.logMessages = true;
-		EthernetPacketSender.LOG_MESSAGES = true;
 		Jns3Logger.startCapture();
 		
 		
@@ -437,8 +429,6 @@ class TestTheInternet {
 		assertEquals(1, warning.size());
 		System.out.println("Warnings:\n"+warning.get(0));
 		IPFrameHandler.logMessages = false;
-		EthernetPacketSender.LOG_MESSAGES = false;
-
 	}
 	
 	@Test
