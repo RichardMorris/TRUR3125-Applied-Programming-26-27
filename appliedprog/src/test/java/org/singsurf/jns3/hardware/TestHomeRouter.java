@@ -163,6 +163,7 @@ class TestHomeRouter {
 	void catches_ttl_expired() {
 		pc1.getArpProtocol().sendGARPRequest();
 		pc2.getArpProtocol().sendGARPRequest();
+		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
 		Jns3Logger.clearLog();
 		byte[] payload = "Hello from PC1".getBytes();
 		
@@ -172,10 +173,10 @@ class TestHomeRouter {
 		var fs1 = pc1.getIPProtocol().getPacketSender();
 		fs1.send(packet);
 		Jns3Logger.println();
-		assertEquals(3, Jns3Logger.size());
-		assertEquals("PC1", Jns3Logger.getItem(2).deviceName());
+		assertEquals(5, Jns3Logger.size());
+		assertEquals("PC1", Jns3Logger.getItem(4).deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, 
-				Jns3Logger.getItem(2).level());
+				Jns3Logger.getItem(4).level());
 		assertTrue(Jns3Logger.isErrorFree());
 	}
 

@@ -1,6 +1,5 @@
 package org.singsurf.jns3.network_layer;
 
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
@@ -31,7 +30,7 @@ public class TTLDecrementor implements PacketReceiver {
 			ICMPProtocol.IMCP_PROTOCOL, 64,
 			protocol.device.getIPAddress(), packet.getSourceAddress(), 
 			errorMsg.getBytes());
-		Jns3Logger.logInfo(protocol.getName(), "Expired TTL "+packet);
+		protocol.logInfo("Expired TTL "+packet);
 		protocol.getPacketSender().send(errorPacket);
 	}
 
