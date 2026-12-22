@@ -79,10 +79,8 @@ public class PassthroughRouter extends MultiPortDevice implements AddressableDev
 	    var pc = DeviceFactory.getInstance().createPC(name, address, macAddress);
 	    var arpProtocol = new ARPProtocol(pc, false);
 	    arpProtocol.setOutboundSender(fSender);
-//	    var addr1 = AddressableDevice.createAddressableDevice(name, macAddress, address);
 		arpController = arpProtocol.getArpController();
 		pingreq = new PingRequestHandler(pc, pSender);
-
 	}
 
 	@Override

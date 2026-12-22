@@ -32,7 +32,7 @@ public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 		icmpPacketReceiver = new ICMPPacketReceiver(device.getName());
 		pingController = PingController.newInstance(this,device);
 		icmpPacketReceiver.addHandler(pingController);
-		pingRequestHandler = new PingRequestHandler(device);
+		pingRequestHandler = new PingRequestHandler(this);
 		icmpPacketReceiver.addHandler(pingRequestHandler);
 		icmpPacketReceiver.addHandler(new ICMPMessageLogger(device.getName()));
 	}

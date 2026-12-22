@@ -20,7 +20,7 @@ import org.singsurf.jns3.physical_layer.SimpleConnection;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestPassthroughRouter {
-	DeviceFactory deviceFactory = new DeviceFactory();
+	DeviceFactory deviceFactory = DeviceFactory.getInstance();
 	private PassthroughRouter router;
 	private PC pc1;
 	private PC pc2;
@@ -90,7 +90,7 @@ class TestPassthroughRouter {
 		assertEquals(2, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("PC2", item0.deviceName());
+		assertEquals("PC2-ICMP", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
 		assertEquals("PC1-ICMP", item1.deviceName());
@@ -121,7 +121,7 @@ class TestPassthroughRouter {
 		assertEquals(2, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("Router1", item0.deviceName());
+		assertEquals("Router1-ICMP", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
 		assertEquals("PC1-ICMP", item1.deviceName());
@@ -154,7 +154,7 @@ class TestPassthroughRouter {
 		GlobalWallClock.advanceBy(1);
 		assertEquals(1, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
-		assertEquals("PC2", item0.deviceName());
+		assertEquals("PC2-ICMP", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
 		// tick
@@ -320,7 +320,7 @@ class TestPassthroughRouter {
 		GlobalWallClock.advanceBy(1);
 		assertEquals(1, Jns3Logger.size());
 		item0 = Jns3Logger.getItem(0);
-		assertEquals("PC2", item0.deviceName());
+		assertEquals("PC2-ICMP", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
 		// tick

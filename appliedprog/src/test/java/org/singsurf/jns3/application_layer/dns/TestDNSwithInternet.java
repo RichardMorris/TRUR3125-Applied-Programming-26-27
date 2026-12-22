@@ -167,7 +167,7 @@ class TestDNSwithInternet {
 		assertEquals(2, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("INT", item0.deviceName());
+		assertEquals("INT-ICMP", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from 81."));
 		assertEquals("PC1-ICMP", item1.deviceName());
@@ -200,7 +200,7 @@ class TestDNSwithInternet {
 		assertEquals(2, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("RootNS", item0.deviceName());
+		assertEquals("RootNS-ICMP", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from 81."));
 		assertEquals("PC1-ICMP", item1.deviceName());

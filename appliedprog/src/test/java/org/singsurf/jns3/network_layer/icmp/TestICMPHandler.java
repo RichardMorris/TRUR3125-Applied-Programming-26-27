@@ -75,7 +75,7 @@ class TestICMPHandler {
 		assertEquals(2, Jns3Logger.size());
 		var item0 = Jns3Logger.getItem(0);
 		var item1 = Jns3Logger.getItem(1);
-		assertEquals("PC2", item0.deviceName());
+		assertEquals("PC2-ICMP", item0.deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, item0.level());
 		assertTrue(item0.message().startsWith("Received ping request from "+pc1.getIPAddress()));
 		assertEquals("PC1-ICMP", item1.deviceName());
