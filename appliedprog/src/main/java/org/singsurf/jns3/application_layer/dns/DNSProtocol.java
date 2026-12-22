@@ -136,7 +136,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	void processResponse(DNSMessage dnsMessage) {
 		var lines = dnsMessage.toString().split("\n");
 		for(var line: lines) {
-			Jns3Logger.logInfo(name, line);
+			logInfo(line);
 		}
 		if(dnsMessage.getResponseCode() == DNSMessage.RCODE_NO_SUCH_ENTRY) {
 			Jns3Logger.logWarn(name, "No such entry: " + dnsMessage.summary());
@@ -152,7 +152,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 			if(answer.type() == DNSMessage.TYPE_A) {
 				var dname = answer.name();
 				var ip = ((ResponseIP) answer).ip();
-				Jns3Logger.logInfo(name, "Adding A record for " + dname + ": " + ip);
+				logInfo("Adding A record for " + dname + ": " + ip);
 				dnsCache.put(dname, ip);
 			}
 		}
@@ -165,8 +165,8 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 				var dname = ans1.name();
 				var cname = ans1.rname();
 				var ip = ((ResponseIP) ans2).ip();
-				Jns3Logger.logInfo(name, "Received CNAME record for " + dname + ": " + cname);
-				Jns3Logger.logInfo(name, "Adding A record for " + dname + ": " + ip);
+				logInfo("Received CNAME record for " + dname + ": " + cname);
+				logInfo("Adding A record for " + dname + ": " + ip);
 				dnsCache.put(dname, ip);
 			}
 		}
@@ -212,7 +212,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		originalAddr.put(dnsMessage.getId(), datagram.getSourcePortAddr());
 
 		for(var query: queries) {
-			Jns3Logger.logInfo(name, query.toString());
+			logInfo(query.toString());
 			var dname = query.name();
 			var ip = dnsCache.get(dname);
 			if(ip != null) {
@@ -237,7 +237,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	 */
 	void serveResponse(DNSMessage qmsg) {
 		var rmsg = zoneTable.buildResponse(qmsg);
-		Jns3Logger.logInfo(name, "Serving response for " + qmsg.getQuestions().get(0).name());
+		logInfo("Serving response for " + qmsg.getQuestions().get(0).name());
 
 		var portAddr = originalAddr.get(qmsg.getId());
 		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
@@ -313,14 +313,14 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		// First query the root name server for the IP of the domain
 		var question = message.getQuestions().get(0);
 		var qname = question.name();
-		Jns3Logger.logInfo(name, "Iterating for " + qname);
+		logInfo("Iterating for " + qname);
 		
 		var resps = responses.stream()
 				.filter(msg -> msg.getAuthorities().stream()
 						.anyMatch(ans -> ans.name().matchTail(qname)))
 						.toList();
 		for(var resp: resps) {
-			Jns3Logger.logInfo(name, "Found authority for " + qname + ": " + resp.summary());
+			logInfo("Found authority for " + qname + ": " + resp.summary());
 		}
 		if(!resps.isEmpty()) {
 			int maxLen = resps.stream()
@@ -355,10 +355,10 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	 * @param origId the original ID of the query
 	 */
 	void resolveResponse(DNSMessage rmsg, short origId) {
-		Jns3Logger.logInfo(name, "Resolving response for " + rmsg.getQuestions().get(0).name());
+		logInfo("Resolving response for " + rmsg.getQuestions().get(0).name());
 		var lines = rmsg.toString().split("\n");
 		for(var line: lines) {
-			Jns3Logger.logInfo(name, line);
+			logInfo(line);
 		}
 		var nQst = rmsg.getNumQuestions();
 		var nAns = rmsg.getNumAnswers();
@@ -430,7 +430,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		socket.connect(destIP, DNS_PORT);
 		sockets.put(message.getId(), socket);
 		Jns3Logger.logSend(name, message.summary());
-		Jns3Logger.logInfo(name, socket.getAddressQuartet().toString());
+		logInfo(socket.getAddressQuartet().toString());
 		socket.send(datagram);
 	}
 

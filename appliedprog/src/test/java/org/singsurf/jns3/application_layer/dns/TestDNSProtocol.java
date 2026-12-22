@@ -53,7 +53,7 @@ class TestDNSProtocol {
 
 	@Test
 	void can_query_router_for_known_host() {
-		deviceFactory.setLogLevel(DNSProtocol.class, LogLevel.RECEIVED);
+		deviceFactory.setLogLevel(DNSProtocol.class, LogLevel.INFO);
 
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
@@ -90,7 +90,7 @@ class TestDNSProtocol {
 	void can_query_ISP_for_known_host() {
 		Jns3Logger.println();
 		Jns3Logger.clearLog();
-		deviceFactory.setLogLevel(DNSProtocol.class, LogLevel.RECEIVED);
+		deviceFactory.setLogLevel(DNSProtocol.class, LogLevel.INFO);
 		
 		System.out.println(isp);
 		System.out.println(router);
