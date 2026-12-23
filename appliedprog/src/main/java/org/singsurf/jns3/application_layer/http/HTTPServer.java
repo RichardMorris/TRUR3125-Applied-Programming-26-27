@@ -17,7 +17,6 @@ import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
-import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
 
 /**
  * A simple HTTP server that listens for incoming HTTP requests and responds
@@ -26,11 +25,11 @@ import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
  * The format of the HTTP response can be configured using the 
  * properties file.
  */
-public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMessage>, TickListener {
+public class HTTPServer extends Protocol implements LowerSocketAdapter<TCPSocket,SocketMessage>, TickListener {
 	public static final short PUBLIC_PORT = 80;
 	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
-	TCPSocketFactory socketFactory;
+	SocketFactory<TCPSocket, SocketMessage> socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	FileLoader pageLoader;
 	List<String> requests = new ArrayList<>();
@@ -56,8 +55,8 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 	 * @param factory The SocketFactory to set.
 	 */
 	@Override
-	public void setSocketFactory(SocketFactory<SocketMessage> factory) {
-		socketFactory = (TCPSocketFactory) factory;
+	public void setSocketFactory(SocketFactory<TCPSocket,SocketMessage> factory) {
+		socketFactory = factory;
 		createServerSocket();
 	}
 

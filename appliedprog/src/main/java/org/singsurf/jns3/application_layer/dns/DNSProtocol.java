@@ -22,13 +22,12 @@ import org.singsurf.jns3.transport_layer.PortAddr;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
-import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
 
 /**
  * Protocol for handling DNS messages over UDP. 
  * This class can act as a client, server, resolver, or name server depending on its type.	
  */
-public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatagram>, ProtocolReceiver<UDPDatagram>, GlobalWallClock.TickListener {
+public class DNSProtocol extends Protocol implements LowerSocketAdapter<DatagramSocket,UDPDatagram>, ProtocolReceiver<UDPDatagram>, GlobalWallClock.TickListener {
 	public static final short DNS_PORT = 53;
 	/**
 	 * Type of DNS server or client.
@@ -65,7 +64,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	 * Maps the ID of a DNS query to the socket used to send it.
 	 */
 	Map<Short,DatagramSocket> sockets = new HashMap<>();
-	UDPSocketFactory factory;
+	SocketFactory<DatagramSocket, UDPDatagram> factory;
 	
 	public DNSProtocol(ProtocolDevice device, Type type) {
 		super(device.getName() + "-DNS", device);
@@ -77,10 +76,10 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	}
 	
 	@Override
-	public void setSocketFactory(SocketFactory<UDPDatagram> factory) {
-		this.factory = (UDPSocketFactory) factory;
+	public void setSocketFactory(SocketFactory<DatagramSocket,UDPDatagram> factory) {
+		this.factory = factory;
 		if(type == Type.SERVER || type == Type.RESOLVER || type == Type.NAME_SERVER) {
-			listenerSocket = (DatagramSocket) factory.createSocket("DHCP Socket", this);
+			listenerSocket = factory.createSocket("DHCP Socket", this);
 			listenerSocket.bind(IPProtocol.ANY_ADDRESS, DNS_PORT);
 		}
 	}
@@ -422,7 +421,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT, 
 				message.getBytes(), pseudo);
 
-		var socket = (DatagramSocket) factory.createSocket(name, this);
+		var socket = factory.createSocket(name, this);
 		socket.bind(srcIP, privPort);
 		socket.connect(destIP, DNS_PORT);
 		sockets.put(message.getId(), socket);

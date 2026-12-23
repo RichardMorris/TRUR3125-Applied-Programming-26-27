@@ -18,16 +18,15 @@ import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
-import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
 
 /**
  * A simple HTTP client that can send HTTP GET requests to a server and receive HTTP responses.
  */
-public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMessage>, TickListener {
+public class HTTPClient extends Protocol implements LowerSocketAdapter<TCPSocket,SocketMessage>, TickListener {
 	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
 	List<String> receivedPages = new ArrayList<>();
-	TCPSocketFactory socketFactory;
+	SocketFactory<TCPSocket, SocketMessage> socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	String compiledMessage = "";
 	
@@ -41,8 +40,8 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMes
 	}
 
 	@Override
-	public void setSocketFactory(SocketFactory<SocketMessage> factory) {
-		this.socketFactory = (TCPSocketFactory) factory;
+	public void setSocketFactory(SocketFactory<TCPSocket,SocketMessage> factory) {
+		this.socketFactory = factory;
 	}
 
 	/**

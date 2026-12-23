@@ -2,9 +2,8 @@ package org.singsurf.jns3.transport_layer.tcp;
 
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
-import org.singsurf.jns3.transport_layer.PolledSocket;
 
-public class TCPSocketFactory implements SocketFactory<SocketMessage> {
+public class TCPSocketFactory implements SocketFactory<TCPSocket,SocketMessage> {
 	TCPProtocol tcpProtocol;
 
 	TCPSocketFactory(TCPProtocol protocol) {
@@ -17,7 +16,7 @@ public class TCPSocketFactory implements SocketFactory<SocketMessage> {
 	}
 
 	@Override
-	public PolledSocket<SocketMessage> createSocket(String name, ProtocolReceiver<SocketMessage> receiver) {
+	public TCPSocket createSocket(String name, ProtocolReceiver<SocketMessage> receiver) {
 		return new TCPSocket(name, tcpProtocol, receiver);
 	}
 

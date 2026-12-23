@@ -11,17 +11,17 @@ import java.util.List;
  * @param <T> data carrier for this protocol.
  */
 
-public interface UpperSocketPort<T extends ProtocolContainer> {
+public interface UpperSocketPort<S extends ProtocolSocket<T>, T extends ProtocolContainer> {
 	/**
 	 * Register a {@link LowerAdapter}
 	 * @param adapter
 	 */
-	public void register(LowerSocketAdapter<T> adapter);
+	public void register(LowerSocketAdapter<S,T> adapter);
 	
 	/**
 	 * Returns the list of child protocols for this protocol.
 	 * Used by the {@link ProtocolVisitor} to recurse down the protocol tree.
 	 * @return list of child protocols.
 	 */
-	List<LowerSocketAdapter<T>> getChildProtocols();
+	List<LowerSocketAdapter<S,T>> getChildProtocols();
 }

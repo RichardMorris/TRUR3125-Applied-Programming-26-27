@@ -16,7 +16,6 @@ import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
-import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
 
 /**
  * A simple chat application that allows a PC to send and receive messages 
@@ -25,7 +24,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
  * 
  * See <a href="../../../../../../Week12.md">Week 12</a>.
  */
-public class ChatApplication implements TickListener, LowerSocketAdapter<UDPDatagram> {
+public class ChatApplication implements TickListener, LowerSocketAdapter<DatagramSocket,UDPDatagram> {
 	public static final short PUBLIC_PORT = 42;
 	public static final short PRIVATE_PORT = 41;
 
@@ -35,7 +34,7 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 	private List<DatagramSocket> sockets = new ArrayList<>();
 	public static boolean showPrompts = true;
 	
-	UDPSocketFactory socketFactory;
+	SocketFactory<DatagramSocket, UDPDatagram> socketFactory;
 	
 	/**
 	 * Start the application in public mode.
@@ -129,7 +128,7 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 		}
 		if(echo)
 			terminal.display(pc.getName() + " says: " + message);
-		for(ProtocolSocket<UDPDatagram> socket : sockets) {
+		for(var socket : sockets) {
 			if(socket.getLocalPort() == PRIVATE_PORT) {
 //				Jns3Logger.logInfo("ChatApplication", "Sending private message to " + socket);
 				socket.send(new UDPDatagram(PRIVATE_PORT, PRIVATE_PORT, message.getBytes()));
@@ -157,8 +156,8 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<UDPData
 	}
 
 	@Override
-	public void setSocketFactory(SocketFactory<UDPDatagram> factory) {
-		this.socketFactory = (UDPSocketFactory) factory;
+	public void setSocketFactory(SocketFactory<DatagramSocket,UDPDatagram> factory) {
+		this.socketFactory = factory;
 	}
 	
 }

@@ -6,7 +6,7 @@ import org.singsurf.jns3.generic_protocol.SocketFactory;
 /**
  * A factory for creating {@link DatagramSocket} instances.
  */
-public class UDPSocketFactory implements SocketFactory<UDPDatagram> {
+public class UDPSocketFactory implements SocketFactory<DatagramSocket,UDPDatagram> {
 	UDPController udpController;
 	UDPProtocol udpProtocol;
 	

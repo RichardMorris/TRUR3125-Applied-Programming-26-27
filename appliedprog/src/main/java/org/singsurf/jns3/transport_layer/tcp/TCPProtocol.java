@@ -23,14 +23,14 @@ import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.PortAddr;
 import org.singsurf.jns3.transport_layer.tcp.TransmissionControlBlock.State;
 
-public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, UpperSocketPort<SocketMessage> {
+public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, UpperSocketPort<TCPSocket,SocketMessage> {
 	public static final byte TCP_PROTOCOL = 0x06;
 
 	short windowSize = 2048;
 	int resendingTimeout = 10;
 
 	public TCPSocketFactory socketFactory;
-	List<LowerSocketAdapter<SocketMessage>> childProtocols = new ArrayList<>();
+	List<LowerSocketAdapter<TCPSocket,SocketMessage>> childProtocols = new ArrayList<>();
 	PacketSender sender;
 	Map<PortAddr, TCPSocket> bindings = new HashMap<>();
 	Map<PortAddr, TCPSocket> listeners = new HashMap<>();
@@ -248,13 +248,13 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	}
 	
 	@Override
-	public void register(LowerSocketAdapter<SocketMessage> adapter) {
+	public void register(LowerSocketAdapter<TCPSocket,SocketMessage> adapter) {
 		childProtocols.add(adapter);
 		adapter.setSocketFactory(socketFactory);
 	}
 
 	@Override
-	public List<LowerSocketAdapter<SocketMessage>> getChildProtocols() {
+	public List<LowerSocketAdapter<TCPSocket,SocketMessage>> getChildProtocols() {
 		return childProtocols;
 	}
 
@@ -288,7 +288,7 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 
 
 
-	public ProtocolSocket<SocketMessage> createSocket(String string) {
+	public TCPSocket createSocket(String string) {
 		return socketFactory.createSocket(string);
 	}
 

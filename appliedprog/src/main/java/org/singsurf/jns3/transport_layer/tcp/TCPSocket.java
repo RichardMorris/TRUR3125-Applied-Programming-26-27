@@ -123,7 +123,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * @return the new socket for the connection
 	 */
 	public TCPSocket accept(IPAddress srcIP, short srcPort) {
-		var socket =  (TCPSocket) tcpProtocol.createSocket(tcpProtocol.getName()+"-ACCEPT");
+		var socket = tcpProtocol.createSocket(tcpProtocol.getName()+"-ACCEPT");
 		socket.localAddress = localAddress;
 		socket.localPort = localPort;
 		socket.remoteAddress = srcIP;

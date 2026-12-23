@@ -17,21 +17,23 @@ import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
-import org.singsurf.jns3.transport_layer.udp.UDPSocketFactory;
 
 /**
  * Implements the Dynamic Host Configuration Protocol (DHCP) for dynamically assigning IP addresses to devices on a network.
  * It handles DHCP Discover, Offer, Request, and Acknowledgment messages, 
  * Local IP addresses are allocated from the {@link RoutingProtocol}.
  */
-public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPDatagram>, ProtocolReceiver<UDPDatagram>, TickListener {
+public class DHCPProtocol extends Protocol implements 
+		LowerSocketAdapter<DatagramSocket,UDPDatagram>, 
+		ProtocolReceiver<UDPDatagram>, 
+		TickListener {
 	public static final short DHCP_SERVER_PORT = 67; 
 	public static final short DHCP_CLIENT_PORT = 68;
 
 	boolean isServer;
 
 	DatagramSocket multicast_socket;	
-	UDPSocketFactory factory;
+	SocketFactory<DatagramSocket, UDPDatagram> factory;
 	ProtocolDelegator<DHCPMessage> delgator;
 	
 	/** Sockets used by server to send offers/acknowledgements to clients.
@@ -58,7 +60,7 @@ public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPData
 	 * @param device host device
 	 * @param isServer true if this is a server, false if it is a client
 	 */
-	public DHCPProtocol(ProtocolDevice device,boolean isServer) {
+	public DHCPProtocol(ProtocolDevice device, boolean isServer) {
 		super(device.getName() + "-DHC", device);
 		this.isServer = isServer;
 		delgator = new ProtocolDelegator<DHCPMessage>(this);
@@ -75,8 +77,8 @@ public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPData
 
 
 	@Override
-	public void setSocketFactory(SocketFactory<UDPDatagram> fact) {
-		this.factory = (UDPSocketFactory) fact;
+	public void setSocketFactory(SocketFactory<DatagramSocket,UDPDatagram> fact) {
+		this.factory = fact;
 		multicast_socket = factory.createSocket("DHCP Socket", this);
 //		multicast_socket.bind(IPProtocol.LIMITED_MULTICAST_ADDRESS,
 		multicast_socket.bind(IPProtocol.ANY_ADDRESS,
