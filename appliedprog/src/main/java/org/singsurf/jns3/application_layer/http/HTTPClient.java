@@ -36,7 +36,6 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMes
 	
 	public HTTPClient(ProtocolDevice device) {
 		super(device.getName() + "-HTC", device);
-		device.addProtocol(this);
 		device.getTCPProtocol().register(this);
 		GlobalWallClock.getInstance().addTickListener(this);
 	}

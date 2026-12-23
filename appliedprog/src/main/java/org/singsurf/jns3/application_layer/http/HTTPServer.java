@@ -45,7 +45,6 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 	public HTTPServer(ProtocolDevice device, FileLoader pageLoader) {
 		super(device.getName() + "-HTD", device);
 		this.pageLoader = pageLoader;
-		device.addProtocol(this);
 		device.getTCPProtocol().register(this);
 		GlobalWallClock.getInstance().addTickListener(this);
 	}

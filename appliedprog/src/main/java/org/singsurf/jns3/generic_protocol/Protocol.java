@@ -11,12 +11,12 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
 public abstract class Protocol {
 	protected final String name;
 	protected final ProtocolDevice device;
-
 	protected LogLevel logLevel = LogLevel.WARN;
 	
 	public Protocol(String name, ProtocolDevice device) {
 		this.name = name;
 		this.device = device;
+		device.addProtocol(this);
 	}
 
 	public String getName() {

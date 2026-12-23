@@ -138,39 +138,30 @@ public class DeviceFactory {
         devices.add(pc);
 
         var physicalProtocol = new PhysicalProtocol(pc);
-        pc.addProtocol(physicalProtocol);
 
         EthernetProtocol ethernetProtocol = new EthernetProtocol(pc);
-        pc.addProtocol(ethernetProtocol);
         physicalProtocol.register(ethernetProtocol);
         
         ARPProtocol arpProtocol = new ARPProtocol(pc,false);
-        pc.addProtocol(arpProtocol);
         ethernetProtocol.register(arpProtocol);
 
         IPProtocol ipProtocol = new IPProtocol(pc,false);
-        pc.addProtocol(ipProtocol);
         ethernetProtocol.register(ipProtocol);
 
         ICMPProtocol icmpProtocol = new ICMPProtocol(pc);
         ipProtocol.register(icmpProtocol);
-        pc.addProtocol(icmpProtocol);
         		
         UDPProtocol udpProtocol = new UDPProtocol(pc);
         ipProtocol.register(udpProtocol);
-        pc.addProtocol(udpProtocol);
 
         DHCPProtocol dhcpProtocol = new DHCPProtocol(pc, false);
 		udpProtocol.register(dhcpProtocol);
-        pc.addProtocol(dhcpProtocol);
         
         DNSProtocol dnsProtocol = new DNSProtocol(pc, DNSProtocol.Type.CLIENT);
         udpProtocol.register(dnsProtocol);
-        pc.addProtocol(dnsProtocol);
 
         TCPProtocol tcpProtocol = new TCPProtocol(pc);
         ipProtocol.register(tcpProtocol);
-        pc.addProtocol(tcpProtocol);
 
 		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
 		pc.setSubnetMask(new SubnetMask(IPProtocol.ANY_ADDRESS));
@@ -191,39 +182,30 @@ public class DeviceFactory {
     	router.setDnsServer(router.getIPAddress());
 
 		var phys = new PhysicalProtocol(router);
-		router.addProtocol(phys);
 		
 		var eth = new EthernetProtocol(router);
-		router.addProtocol(eth);
 		phys.register(eth);
 		
 		var arpProtocol= new ARPProtocol(router,true);
-		router.addProtocol(arpProtocol);
 		eth.register(arpProtocol);
 		
 		var ipProtocol = new IPProtocol(router,true);
-		router.addProtocol(ipProtocol);
 		eth.register(ipProtocol);
 
 		var routingProtocol = new RoutingProtocol(router);
-		router.addProtocol(routingProtocol);
 		ipProtocol.register(routingProtocol);
 		
 		var imcp = new ICMPProtocol(router);
 		ipProtocol.register(imcp);
-		router.addProtocol(imcp);
 		
 		var udp = new UDPProtocol(router);
 		ipProtocol.register(udp);
-		router.addProtocol(udp);
 		
 		var dhcp = new DHCPProtocol(router,true);
 		udp.register(dhcp);
-		router.addProtocol(dhcp);
 
         DNSProtocol dnsProtocol = new DNSProtocol(router, DNSProtocol.Type.SERVER);
         udp.register(dnsProtocol);
-        router.addProtocol(dnsProtocol);
 
 		router.setSubnetMask(new SubnetMask("255.255.255.0"));
 		router.setMulticastAddress(router.getSubnetMask().calcBroadcastAddress(router.getIPAddress()));
@@ -239,39 +221,31 @@ public class DeviceFactory {
     	isp.setDnsServer(isp.getIPAddress());
 
 		var phys = new PhysicalProtocol(isp);
-		isp.addProtocol(phys);
 		
 		var eth = new EthernetProtocol(isp);
-		isp.addProtocol(eth);
 		phys.register(eth);
 		
+		@SuppressWarnings("unused")
 		var arpProtocol= new ARPProtocol(isp,true);
-		isp.addProtocol(arpProtocol);
 //		eth.register(arpProtocol);
 		
 		var ipProtocol = new IPProtocol(isp,true);
-		isp.addProtocol(ipProtocol);
 		eth.register(ipProtocol);
 
 		var routingProtocol = new RoutingProtocol(isp);
-		isp.addProtocol(routingProtocol);
 		ipProtocol.register(routingProtocol);
 		
 		var imcp = new ICMPProtocol(isp);
 		ipProtocol.register(imcp);
-		isp.addProtocol(imcp);
 		
 		var udp = new UDPProtocol(isp);
 		ipProtocol.register(udp);
-		isp.addProtocol(udp);
 		
 		var dhcp = new DHCPProtocol(isp,true);
 		udp.register(dhcp);
-		isp.addProtocol(dhcp);
 
         var dns = new DNSProtocol(isp, DNSProtocol.Type.RESOLVER);
         udp.register(dns);
-        isp.addProtocol(dns);
 
 		isp.setSubnetMask(new SubnetMask("255.255.255.0"));
 //		isp.setMulticastAddress(isp.getSubnetMask().calcBroadcastAddress(isp.getIPAddress()));
@@ -279,42 +253,35 @@ public class DeviceFactory {
 		return isp;
     }
 
-    public NameServer createNameServer(String name, IPAddress ip) {
+	public NameServer createNameServer(String name, IPAddress ip) {
         // boot logic for the PC
     	var mac = DeviceFactory.getInstance().createMACAddress();
         var ns = new NameServer(name, mac, ip);
         devices.add(ns);
 
         var physicalProtocol = new PhysicalProtocol(ns);
-        ns.addProtocol(physicalProtocol);
 
         EthernetProtocol ethernetProtocol = new EthernetProtocol(ns);
-        ns.addProtocol(ethernetProtocol);
         physicalProtocol.register(ethernetProtocol);
         
-        ARPProtocol arpProtocol = new ARPProtocol(ns,false);
-        ns.addProtocol(arpProtocol);
+        @SuppressWarnings("unused")
+		ARPProtocol arpProtocol = new ARPProtocol(ns,false);
 //        ethernetProtocol.register(arpProtocol);
 
         IPProtocol ipProtocol = new IPProtocol(ns,false);
-        ns.addProtocol(ipProtocol);
         ethernetProtocol.register(ipProtocol);
 
-        ICMPProtocol icmpProtocol = new ICMPProtocol(ns);
+		ICMPProtocol icmpProtocol = new ICMPProtocol(ns);
         ipProtocol.register(icmpProtocol);
-        ns.addProtocol(icmpProtocol);
         		
         UDPProtocol udpProtocol = new UDPProtocol(ns);
         ipProtocol.register(udpProtocol);
-        ns.addProtocol(udpProtocol);
         
         DNSProtocol dnsProtocol = new DNSProtocol(ns, DNSProtocol.Type.NAME_SERVER);
         udpProtocol.register(dnsProtocol);
-        ns.addProtocol(dnsProtocol);
 
         TCPProtocol tcpProtocol = new TCPProtocol(ns);
         ipProtocol.register(tcpProtocol);
-        ns.addProtocol(tcpProtocol);
 
 //		pc.setMulticastAddress(new IPAddress("192.168.1.255"));
 		ns.setSubnetMask(new SubnetMask(IPProtocol.ANY_ADDRESS));
@@ -329,31 +296,25 @@ public class DeviceFactory {
         devices.add(internet);
 
 		var phys = new PhysicalProtocol(internet);
-		internet.addProtocol(phys);
 		
 		var eth = new EthernetProtocol(internet);
-		internet.addProtocol(eth);
 		phys.register(eth);
 		
+		@SuppressWarnings("unused")
 		var arpProtocol= new ARPProtocol(internet,true);
-		internet.addProtocol(arpProtocol);
 //		eth.register(arpProtocol);
 		
 		var ipProtocol = new IPProtocol(internet,true);
-		internet.addProtocol(ipProtocol);
 		eth.register(ipProtocol);
 
 		var routingProtocol = new RoutingProtocol(internet);
-		internet.addProtocol(routingProtocol);
 		ipProtocol.register(routingProtocol);
 
 		var imcp = new ICMPProtocol(internet);
 		ipProtocol.register(imcp);
-		internet.addProtocol(imcp);
 		
 		var udp = new UDPProtocol(internet);
 		ipProtocol.register(udp);
-		internet.addProtocol(udp);
 		
 //		internet.setMulticastAddress(new IPAddress("192.168.1.255"));
 		internet.setSubnetMask(new SubnetMask("0.0.0.0"));
