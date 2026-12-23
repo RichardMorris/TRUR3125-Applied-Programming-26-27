@@ -27,7 +27,6 @@ public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>
 	public static final IPAddress LIMITED_MULTICAST_ADDRESS = new IPAddress("255.255.255.255");
 
 	public static final short ETHERTYPE = 0x800;
-	ProtocolDevice device;
 	boolean isRouter;
 	
 	IPFragmentHandler fragmentHandler;
@@ -39,8 +38,7 @@ public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>
 	DefaultPacketHandler defaultReciver;
 	List<LowerAdapter<IPPacket>> childProtocols = new ArrayList<>();
 	public IPProtocol(ProtocolDevice device, boolean isRouter) {
-		super(device.getName() + "-IP");
-		this.device = device;
+		super(device.getName() + "-IP", device);
 		this.isRouter = isRouter;
 		
         packetSender = new EthernetPacketSender(device,this);

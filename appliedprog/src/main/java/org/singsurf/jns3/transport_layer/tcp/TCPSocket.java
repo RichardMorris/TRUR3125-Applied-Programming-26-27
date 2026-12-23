@@ -161,7 +161,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 */
 	public void connect(IPAddress remoteAddress, short remotePort) {
 		localPort = tcpProtocol.getNewPrivatePort();
-		localAddress = tcpProtocol.device.getIPAddress();
+		localAddress = tcpProtocol.getDevice().getIPAddress();
 		this.remotePort = remotePort;
 		this.remoteAddress = remoteAddress;
 		tcpProtocol.connect(this);

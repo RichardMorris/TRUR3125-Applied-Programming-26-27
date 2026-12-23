@@ -728,7 +728,7 @@ public class DNSMessage implements ProtocolContainer {
 
 	/**
 	 * Creates a DNS query message for the specified domain name and query type.
-	 * @param device the protocol device
+	 * @param rdevice the protocol device
 	 * @param type the query type (e.g., TYPE_A, TYPE_NS)
 	 * @param name the domain name to query
 	 * @return a DNSMessage representing the query

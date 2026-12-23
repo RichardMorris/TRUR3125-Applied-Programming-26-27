@@ -29,7 +29,7 @@ import org.singsurf.jns3.network_layer.PacketSender;
  * that uses this protocol to translate the source IP.
  */
 public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> {
-	RoutingDevice device;
+	RoutingDevice rdevice;
 	
 	NATTable natTable = new NATTable();
 	Map<IPPrefix, MACAddress> prefixMap = new HashMap<>();
@@ -38,8 +38,8 @@ public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> 
 	RoutingHandler routingHandler;
 		
 	public RoutingProtocol(RoutingDevice device) {
-		super(device.getName() + "-NAT");
-		this.device = device;
+		super(device.getName() + "-NAT", device);
+		this.rdevice = device;
 		routingHandler = new RoutingHandler(this);
 		if(device.getPublicIP() != null) {
 			natTable.put(device.getIPAddress(), device.getPublicIP());
@@ -61,7 +61,7 @@ public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> 
 			logError("No more available addresses");
 			return null;
 		}
-		var preIP = device.getPrefix().getAddress();
+		var preIP = rdevice.getPrefix().getAddress();
 		var bytes = preIP.getBytes();
 		bytes[3] = seqNumber++;
 		var publicIP = new IPAddress(bytes);
@@ -86,13 +86,13 @@ public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> 
 	 */
 	public void registerDevice(int i, PrefixDevice dev) {
 		prefixMap.put(dev.getPrefix(), dev.getMACAddress());		
-		var eth = device.getEthernetProtocol();
+		var eth = rdevice.getEthernetProtocol();
 		eth.putPortMapping(i, dev.getMACAddress());
 	}
 
 	public void registerDevice(int i, ProtocolDevice dev, IPPrefix prefix) {
 		prefixMap.put(prefix, dev.getMACAddress());		
-		var eth = device.getEthernetProtocol();
+		var eth = rdevice.getEthernetProtocol();
 		eth.putPortMapping(i, dev.getMACAddress());
 	}
 

@@ -28,16 +28,13 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	public static final byte UDP_PROTOCOL = 0x11;
 
 	UDPController udpController;
-	ProtocolDevice device;
-	String name;
 	UDPSocketFactory socketFactory;
 	List<LowerSocketAdapter<UDPDatagram>> childProtocols = new ArrayList<>();
 	
 	List<Short> usedPrivatePorts = new ArrayList<>();
 
 	public UDPProtocol(ProtocolDevice device) {
-		super(device.getName() + "-UDP");
-		this.device = device;
+		super(device.getName() + "-UDP", device);
 		udpController = new UDPController(this);
 		socketFactory = new UDPSocketFactory(this);
 	}

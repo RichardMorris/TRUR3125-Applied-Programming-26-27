@@ -25,7 +25,7 @@ public class IPFragmentHandler implements PacketHandler {
 	
 	public IPFragmentHandler(IPProtocol prot, ProtocolDelegator<IPPacket> receiver) {
 		this.protocol = prot;
-		pc = prot.device;
+		pc = prot.getDevice();
 		this.receiver = receiver;
 	}
 	

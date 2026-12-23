@@ -28,7 +28,7 @@ public class TTLDecrementor implements PacketReceiver {
 		var errorMsg = ICMPMessage.createTTLExpired(packet);
 		var errorPacket = new IPPacket(
 			ICMPProtocol.IMCP_PROTOCOL, 64,
-			protocol.device.getIPAddress(), packet.getSourceAddress(), 
+			protocol.getDevice().getIPAddress(), packet.getSourceAddress(), 
 			errorMsg.getBytes());
 		protocol.logInfo("Expired TTL "+packet);
 		protocol.getPacketSender().send(errorPacket);

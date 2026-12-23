@@ -38,7 +38,6 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	}
 
 	Type type;
-	ProtocolDevice device;
 
 	IPAddress rootNameServer;
 	ZoneTable zoneTable;
@@ -69,8 +68,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<UDPDatag
 	UDPSocketFactory factory;
 	
 	public DNSProtocol(ProtocolDevice device, Type type) {
-		super(device.getName() + "-DNS");
-		this.device = device;
+		super(device.getName() + "-DNS", device);
 		this.type = type;
 		zoneTable = new ZoneTable(this);
 		if(type == Type.CLIENT) {

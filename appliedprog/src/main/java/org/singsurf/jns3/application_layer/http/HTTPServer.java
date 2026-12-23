@@ -30,8 +30,6 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 	public static final short PUBLIC_PORT = 80;
 	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
-	ProtocolDevice device;
-
 	TCPSocketFactory socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	FileLoader pageLoader;
@@ -45,8 +43,7 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<SocketMes
 	 * @param pageLoader The PageLoader used to load requested pages.
 	 */
 	public HTTPServer(ProtocolDevice device, FileLoader pageLoader) {
-		super(device.getName() + "-HTD");
-		this.device = device;
+		super(device.getName() + "-HTD", device);
 		this.pageLoader = pageLoader;
 		device.addProtocol(this);
 		device.getTCPProtocol().register(this);

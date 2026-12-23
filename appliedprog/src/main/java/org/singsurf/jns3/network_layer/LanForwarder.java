@@ -22,14 +22,15 @@ public class LanForwarder implements PacketHandler {
 	@Override
 	public HandlerStatus handle(IPPacket packet) {
 		var destIP = packet.getDestinationAddress();
-		if(destIP.equals(protocol.device.getIPAddress())) {
+		var device = protocol.getDevice();
+		if(destIP.equals(device.getIPAddress())) {
 			return HandlerStatus.CONTINUE;
 		}
-		if(protocol.device.getSubnetMask().matches(
-				protocol.device.getIPAddress(), destIP)) {
+		if(device.getSubnetMask().matches(
+				device.getIPAddress(), destIP)) {
 			protocol.getPacketSender().send(packet);
 			
-			if(destIP.equals(protocol.device.getMulticastAddress()) 
+			if(destIP.equals(device.getMulticastAddress()) 
 					|| destIP.equals(IPProtocol.LIMITED_MULTICAST_ADDRESS)) {
 					return HandlerStatus.CONTINUE;
 			} else {

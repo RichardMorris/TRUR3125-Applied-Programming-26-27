@@ -2,7 +2,6 @@ package org.singsurf.jns3.transport_layer.dhcp;
 
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
-import org.singsurf.jns3.hardware.AddressableDevice;
 import org.singsurf.jns3.network_layer.SubnetMask;
 
 /**
@@ -11,13 +10,9 @@ import org.singsurf.jns3.network_layer.SubnetMask;
  */
 public class AckHandler implements ProtocolHandler<DHCPMessage> {
 	DHCPProtocol dhcpProtocol;
-	AddressableDevice device;
-	String name;
 	
 	public AckHandler(DHCPProtocol dhcpProtocol) {
 		this.dhcpProtocol = dhcpProtocol;
-		this.device = dhcpProtocol.device;
-		this.name = dhcpProtocol.device.getName() + "-DHCP-Ack";
 	}
 	
 	@Override
@@ -37,10 +32,11 @@ public class AckHandler implements ProtocolHandler<DHCPMessage> {
 
 		dhcpProtocol.logInfo("Received DHCP Ack message YIADDR "+ message.getYiaddr().toString());
 
-		dhcpProtocol.device.setIPAddress(message.getYiaddr());
-		dhcpProtocol.device.setSubnetMask(new SubnetMask(
+		var device = dhcpProtocol.getDevice();
+		device.setIPAddress(message.getYiaddr());
+		device.setSubnetMask(new SubnetMask(
 				message.getOption(DHCPMessage.OPT_SUBNET_MASK).getDataAsIPAddress()));
-		dhcpProtocol.device.setDefaultGateway(
+		device.setDefaultGateway(
 				message.getOption(DHCPMessage.OP_ROUTER_IP).getDataAsIPAddress());
 		dhcpProtocol.announceAddress();
 		

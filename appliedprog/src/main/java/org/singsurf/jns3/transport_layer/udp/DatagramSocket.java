@@ -73,7 +73,7 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 	 */
 	public void connect(IPAddress remoteAddress, short remotePort) {
 		localPort = localPort == -1 ? protocol.getNewPrivatePort() : localPort;
-		localAddress = localAddress == null ? protocol.device.getIPAddress() : localAddress;
+		localAddress = localAddress == null ? protocol.getDevice().getIPAddress() : localAddress;
 		this.remotePort = remotePort;
 		this.remoteAddress = remoteAddress;
 		protocol.connect(this);

@@ -29,7 +29,6 @@ public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPData
 	public static final short DHCP_CLIENT_PORT = 68;
 
 	boolean isServer;
-	ProtocolDevice device;
 
 	DatagramSocket multicast_socket;	
 	UDPSocketFactory factory;
@@ -60,9 +59,8 @@ public class DHCPProtocol extends Protocol implements LowerSocketAdapter<UDPData
 	 * @param isServer true if this is a server, false if it is a client
 	 */
 	public DHCPProtocol(ProtocolDevice device,boolean isServer) {
-		super(device.getName() + "-DHC");
+		super(device.getName() + "-DHC", device);
 		this.isServer = isServer;
-		this.device = device;
 		delgator = new ProtocolDelegator<DHCPMessage>(this);
 		if(isServer) {
 			delgator.addHandler(new DiscoverHandler(this));

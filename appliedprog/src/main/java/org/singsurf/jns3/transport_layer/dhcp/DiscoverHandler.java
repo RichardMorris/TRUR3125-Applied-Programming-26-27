@@ -2,7 +2,6 @@ package org.singsurf.jns3.transport_layer.dhcp;
 
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
-import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
@@ -14,12 +13,9 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
  */
 public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 	DHCPProtocol dhcpProtocol;
-	ProtocolDevice device;
-	String name;
+
 	public DiscoverHandler(DHCPProtocol dhcpProtocol) {
 		this.dhcpProtocol = dhcpProtocol;
-		this.device = dhcpProtocol.device;
-		this.name = dhcpProtocol.device.getName() + "-DHCP-Discover";
 	}
 	
 	@Override
@@ -34,7 +30,7 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 			dhcpProtocol.logError("No requested IP address in DHCP Discover message");
 			return HandlerStatus.COMPLETED;
 		}
-		
+		var device = dhcpProtocol.getDevice();
 		var routingProtocol = device.getRoutingProtocol();
 		var offerIP = routingProtocol.allocateLocalIP();
 				

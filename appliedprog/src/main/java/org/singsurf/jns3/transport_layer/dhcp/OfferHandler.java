@@ -4,7 +4,6 @@ import java.util.ArrayList;
 
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
-import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.SubnetMask;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 
@@ -15,13 +14,9 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
  */
 public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 	DHCPProtocol dhcpProtocol;
-	ProtocolDevice device;
-	String name;
 	
 	public OfferHandler(DHCPProtocol dhcpProtocol) {
 		this.dhcpProtocol = dhcpProtocol;
-		this.device = dhcpProtocol.device;
-		this.name = dhcpProtocol.device.getName() + "-DHCP-Offer";
 	}
 	
 	@Override
@@ -44,7 +39,7 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 		var dnsOpt = message.getOption(DHCPMessage.OPT_DNS_IPS);
 		if(dnsOpt != null) {
 			var dnsIP = dnsOpt.getDataAsIPAddress();
-			dhcpProtocol.device.setDnsServer(dnsIP);
+			dhcpProtocol.getDevice().setDnsServer(dnsIP);
 		} else {
 			dhcpProtocol.logError("No DNS IP address in DHCP Offer message");
 		}
@@ -60,7 +55,7 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 		if(subop != null) {
 			var maskIP = subop.getDataAsIPAddress();
 			var subnetMask = new SubnetMask(maskIP);
-			dhcpProtocol.device.setSubnetMask(subnetMask);
+			dhcpProtocol.getDevice().setSubnetMask(subnetMask);
 		} else {
 			dhcpProtocol.logError("No subnet mask in DHCP Offer message");
 		}

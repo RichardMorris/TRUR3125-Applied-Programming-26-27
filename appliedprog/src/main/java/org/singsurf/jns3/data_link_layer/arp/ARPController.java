@@ -25,7 +25,7 @@ public class ARPController implements FrameHandler {
     ARPProtocol arpProtocol;
     
     ARPController(ARPProtocol prot) {
-		this.device = prot.device;
+		this.device = prot.getDevice();
 		this.arpProtocol = prot;
 	}
 

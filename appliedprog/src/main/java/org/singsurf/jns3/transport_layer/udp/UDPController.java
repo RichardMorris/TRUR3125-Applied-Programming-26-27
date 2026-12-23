@@ -27,12 +27,11 @@ public class UDPController implements PacketHandler {
 	UDPProtocol protocol;
 	ProtocolDevice device;
 	PacketSender packetSender;
-//	Map<IPAddress,Map<Short, ProtocolSocket<UDPDatagram>>> bindings = new HashMap<>();
 	Map<Short, Set<DatagramSocket>> bindings = new HashMap<>();
 	
 	UDPController(UDPProtocol prot) {
 		this.protocol = prot;
-		this.device = prot.device;
+		this.device = prot.getDevice();
 	}
 	
 	void setPacketSender(PacketSender packetSender) {

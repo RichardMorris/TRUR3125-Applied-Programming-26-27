@@ -18,9 +18,6 @@ import org.singsurf.jns3.physical_layer.MultiPortByteReceiver;
  * port mapping, and delegation to handlers.
  */
 public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, UpperPort<EthernetFrame> {
-	String name;
-	ProtocolDevice device;
-
 	PortMapper portMapper;
 	ByteToFrameConverter converter = new ByteToFrameConverter();
 	MultiPortByteReceiver byteReceiver;
@@ -30,8 +27,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 	List<LowerAdapter<EthernetFrame>> childProtocols = new ArrayList<>();
 
 	public EthernetProtocol(ProtocolDevice device) {
-		super(device.getName() + "-ETH");
-		this.device = device;
+		super(device.getName() + "-ETH", device);
 		this.portMapper = new MultiPortMapper(
 			device.getNumInternalPorts(),
 			device.getNumExternalPorts());

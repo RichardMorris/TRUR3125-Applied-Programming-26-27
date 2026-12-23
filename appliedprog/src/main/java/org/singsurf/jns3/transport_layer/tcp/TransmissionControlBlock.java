@@ -22,7 +22,6 @@ public class TransmissionControlBlock implements TickListener {
 	AddressQuartet quartet;
 	
 	TCPProtocol tcpProtocol;
-	String name;
 	
 	/**
 	 * The base our sequence numbers.
@@ -74,7 +73,6 @@ public class TransmissionControlBlock implements TickListener {
 	 * @param quartet the local and remote IP addresses and ports.
 	 */
 	TransmissionControlBlock(TCPProtocol tcpProtocol, AddressQuartet quartet) {
-		name = tcpProtocol.device.getName() + "-TCB";
 		tcpProtocol.logInfo("Creating TCB for " + quartet);
 		this.tcpProtocol = tcpProtocol;
 		setInitialSeqNum(random.nextInt());

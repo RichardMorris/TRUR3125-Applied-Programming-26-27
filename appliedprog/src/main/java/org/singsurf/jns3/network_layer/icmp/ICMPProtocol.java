@@ -21,14 +21,12 @@ import org.singsurf.jns3.network_layer.PacketSender;
 public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 	public static final byte IMCP_PROTOCOL = 0x01;
 	
-	ProtocolDevice device;
 	ICMPPacketReceiver icmpPacketReceiver;
 	PingController pingController;
 	PingRequestHandler pingRequestHandler;
 	
 	public ICMPProtocol(ProtocolDevice device) {
-		super(device.getName() + "-ICMP");
-		this.device = device;
+		super(device.getName() + "-ICMP", device);
 		icmpPacketReceiver = new ICMPPacketReceiver(this);
 		pingController = PingController.newInstance(this,device);
 		icmpPacketReceiver.addHandler(pingController);

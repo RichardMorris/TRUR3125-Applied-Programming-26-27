@@ -2,7 +2,6 @@ package org.singsurf.jns3.transport_layer.dhcp;
 
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
-import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
@@ -15,12 +14,9 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
  */
 public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 	DHCPProtocol dhcpProtocol;
-	ProtocolDevice device;
-	String name;
+
 	public RequestHandler(DHCPProtocol dhcpProtocol) {
 		this.dhcpProtocol = dhcpProtocol;
-		this.device = dhcpProtocol.device;
-		this.name = dhcpProtocol.device.getName() + "-DHCP-Request";
 	}
 	
 	@Override
@@ -28,7 +24,8 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 		if(message.op != DHCPMessage.DHCP_OP_DISCOVER 
 				|| message.siaddr.equals(IPProtocol.ANY_ADDRESS)) {
 			return HandlerStatus.CONTINUE;
-		}		
+		}
+		var device = dhcpProtocol.getDevice();
 		if(!device.getIPAddress().equals(message.getSiaddr())) {
 			dhcpProtocol.logInfo("Requested IP address " + message.getSiaddr() + " does not match device IP address " + device.getIPAddress());
 			return HandlerStatus.COMPLETED;
@@ -60,7 +57,7 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 		device.getArpProtocol().remove(message.getCiaddr());
 		
 		device.getArpProtocol().put(message.yiaddr, message.getMacAddress());
-		var routingProtocol = dhcpProtocol.device.getRoutingProtocol();
+		var routingProtocol = device.getRoutingProtocol();
 		routingProtocol.allocatePublicIP(message.yiaddr);
 		return HandlerStatus.COMPLETED;
 	}

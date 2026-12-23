@@ -13,8 +13,8 @@ public class MultiPortFrameSender implements FrameSender {
 
 	MultiPortFrameSender(EthernetProtocol routerEthernetProtocol) {
 		this.ethernetProtocol = routerEthernetProtocol;
-		senders = new BufferedFrameSender[ethernetProtocol.device.getNumPorts()];
-		for(int i = 0; i < ethernetProtocol.device.getNumPorts(); i++) {
+		senders = new BufferedFrameSender[ethernetProtocol.getDevice().getNumPorts()];
+		for(int i = 0; i < ethernetProtocol.getDevice().getNumPorts(); i++) {
 			senders[i] = new BufferedFrameSender();
 		}
 	}
@@ -23,7 +23,7 @@ public class MultiPortFrameSender implements FrameSender {
 	public void send(EthernetFrame frame) {
 		ethernetProtocol.logSend(frame.toString());
 
-		if(ethernetProtocol.device.getNumPorts() == 1) {
+		if(ethernetProtocol.getDevice().getNumPorts() == 1) {
 			senders[0].send(frame);
 			return;
 		}
@@ -40,7 +40,7 @@ public class MultiPortFrameSender implements FrameSender {
 	}
 
 	public void setByteSenders(BlockingEndPoint[] bep) {
-		for(int i = 0; i < ethernetProtocol.device.getNumPorts(); i++) {
+		for(int i = 0; i < ethernetProtocol.getDevice().getNumPorts(); i++) {
 			senders[i].setByteSender(bep[i]);
 		}
 	}	

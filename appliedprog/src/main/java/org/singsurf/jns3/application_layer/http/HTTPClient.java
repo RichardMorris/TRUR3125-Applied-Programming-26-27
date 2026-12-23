@@ -26,8 +26,6 @@ import org.singsurf.jns3.transport_layer.tcp.TCPSocketFactory;
 public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMessage>, TickListener {
 	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
-	ProtocolDevice device;
-
 	List<String> receivedPages = new ArrayList<>();
 	TCPSocketFactory socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
@@ -37,8 +35,7 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<SocketMes
 	String requestPage=null;
 	
 	public HTTPClient(ProtocolDevice device) {
-		super(device.getName() + "-HTC");
-		this.device = device;
+		super(device.getName() + "-HTC", device);
 		device.addProtocol(this);
 		device.getTCPProtocol().register(this);
 		GlobalWallClock.getInstance().addTickListener(this);

@@ -33,9 +33,9 @@ public class ARPUpdater implements FrameHandler {
 
 		var sourceIP = packet.getSourceAddress();
 		var sourceMAC = frame.getSource();
-		if(ipProtocol.device.getSubnetMask().matches(
-				ipProtocol.device.getIPAddress(), sourceIP)) {			
-			ipProtocol.device.getArpProtocol().put(sourceIP, sourceMAC);
+		var device = ipProtocol.getDevice();
+		if(device.getSubnetMask().matches(device.getIPAddress(), sourceIP)) {			
+			device.getArpProtocol().put(sourceIP, sourceMAC);
 		}
 		return HandlerStatus.CONTINUE;
 	}

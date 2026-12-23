@@ -2,6 +2,7 @@ package org.singsurf.jns3.generic_protocol;
 
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
+import org.singsurf.jns3.hardware.ProtocolDevice;
 
 /**
  * Base class for all protocols in the system.
@@ -9,15 +10,23 @@ import org.singsurf.jns3.Jns3Logger.LogLevel;
  */
 public abstract class Protocol {
 	protected final String name;
-	LogLevel logLevel = LogLevel.WARN;
+	protected final ProtocolDevice device;
+
+	protected LogLevel logLevel = LogLevel.WARN;
 	
-	public Protocol(String name) {
-		super();
+	public Protocol(String name, ProtocolDevice device) {
 		this.name = name;
+		this.device = device;
 	}
 
 	public String getName() {
 		return name;
+	}
+	
+	
+
+	public ProtocolDevice getDevice() {
+		return device;
 	}
 
 	public void logError(String message) {
@@ -47,7 +56,6 @@ public abstract class Protocol {
 	}
 	
 	public void setLogLevel(LogLevel level) {
-		System.out.println("Setting log level for "+getName()+" to "+level);
 		this.logLevel = level;
 	}
 }

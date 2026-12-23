@@ -21,7 +21,7 @@ public class RoutingHandler implements ProtocolHandler<IPPacket> {
 	
 	public RoutingHandler(RoutingProtocol routingProtocol) {
 		this.routingProtocol = routingProtocol;
-		this.device = routingProtocol.device;
+		this.device = routingProtocol.rdevice;
 	}
 
 	@Override

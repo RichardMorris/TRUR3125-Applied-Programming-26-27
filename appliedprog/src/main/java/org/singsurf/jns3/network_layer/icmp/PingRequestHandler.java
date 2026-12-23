@@ -33,7 +33,7 @@ public class PingRequestHandler implements ICMPMessageHandler {
 
 	public PingRequestHandler(ICMPProtocol prot) {
 		this.icmpProtocol = prot;
-		this.device = prot.device;
+		this.device = prot.getDevice();
 		
 	}
 

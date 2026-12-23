@@ -19,7 +19,6 @@ import org.singsurf.jns3.network_layer.IPProtocol;
  * It handles ARP requests and replies, maintains an ARP table, and provides methods for sending ARP requests.
  */
 public class ARPProtocol extends Protocol implements LowerAdapter<EthernetFrame> {
-	ProtocolDevice device;
 	boolean isRouter;
 	ARPController arpController;
 	ARPForwarder arpForwarder;
@@ -29,8 +28,7 @@ public class ARPProtocol extends Protocol implements LowerAdapter<EthernetFrame>
 	public static short ARP_ETHER_TYPE = 0x0806;
 
 	public ARPProtocol(ProtocolDevice device, boolean isRouter) {
-		super(device.getName() + "-ARP");
-		this.device = device;
+		super(device.getName() + "-ARP", device);
 		this.arpController = new ARPController(this);
 		this.isRouter = isRouter;
 		arpForwarder = new ARPForwarder(device);
