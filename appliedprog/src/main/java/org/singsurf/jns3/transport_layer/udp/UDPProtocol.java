@@ -24,12 +24,12 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
  * and a controller for handling incoming UDP packets
  * directed them to the appropriate socket.
  */
-public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, UpperSocketPort<DatagramSocket,UDPDatagram> {
+public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, UpperSocketPort<UDPSocket,UDPDatagram> {
 	public static final byte UDP_PROTOCOL = 0x11;
 
 	UDPController udpController;
 	UDPSocketFactory socketFactory;
-	List<LowerSocketAdapter<DatagramSocket,UDPDatagram>> childProtocols = new ArrayList<>();
+	List<LowerSocketAdapter<UDPSocket,UDPDatagram>> childProtocols = new ArrayList<>();
 	
 	List<Short> usedPrivatePorts = new ArrayList<>();
 
@@ -50,7 +50,7 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	}
 
 	@Override
-	public void register(LowerSocketAdapter<DatagramSocket,UDPDatagram> adapter) {
+	public void register(LowerSocketAdapter<UDPSocket,UDPDatagram> adapter) {
 		adapter.setSocketFactory(socketFactory);
 		childProtocols.add(adapter);
 	}
@@ -68,7 +68,7 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	}
 
 	@Override
-	public List<LowerSocketAdapter<DatagramSocket,UDPDatagram>> getChildProtocols() {
+	public List<LowerSocketAdapter<UDPSocket,UDPDatagram>> getChildProtocols() {
 		return childProtocols;
 	}
 
@@ -91,7 +91,7 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		udpController.bind(socket);
 	}
 
-	public Map<Short, Set<DatagramSocket>> getBindings() {
+	public Map<Short, Set<UDPSocket>> getBindings() {
 		return udpController.bindings;
 	}
 

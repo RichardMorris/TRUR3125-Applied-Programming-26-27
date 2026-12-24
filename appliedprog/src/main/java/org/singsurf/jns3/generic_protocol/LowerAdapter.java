@@ -2,9 +2,6 @@ package org.singsurf.jns3.generic_protocol;
 
 import java.util.List;
 
-import org.singsurf.jns3.network_layer.IPPacket;
-import org.singsurf.jns3.network_layer.IPProtocol;
-
 /**
  * An adapter on the lower side of a protocols handling code.
  * @param <A> data carrier for the lower level protocol.
@@ -17,13 +14,6 @@ public interface LowerAdapter<A extends ProtocolContainer> {
 	 * @return list of handlers in the order they should be processed.
 	 */
 	public List<ProtocolHandler<A>> getInboundHandlers();
-
-//	/**
-//	 * Sets the callback function provide by the lower level
-//	 * protocol for handling modified messages.
-//	 * @param receiver the receiver for new or modified messages.
-//	 */
-//	public void setInboundCallback(ProtocolReceiver<A> receiver);
 	
 	/**
 	 * Sets the sender used to for transmitting out bound messages.

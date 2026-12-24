@@ -1,8 +1,5 @@
 package org.singsurf.jns3.generic_protocol;
 
-import org.singsurf.jns3.network_layer.IPPacket;
-import org.singsurf.jns3.network_layer.IPProtocol;
-
 /**
  * An adapter on the lower side of a protocols handling code.
  * @param <A> data carrier for the lower level protocol.

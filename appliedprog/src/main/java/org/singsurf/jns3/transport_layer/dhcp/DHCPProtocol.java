@@ -16,7 +16,7 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
 import org.singsurf.jns3.transport_layer.SocketMessage;
-import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
+import org.singsurf.jns3.transport_layer.udp.UDPSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 
 /**
@@ -25,7 +25,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
  * Local IP addresses are allocated from the {@link RoutingProtocol}.
  */
 public class DHCPProtocol extends Protocol implements 
-		LowerSocketAdapter<DatagramSocket,UDPDatagram>, 
+		LowerSocketAdapter<UDPSocket,UDPDatagram>, 
 		ProtocolReceiver<SocketMessage>, 
 		TickListener {
 	public static final short DHCP_SERVER_PORT = 67; 
@@ -33,14 +33,14 @@ public class DHCPProtocol extends Protocol implements
 
 	boolean isServer;
 
-	DatagramSocket multicast_socket;	
-	SocketFactory<DatagramSocket> factory;
+	UDPSocket multicast_socket;	
+	SocketFactory<UDPSocket> factory;
 	ProtocolDelegator<DHCPMessage> delgator;
 	
 	/** Sockets used by server to send offers/acknowledgements to clients.
 	 *  Key is the xid the messages. 
 	 **/
-	Map<Integer, DatagramSocket> offerSockets = new HashMap<>();
+	Map<Integer, UDPSocket> offerSockets = new HashMap<>();
 	/**
 	 * Offer Messages received by client from servers. 
 	 * Key is the xid of the message. 
@@ -78,7 +78,7 @@ public class DHCPProtocol extends Protocol implements
 
 
 	@Override
-	public void setSocketFactory(SocketFactory<DatagramSocket> fact) {
+	public void setSocketFactory(SocketFactory<UDPSocket> fact) {
 		this.factory = fact;
 		multicast_socket = factory.createSocket("DHCP Socket", this);
 		multicast_socket.bind(IPProtocol.ANY_ADDRESS,

@@ -5,9 +5,9 @@ import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.transport_layer.SocketMessage;
 
 /**
- * A factory for creating {@link DatagramSocket} instances.
+ * A factory for creating {@link UDPSocket} instances.
  */
-public class UDPSocketFactory implements SocketFactory<DatagramSocket> {
+public class UDPSocketFactory implements SocketFactory<UDPSocket> {
 	UDPController udpController;
 	UDPProtocol udpProtocol;
 	
@@ -18,13 +18,13 @@ public class UDPSocketFactory implements SocketFactory<DatagramSocket> {
 	}
 
 	@Override
-	public DatagramSocket createSocket(String name) {
-		return new DatagramSocket(udpProtocol);
+	public UDPSocket createSocket(String name) {
+		return new UDPSocket(udpProtocol);
 	}
 
 	@Override
-	public DatagramSocket createSocket(String name, ProtocolReceiver<SocketMessage> receiver) {
-		return new DatagramSocket(udpProtocol, receiver);
+	public UDPSocket createSocket(String name, ProtocolReceiver<SocketMessage> receiver) {
+		return new UDPSocket(udpProtocol, receiver);
 	}
 
 }

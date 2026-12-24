@@ -13,7 +13,7 @@ import org.singsurf.jns3.hardware.Terminal;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.SocketMessage;
-import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
+import org.singsurf.jns3.transport_layer.udp.UDPSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 
 /**
@@ -23,17 +23,17 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
  * 
  * See <a href="../../../../../../Week12.md">Week 12</a>.
  */
-public class ChatApplication implements TickListener, LowerSocketAdapter<DatagramSocket,UDPDatagram> {
+public class ChatApplication implements TickListener, LowerSocketAdapter<UDPSocket,UDPDatagram> {
 	public static final short PUBLIC_PORT = 42;
 	public static final short PRIVATE_PORT = 41;
 
 	ProtocolDevice pc;
 	Terminal terminal;
 	boolean isPrivate = false;
-	private List<DatagramSocket> sockets = new ArrayList<>();
+	private List<UDPSocket> sockets = new ArrayList<>();
 	public static boolean showPrompts = true;
 	
-	SocketFactory<DatagramSocket> socketFactory;
+	SocketFactory<UDPSocket> socketFactory;
 	
 	/**
 	 * Start the application in public mode.
@@ -80,7 +80,7 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<Datagra
 	 * @param ipAddress
 	 */
 	public void removeHost(IPAddress ipAddress) {
-		for(DatagramSocket socket : sockets) {
+		for(UDPSocket socket : sockets) {
 			if(socket.getLocalPort() == PRIVATE_PORT && socket.getLocalAddress().equals(ipAddress)) {
 				sockets.remove(socket);
 				socket.close();
@@ -164,7 +164,7 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<Datagra
 	}
 
 	@Override
-	public void setSocketFactory(SocketFactory<DatagramSocket> factory) {
+	public void setSocketFactory(SocketFactory<UDPSocket> factory) {
 		this.socketFactory = factory;
 	}
 	

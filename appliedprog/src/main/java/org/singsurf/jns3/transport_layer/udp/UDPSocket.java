@@ -15,17 +15,17 @@ import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
  * Sockets can be created by applications 
  * and bound to a port and IP address.
  */
-public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDevice {
+public class UDPSocket extends PolledSocket<UDPDatagram> implements NamedDevice {
 	UDPController udpController;	
 	UDPProtocol protocol;
 	
-	DatagramSocket(UDPProtocol protocol) {
+	UDPSocket(UDPProtocol protocol) {
 		super(protocol);
 		this.protocol = protocol;
 		this.udpController = ((UDPProtocol)protocol).udpController;
 	}
 
-	public DatagramSocket(UDPProtocol protocol, 
+	public UDPSocket(UDPProtocol protocol, 
 			ProtocolReceiver<SocketMessage> receiver) {
 		super(protocol, receiver);
 		this.protocol = protocol;

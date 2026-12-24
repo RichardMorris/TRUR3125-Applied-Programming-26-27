@@ -22,13 +22,13 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
 
 /**
  * Controller for incoming/outbound data
- * sent via a {@link DatagramSocket} using the UDP protocol.
+ * sent via a {@link UDPSocket} using the UDP protocol.
  */
 public class UDPController implements PacketHandler {
 	UDPProtocol protocol;
 	ProtocolDevice device;
 	PacketSender packetSender;
-	Map<Short, Set<DatagramSocket>> bindings = new HashMap<>();
+	Map<Short, Set<UDPSocket>> bindings = new HashMap<>();
 	
 	UDPController(UDPProtocol prot) {
 		this.protocol = prot;
@@ -67,7 +67,7 @@ public class UDPController implements PacketHandler {
 		socket.receive(msg);
 	}
 	
-	private DatagramSocket lookup(AddressQuartet quartet) {
+	private UDPSocket lookup(AddressQuartet quartet) {
 		var locPort = quartet.localPort();
 		var table = bindings.get(locPort);
 		if(table == null) {
@@ -97,7 +97,7 @@ public class UDPController implements PacketHandler {
 	}
 	
 
-	void sendDatagram(SocketMessage msg, DatagramSocket socket) {
+	void sendDatagram(SocketMessage msg, UDPSocket socket) {
 		var quartet = socket.getAddressQuartet();
 		
 		var pseudo = new UDPDatagram.PseudoHeader(msg.getSrcIP(), msg.getDestIP(), 
@@ -126,13 +126,13 @@ public class UDPController implements PacketHandler {
 	public void bind(ProtocolSocket socket) {
 		var table = bindings.computeIfAbsent(socket.getLocalPort(), 
 				k -> new HashSet<>());
-		table.add((DatagramSocket) socket);
+		table.add((UDPSocket) socket);
 	}
 
 	public void connect(ProtocolSocket socket) {
 		var table = bindings.computeIfAbsent(socket.getLocalPort(), 
 				k -> new HashSet<>());
-		table.add((DatagramSocket) socket);		
+		table.add((UDPSocket) socket);		
 	}
 
 	void unbind(ProtocolSocket datagramSocket) {
