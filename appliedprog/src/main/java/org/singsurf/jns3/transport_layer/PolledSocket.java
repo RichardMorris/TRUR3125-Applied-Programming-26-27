@@ -24,10 +24,10 @@ import org.singsurf.jns3.transport_layer.udp.UDPController;
  * which are be set using the {@link #bind(IPAddress, short)} method.
  * @param <T>
  */
-public abstract class PolledSocket<T extends ProtocolContainer> implements ProtocolSocket<T> {
+public abstract class PolledSocket<T extends ProtocolContainer> implements ProtocolSocket {
 	Protocol protocol;
-	protected final Queue<T> queue = new ArrayDeque<>();
-	protected final ProtocolReceiver<T> receiver;
+	protected final Queue<SocketMessage> queue = new ArrayDeque<>();
+	protected final ProtocolReceiver<SocketMessage> receiver;
 	
 	protected IPAddress localAddress=null;
 	protected short localPort=-1;
@@ -45,7 +45,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 		this.receiver = null;
 	}
 
-	public PolledSocket(Protocol prot, ProtocolReceiver<T> receiver) {
+	public PolledSocket(Protocol prot, ProtocolReceiver<SocketMessage> receiver) {
 		this.protocol = prot;
 		this.receiver = receiver;
 	}
@@ -56,7 +56,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	 * @param datagram message to send
 	 */
 	@Override
-	public abstract void send(T datagram);
+	public abstract void send(SocketMessage datagram);
 
 	/**
 	 * Receives a datagram from the socket.
@@ -66,7 +66,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	 * @param datagram the datagram to receive
 	 */
 	@Override
-	public void receive(T datagram) {
+	public void receive(SocketMessage datagram) {
 		var len = Math.min(datagram.toString().length(), 200);
 		protocol.logInfo("Received datagram " + datagram.toString().substring(0, len));
 		if(receiver != null) {
@@ -80,7 +80,7 @@ public abstract class PolledSocket<T extends ProtocolContainer> implements Proto
 	 * Polls the socket for an in bound datagram. If no datagram is available, returns null.
 	 * @return the next datagram in the queue, or null if no datagram is available.
 	 */
-	public T poll() {
+	public SocketMessage poll() {
 		return queue.poll();
 	}
 

@@ -17,6 +17,7 @@ import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
 
 /**
@@ -44,6 +45,7 @@ public class UDPController implements PacketHandler {
 				UDPProtocol.UDP_PROTOCOL, (short) packet.getContents().length);
 		var datagram = UDPDatagram.fromBytes(packet.getContents(),psudo);
 		var quartet = datagram.getAddressQuartet();
+		var msg = new SocketMessage(quartet, datagram.getContents());
 		var socket = lookup(quartet.fliped());
 		if(socket == null) {
 			if(packet.getDestinationAddress().equals(IPProtocol.LIMITED_MULTICAST_ADDRESS)) {
@@ -62,7 +64,7 @@ public class UDPController implements PacketHandler {
 			return;
 		}
 		protocol.logInfo("Received datagram from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
-		socket.receive(datagram);
+		socket.receive(msg);
 	}
 	
 	private DatagramSocket lookup(AddressQuartet quartet) {
@@ -95,10 +97,14 @@ public class UDPController implements PacketHandler {
 	}
 	
 
-	void sendDatagram(UDPDatagram datagram, DatagramSocket socket) {
+	void sendDatagram(SocketMessage msg, DatagramSocket socket) {
 		var quartet = socket.getAddressQuartet();
-		var pseudo = datagram.getPsudoHeader();
-
+		
+		var pseudo = new UDPDatagram.PseudoHeader(msg.getSrcIP(), msg.getDestIP(), 
+				UDPProtocol.UDP_PROTOCOL , (short) 0);
+		UDPDatagram datagram = new UDPDatagram(msg.getSrcPort(), msg.getDestPort(), 
+				msg.getContents(), pseudo);
+		
 		var remIP = quartet.remoteIP() != null ? quartet.remoteIP() : pseudo.destinationIP();
 		var locIP = quartet.localIP().equals(IPProtocol.ANY_ADDRESS) ? device.getIPAddress() : quartet.localIP();
 //		IPPacket packet = datagram.toIPPacket(
@@ -117,19 +123,19 @@ public class UDPController implements PacketHandler {
 		packetSender.send(packet);		  
 	}
 
-	public void bind(ProtocolSocket<UDPDatagram> socket) {
+	public void bind(ProtocolSocket socket) {
 		var table = bindings.computeIfAbsent(socket.getLocalPort(), 
 				k -> new HashSet<>());
 		table.add((DatagramSocket) socket);
 	}
 
-	public void connect(ProtocolSocket<UDPDatagram> socket) {
+	public void connect(ProtocolSocket socket) {
 		var table = bindings.computeIfAbsent(socket.getLocalPort(), 
 				k -> new HashSet<>());
 		table.add((DatagramSocket) socket);		
 	}
 
-	void unbind(ProtocolSocket<UDPDatagram> datagramSocket) {
+	void unbind(ProtocolSocket datagramSocket) {
 		var table = bindings.get(datagramSocket.getLocalPort());
 		if(table != null) {
 			table.remove(datagramSocket);

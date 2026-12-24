@@ -4,6 +4,7 @@ import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.PolledSocket;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 
@@ -25,18 +26,18 @@ public class DatagramSocket extends PolledSocket<UDPDatagram> implements NamedDe
 	}
 
 	public DatagramSocket(UDPProtocol protocol, 
-			ProtocolReceiver<UDPDatagram> receiver) {
+			ProtocolReceiver<SocketMessage> receiver) {
 		super(protocol, receiver);
 		this.protocol = protocol;
 		this.udpController = ((UDPProtocol)protocol).udpController;
 	}
 
 
-	public void send(UDPDatagram datagram) {
+	public void send(SocketMessage msg) {
 		if(udpController == null) {
 			protocol.logError("Socket is not bound to a controller");
 		}
-		udpController.sendDatagram(datagram,this);
+		udpController.sendDatagram(msg,this);
 	}
 
 	/**

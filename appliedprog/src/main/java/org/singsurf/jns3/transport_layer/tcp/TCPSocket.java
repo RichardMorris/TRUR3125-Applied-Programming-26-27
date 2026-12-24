@@ -5,6 +5,7 @@ import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.PolledSocket;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 
 /**
  * A socket that can be used by applications
@@ -123,7 +124,7 @@ public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevic
 	 * @return the new socket for the connection
 	 */
 	public TCPSocket accept(IPAddress srcIP, short srcPort) {
-		var socket = tcpProtocol.createSocket(tcpProtocol.getName()+"-ACCEPT");
+		var socket = tcpProtocol.socketFactory.createSocket(tcpProtocol.getName()+"-ACCEPT");
 		socket.localAddress = localAddress;
 		socket.localPort = localPort;
 		socket.remoteAddress = srcIP;

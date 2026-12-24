@@ -1,10 +1,8 @@
-package org.singsurf.jns3.transport_layer.tcp;
+package org.singsurf.jns3.transport_layer;
 
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
-import org.singsurf.jns3.transport_layer.AddressQuartet;
-import org.singsurf.jns3.transport_layer.PortAddr;
 
 /**
  * A message that can be sent or received through a TCPSocket.
@@ -23,6 +21,15 @@ public class SocketMessage implements ProtocolContainer {
 		this.srcPort = srcPort;
 		this.destPort = destPort;
 		this.contents = contents;
+	}
+
+	public SocketMessage(AddressQuartet quartet, byte[] payload) {
+
+		this.srcIP = quartet.localIP();
+		this.destIP = quartet.remoteIP();
+		this.srcPort = quartet.localPort();
+		this.destPort = quartet.remotePort();
+		this.contents = payload;
 	}
 
 	/**

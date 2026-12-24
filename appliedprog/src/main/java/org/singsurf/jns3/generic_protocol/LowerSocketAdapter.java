@@ -7,14 +7,14 @@ import org.singsurf.jns3.network_layer.IPProtocol;
  * An adapter on the lower side of a protocols handling code.
  * @param <A> data carrier for the lower level protocol.
  */
-public interface LowerSocketAdapter<S extends ProtocolSocket<T>, T extends ProtocolContainer> {
+public interface LowerSocketAdapter<S extends ProtocolSocket, T extends ProtocolContainer> {
 
 
 	/**
 	 * Sets the factory used to create sockets
 	 * @param factory the factory to use to create sockets
 	 */
-	public void setSocketFactory(SocketFactory<S,T> factory);
+	public void setSocketFactory(SocketFactory<S> factory);
 	
 	/**
 	 * Accepts a visitor for the lower level protocol, and attempts 

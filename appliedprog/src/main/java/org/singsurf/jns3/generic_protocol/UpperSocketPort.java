@@ -11,7 +11,7 @@ import java.util.List;
  * @param <T> data carrier for this protocol.
  */
 
-public interface UpperSocketPort<S extends ProtocolSocket<T>, T extends ProtocolContainer> {
+public interface UpperSocketPort<S extends ProtocolSocket, T extends ProtocolContainer> {
 	/**
 	 * Register a {@link LowerAdapter}
 	 * @param adapter

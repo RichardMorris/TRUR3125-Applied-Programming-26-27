@@ -6,16 +6,15 @@ import java.util.List;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
-import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.hardware.Terminal;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
-import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 
 /**
  * A simple chat application that allows a PC to send and receive messages 
@@ -34,7 +33,7 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<Datagra
 	private List<DatagramSocket> sockets = new ArrayList<>();
 	public static boolean showPrompts = true;
 	
-	SocketFactory<DatagramSocket, UDPDatagram> socketFactory;
+	SocketFactory<DatagramSocket> socketFactory;
 	
 	/**
 	 * Start the application in public mode.
@@ -113,12 +112,16 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<Datagra
 	 */
 	public void sayPublic(String message) {
 		terminal.display(pc.getName() + " says: " + message);
-		ProtocolSocket<UDPDatagram> socket = sockets.get(0);
-		var pseudo = new UDPDatagram.PseudoHeader(
-				pc.getIPAddress(), pc.getMulticastAddress(), UDPProtocol.UDP_PROTOCOL , (short) 0);
+		var socket = sockets.get(0);
+//		var pseudo = new UDPDatagram.PseudoHeader(
+//				pc.getIPAddress(), pc.getMulticastAddress(), UDPProtocol.UDP_PROTOCOL , (short) 0);
 //				pc.getIPAddress(), IPProtocol.LIMITED_MULTICAST_ADDRESS, UDPProtocol.UDP_PROTOCOL , (short) 0);
-		var datagram = new UDPDatagram(PUBLIC_PORT, PUBLIC_PORT, message.getBytes(),pseudo);
-		socket.send(datagram);
+//		var datagram = new UDPDatagram(PUBLIC_PORT, PUBLIC_PORT, message.getBytes(),pseudo);
+		var sockMsg = new SocketMessage(
+				pc.getIPAddress(), PUBLIC_PORT, 
+				pc.getMulticastAddress(), PUBLIC_PORT, 
+				message.getBytes());
+		socket.send(sockMsg);
 	}
 
 	private void say(String message, boolean echo) {
@@ -131,7 +134,12 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<Datagra
 		for(var socket : sockets) {
 			if(socket.getLocalPort() == PRIVATE_PORT) {
 //				Jns3Logger.logInfo("ChatApplication", "Sending private message to " + socket);
-				socket.send(new UDPDatagram(PRIVATE_PORT, PRIVATE_PORT, message.getBytes()));
+				//new UDPDatagram(PRIVATE_PORT, PRIVATE_PORT, message.getBytes()));
+				var sockMsg = new SocketMessage(
+						IPProtocol.ANY_ADDRESS, PRIVATE_PORT, 
+						IPProtocol.ANY_ADDRESS, PRIVATE_PORT, 
+						message.getBytes());
+				socket.send(sockMsg);
 			}
 		}
 	}
@@ -142,10 +150,10 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<Datagra
 	 */
 	@Override
 	public void onTick() {
-		UDPDatagram datagram;
+		SocketMessage datagram;
 		for(var socket : sockets) {
 			while((datagram = socket.poll()) != null) {
-				var source = datagram.getPsudoHeader().sourceIP();
+				var source = datagram.getSrcIP();
 				String message = new String(datagram.getContents());
 				if(showPrompts)
 					terminal.display(pc.getName() + ": " +  source + " says: " + message);
@@ -156,7 +164,7 @@ public class ChatApplication implements TickListener, LowerSocketAdapter<Datagra
 	}
 
 	@Override
-	public void setSocketFactory(SocketFactory<DatagramSocket,UDPDatagram> factory) {
+	public void setSocketFactory(SocketFactory<DatagramSocket> factory) {
 		this.socketFactory = factory;
 	}
 	

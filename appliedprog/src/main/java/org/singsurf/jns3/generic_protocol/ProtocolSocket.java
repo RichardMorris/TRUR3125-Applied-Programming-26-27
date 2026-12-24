@@ -2,26 +2,27 @@ package org.singsurf.jns3.generic_protocol;
 
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.PortAddr;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 
 /**
  * A generic protocol socket interface for sending and receiving datagrams.
  * 
  * @param <T> The type of datagram that this socket can send and receive.
  */
-public interface ProtocolSocket<T> {
+public interface ProtocolSocket {
 
 	/**
 	 * Sends a datagram through the socket.
 	 * 
 	 * @param datagram message to send
 	 */
-	void send(T datagram);
+	void send(SocketMessage datagram);
 
 	/**
 	 * Receives a datagram from the socket.
 	 * @param datagram the datagram to receive
 	 */
-	void receive(T datagram);
+	void receive(SocketMessage datagram);
 
 	/**
 	 * Binds the socket to a specific local IP address and port number.

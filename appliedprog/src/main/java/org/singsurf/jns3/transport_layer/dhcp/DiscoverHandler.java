@@ -5,7 +5,7 @@ import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
-import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 
 /**
  * Handles incoming DHCP Discover messages and sends DHCP Offer messages in response.
@@ -41,11 +41,17 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 				message,
 				device.getSubnetMask(),
 				device.getDnsServer());
-		UDPDatagram datagram = new UDPDatagram(
+//		UDPDatagram datagram = new UDPDatagram(
+//				DHCPProtocol.DHCP_SERVER_PORT, 
+//				DHCPProtocol.DHCP_CLIENT_PORT,  
+//				reply.getBytes());
+		var sockMsg = new SocketMessage(
+				IPProtocol.ANY_ADDRESS, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
-				DHCPProtocol.DHCP_CLIENT_PORT,  
+				IPProtocol.ANY_ADDRESS, 
+				DHCPProtocol.DHCP_CLIENT_PORT, 
 				reply.getBytes());
-
+		
 		device.getArpProtocol().put(currentIP, message.getMacAddress());
 
 		var sock = dhcpProtocol.factory.createSocket("DHCP Offer Socket");
@@ -55,7 +61,7 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 		dhcpProtocol.offerSockets.put(message.getXid(), sock);
 		
 		dhcpProtocol.logInfo("Sending DHCP Offer message yiaddr " + reply.yiaddr);
-		sock.send(datagram);
+		sock.send(sockMsg);
 		return HandlerStatus.COMPLETED;
 	}
 

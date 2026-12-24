@@ -19,15 +19,18 @@ import org.singsurf.jns3.hardware.RoutingDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.PortAddr;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
-import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 
 /**
  * Protocol for handling DNS messages over UDP. 
  * This class can act as a client, server, resolver, or name server depending on its type.	
  */
-public class DNSProtocol extends Protocol implements LowerSocketAdapter<DatagramSocket,UDPDatagram>, ProtocolReceiver<UDPDatagram>, GlobalWallClock.TickListener {
+public class DNSProtocol extends Protocol implements 
+		LowerSocketAdapter<DatagramSocket,UDPDatagram>, 
+		ProtocolReceiver<SocketMessage>,
+		GlobalWallClock.TickListener {
 	public static final short DNS_PORT = 53;
 	/**
 	 * Type of DNS server or client.
@@ -64,7 +67,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 	 * Maps the ID of a DNS query to the socket used to send it.
 	 */
 	Map<Short,DatagramSocket> sockets = new HashMap<>();
-	SocketFactory<DatagramSocket, UDPDatagram> factory;
+	SocketFactory<DatagramSocket> factory;
 	
 	public DNSProtocol(ProtocolDevice device, Type type) {
 		super(device.getName() + "-DNS", device);
@@ -76,7 +79,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 	}
 	
 	@Override
-	public void setSocketFactory(SocketFactory<DatagramSocket,UDPDatagram> factory) {
+	public void setSocketFactory(SocketFactory<DatagramSocket> factory) {
 		this.factory = factory;
 		if(type == Type.SERVER || type == Type.RESOLVER || type == Type.NAME_SERVER) {
 			listenerSocket = factory.createSocket("DHCP Socket", this);
@@ -91,15 +94,20 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 		DNSMessage message = DNSMessage.createQuery(this, DNSMessage.TYPE_A, domainName);
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
 
-		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT,
+//		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT,
+//				message.getBytes());
+		var sockMsg = new SocketMessage(
+				device.getIPAddress(), privPort, 
+				device.getDnsServer(), DNS_PORT, 
 				message.getBytes());
+		
 		logSend(message.summary());
 		
 		var socket = factory.createSocket(name);
 		socket.bind(device.getIPAddress(), privPort);
 		socket.connect(device.getDnsServer(), DNS_PORT);
 		sockets.put(message.getId(), socket);
-		socket.send(datagram);
+		socket.send(sockMsg);
 	}
 	
 	@Override
@@ -183,7 +191,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 	 */
 
 	@Override
-	public void receive(UDPDatagram datagram) {
+	public void receive(SocketMessage datagram) {
 		var dnsMessage = DNSMessage.fromBytes(this,datagram.getContents());
 		logRec(dnsMessage.summary());
 		logInfo(datagram.getAddressQuartet().toString());
@@ -205,7 +213,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 		
 		var queries = dnsMessage.getQuestions();
 		questions.add(dnsMessage);
-		originalAddr.put(dnsMessage.getId(), datagram.getSourcePortAddr());
+		originalAddr.put(dnsMessage.getId(), datagram.getSrcPortAddr());
 
 		for(var query: queries) {
 			logInfo(query.toString());
@@ -236,13 +244,20 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 		logInfo("Serving response for " + qmsg.getQuestions().get(0).name());
 
 		var portAddr = originalAddr.get(qmsg.getId());
-		var pseudo = new UDPDatagram.PseudoHeader(device.getIPAddress(), 
-				portAddr.ip(), UDPProtocol.UDP_PROTOCOL , (short) 0);
-		UDPDatagram datagram = new UDPDatagram(
-				DNS_PORT, portAddr.port(), rmsg.getBytes(), pseudo);
+//		var pseudo = new UDPDatagram.PseudoHeader(
+//				device.getIPAddress(), portAddr.ip(), 
+//				UDPProtocol.UDP_PROTOCOL , (short) 0);
+//		UDPDatagram datagram = new UDPDatagram(
+//				DNS_PORT, portAddr.port(), 
+//				rmsg.getBytes(), pseudo);
+
+		var sockMsg = new SocketMessage(
+				device.getIPAddress(), DNS_PORT, 
+				portAddr.ip(), portAddr.port(), 
+				rmsg.getBytes());
 
 		logSend(rmsg.summary());
-		listenerSocket.send(datagram);
+		listenerSocket.send(sockMsg);
 	}
 
 	/**
@@ -256,14 +271,18 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 		DNSMessage message = DNSMessage.createAResponse(this, id, 
 				(short) 0x8180, question, foundIP);
 		var portAddr = originalAddr.get(id);
-		var pseudo = new UDPDatagram.PseudoHeader(
-				device.getIPAddress(), portAddr.ip(), 
-				UDPProtocol.UDP_PROTOCOL , (short) 0);
-		var datagram = new UDPDatagram(DNS_PORT, portAddr.port(), 
-				message.getBytes(), pseudo);
+//		var pseudo = new UDPDatagram.PseudoHeader(
+//				device.getIPAddress(), portAddr.ip(), 
+//				UDPProtocol.UDP_PROTOCOL , (short) 0);
+//		var datagram = new UDPDatagram(DNS_PORT, portAddr.port(), 
+//				message.getBytes(), pseudo);
+		var sockMsg = new SocketMessage(
+				device.getIPAddress(), DNS_PORT, 
+				portAddr.ip(), portAddr.port(), 
+				message.getBytes());
 
 		logSend(message.summary());
-		listenerSocket.send(datagram);
+		listenerSocket.send(sockMsg);
 	}
 
 	/**
@@ -274,15 +293,19 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 	 */
 	void forwardResponse(DNSMessage message, short origId) {
 		var portAddr = originalAddr.get(origId);
-		var pseudo = new UDPDatagram.PseudoHeader(
-				device.getIPAddress(), portAddr.ip(), 
-				UDPProtocol.UDP_PROTOCOL , (short) 0);
-		var datagram = new UDPDatagram(
-				DNS_PORT, portAddr.port(),
-				message.getBytes(), pseudo);
+//		var pseudo = new UDPDatagram.PseudoHeader(
+//				device.getIPAddress(), portAddr.ip(), 
+//				UDPProtocol.UDP_PROTOCOL , (short) 0);
+//		var datagram = new UDPDatagram(
+//				DNS_PORT, portAddr.port(),
+//				message.getBytes(), pseudo);
 
+		var sockMsg = new SocketMessage(
+				device.getIPAddress(), DNS_PORT, 
+				portAddr.ip(), portAddr.port(), 
+				message.getBytes());
 		logSend(message.summary());
-		listenerSocket.send(datagram);
+		listenerSocket.send(sockMsg);
 	}
 
 	/**
@@ -416,10 +439,16 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 		var srcIP = ((RoutingDevice)device).getPublicIP();
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
 
-		var pseudo = new UDPDatagram.PseudoHeader(srcIP, destIP, 
-				UDPProtocol.UDP_PROTOCOL , (short) 0);
-		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT, 
-				message.getBytes(), pseudo);
+//		var pseudo = new UDPDatagram.PseudoHeader(
+//				srcIP, destIP, 
+//				UDPProtocol.UDP_PROTOCOL , (short) 0);
+//		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT, 
+//				message.getBytes(), pseudo);
+
+		var sockMsg = new SocketMessage(
+				srcIP, privPort, 
+				destIP, DNS_PORT, 
+				message.getBytes());
 
 		var socket = factory.createSocket(name, this);
 		socket.bind(srcIP, privPort);
@@ -427,7 +456,7 @@ public class DNSProtocol extends Protocol implements LowerSocketAdapter<Datagram
 		sockets.put(message.getId(), socket);
 		logSend(message.summary());
 		logInfo(socket.getAddressQuartet().toString());
-		socket.send(datagram);
+		socket.send(sockMsg);
 	}
 
 	public IPAddress getCacheAddressByName(String key) {

@@ -15,6 +15,7 @@ import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.udp.DatagramSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
 
@@ -25,7 +26,7 @@ import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
  */
 public class DHCPProtocol extends Protocol implements 
 		LowerSocketAdapter<DatagramSocket,UDPDatagram>, 
-		ProtocolReceiver<UDPDatagram>, 
+		ProtocolReceiver<SocketMessage>, 
 		TickListener {
 	public static final short DHCP_SERVER_PORT = 67; 
 	public static final short DHCP_CLIENT_PORT = 68;
@@ -33,7 +34,7 @@ public class DHCPProtocol extends Protocol implements
 	boolean isServer;
 
 	DatagramSocket multicast_socket;	
-	SocketFactory<DatagramSocket, UDPDatagram> factory;
+	SocketFactory<DatagramSocket> factory;
 	ProtocolDelegator<DHCPMessage> delgator;
 	
 	/** Sockets used by server to send offers/acknowledgements to clients.
@@ -77,7 +78,7 @@ public class DHCPProtocol extends Protocol implements
 
 
 	@Override
-	public void setSocketFactory(SocketFactory<DatagramSocket,UDPDatagram> fact) {
+	public void setSocketFactory(SocketFactory<DatagramSocket> fact) {
 		this.factory = fact;
 		multicast_socket = factory.createSocket("DHCP Socket", this);
 //		multicast_socket.bind(IPProtocol.LIMITED_MULTICAST_ADDRESS,
@@ -114,14 +115,19 @@ public class DHCPProtocol extends Protocol implements
 	public void startDiscovery() {
 		DHCPMessage message = DHCPMessage.createDiscoverMessage(device.getMACAddress(), device.getIPAddress());
 		discoverXID = message.getXid();
-		UDPDatagram datagram = new UDPDatagram(DHCP_CLIENT_PORT, DHCP_SERVER_PORT, message.getBytes());
+//		UDPDatagram datagram = new UDPDatagram(DHCP_CLIENT_PORT, DHCP_SERVER_PORT, message.getBytes());
 		logInfo("Sending DCHP Discover current IP "+ device.getIPAddress().toString());
-		multicast_socket.send(datagram);
+		
+		var sockMsg = new SocketMessage(
+				IPProtocol.ANY_ADDRESS, DHCP_CLIENT_PORT, 
+				IPProtocol.ANY_ADDRESS, DHCP_SERVER_PORT, 
+				message.getBytes());
+		multicast_socket.send(sockMsg);
 	}
 
 	
 	@Override
-	public void receive(UDPDatagram msg) {
+	public void receive(SocketMessage msg) {
 		DHCPMessage dhcpMessage = new DHCPMessage(msg.getContents());
 		delgator.receive(dhcpMessage);
 	}

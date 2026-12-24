@@ -15,7 +15,7 @@ import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.PolledSocket;
-import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 
 /**
@@ -29,7 +29,7 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<TCPSocket
 	public static final short PUBLIC_PORT = 80;
 	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
-	SocketFactory<TCPSocket, SocketMessage> socketFactory;
+	SocketFactory<TCPSocket> socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	FileLoader pageLoader;
 	List<String> requests = new ArrayList<>();
@@ -55,7 +55,7 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<TCPSocket
 	 * @param factory The SocketFactory to set.
 	 */
 	@Override
-	public void setSocketFactory(SocketFactory<TCPSocket,SocketMessage> factory) {
+	public void setSocketFactory(SocketFactory<TCPSocket> factory) {
 		socketFactory = factory;
 		createServerSocket();
 	}

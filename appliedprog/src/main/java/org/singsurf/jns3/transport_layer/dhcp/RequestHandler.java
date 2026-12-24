@@ -4,7 +4,7 @@ import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
-import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 
 /**
  * Handles incoming DHCP Request messages and sends DHCP Acknowledgment (ACK) messages 
@@ -36,11 +36,17 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 		DHCPMessage reply = DHCPMessage.createAckMessage(
 				device.getMACAddress(), message, device.getSubnetMask(), device.getDnsServer());
 
-		UDPDatagram datagram = new UDPDatagram(
+//		UDPDatagram datagram = new UDPDatagram(
+//				DHCPProtocol.DHCP_SERVER_PORT, 
+//				DHCPProtocol.DHCP_CLIENT_PORT,  
+//				reply.getBytes());
+		var sockMsg = new SocketMessage(
+				IPProtocol.ANY_ADDRESS, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
-				DHCPProtocol.DHCP_CLIENT_PORT,  
+				IPProtocol.ANY_ADDRESS, 
+				DHCPProtocol.DHCP_CLIENT_PORT, 
 				reply.getBytes());
-
+		
 		// Send to socket that was created for this XID in the DiscoverHandler
 		var sock = dhcpProtocol.offerSockets.get(message.getXid());
 		if(sock == null) {
@@ -49,7 +55,7 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 		}
 		dhcpProtocol.logInfo("Sending DCHP Acknowledge YIADDR "+ message.getYiaddr().toString());
 
-		sock.send(datagram);
+		sock.send(sockMsg);
 		sock.close();
 		dhcpProtocol.offerSockets.remove(message.getXid());
 		

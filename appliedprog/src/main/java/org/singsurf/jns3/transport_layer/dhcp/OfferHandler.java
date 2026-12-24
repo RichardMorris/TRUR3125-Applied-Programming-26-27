@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.SubnetMask;
-import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 
 /**
  * Handles incoming DHCP Offer messages and stores them in the protocol for later processing.
@@ -70,11 +70,18 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 		dhcpProtocol.logInfo("Sending DCHP Request YIADDR "+ message.getYiaddr().toString());
 		DHCPMessage reply = DHCPMessage.createRequestMessage(message);
 		
-		UDPDatagram datagram = new UDPDatagram(
+//		UDPDatagram datagram = new UDPDatagram(
+//				DHCPProtocol.DHCP_CLIENT_PORT, 
+//				DHCPProtocol.DHCP_SERVER_PORT,  
+//				reply.getBytes());
+		
+		var sockMsg = new SocketMessage(
+				dhcpProtocol.multicast_socket.getLocalAddress(), 
 				DHCPProtocol.DHCP_CLIENT_PORT, 
-				DHCPProtocol.DHCP_SERVER_PORT,  
+				dhcpProtocol.multicast_socket.getRemoteAddress(), 
+				DHCPProtocol.DHCP_SERVER_PORT, 
 				reply.getBytes());
-		dhcpProtocol.multicast_socket.send(datagram);
+		dhcpProtocol.multicast_socket.send(sockMsg);
 	}
 
 }

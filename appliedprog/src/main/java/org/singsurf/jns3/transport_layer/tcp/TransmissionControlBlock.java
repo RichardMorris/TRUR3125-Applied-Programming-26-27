@@ -8,6 +8,7 @@ import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 
 /**
  * A hosts view of a TCP channel between ports on two devices.
@@ -288,7 +289,7 @@ public class TransmissionControlBlock implements TickListener {
 	 * @param msg The message to be sent.
 	 */
 	void queue(SocketMessage msg) {
-		messageQueue.add(new WaitingMessage(nextSeqNum,msg.contents));
+		messageQueue.add(new WaitingMessage(nextSeqNum,msg.getContents()));
 		nextSeqNum += msg.getContents().length;
 	}
 

@@ -16,7 +16,7 @@ import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.PolledSocket;
-import org.singsurf.jns3.transport_layer.tcp.SocketMessage;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 
 /**
@@ -26,7 +26,7 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<TCPSocket
 	static String le = Messages.getString("HTTP.LineEnd"); //$NON-NLS-1$
 
 	List<String> receivedPages = new ArrayList<>();
-	SocketFactory<TCPSocket, SocketMessage> socketFactory;
+	SocketFactory<TCPSocket> socketFactory;
 	List<TCPSocket> sockets = new ArrayList<>();
 	String compiledMessage = "";
 	
@@ -40,7 +40,7 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<TCPSocket
 	}
 
 	@Override
-	public void setSocketFactory(SocketFactory<TCPSocket,SocketMessage> factory) {
+	public void setSocketFactory(SocketFactory<TCPSocket> factory) {
 		this.socketFactory = factory;
 	}
 

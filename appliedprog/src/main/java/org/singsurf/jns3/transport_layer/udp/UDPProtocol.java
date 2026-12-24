@@ -83,11 +83,11 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		return -1;
 	}
 
-	public void connect(ProtocolSocket<UDPDatagram> socket) {
+	public void connect(ProtocolSocket socket) {
 		udpController.connect(socket);
 	}
 
-	public void bind(ProtocolSocket<UDPDatagram> socket) {
+	public void bind(ProtocolSocket socket) {
 		udpController.bind(socket);
 	}
 

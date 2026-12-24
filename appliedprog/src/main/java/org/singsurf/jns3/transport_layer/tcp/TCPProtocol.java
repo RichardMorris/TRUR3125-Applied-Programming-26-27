@@ -21,6 +21,7 @@ import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
 import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.PortAddr;
+import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TransmissionControlBlock.State;
 
 public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, UpperSocketPort<TCPSocket,SocketMessage> {
@@ -52,7 +53,7 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	 * Opens the socket, adding it to the bindings table.
 	 * @param tcpSocket
 	 */
-	public void connect(ProtocolSocket<SocketMessage> tcpSocket) {
+	public void connect(ProtocolSocket tcpSocket) {
 		var portAddr = tcpSocket.getRemotePortAddr();
 		logInfo("Binding socket " + tcpSocket);
 		bindings.put(portAddr, (TCPSocket) tcpSocket);
@@ -69,14 +70,14 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	 * 
 	 * @param tcpSocket
 	 */
-	public void bind(ProtocolSocket<SocketMessage> tcpSocket) {
+	public void bind(ProtocolSocket tcpSocket) {
 	}
 	/**
 	 * Opens a socket for listening.
 	 * Adds the socket to the listeners table.
 	 * @param tcpSocket
 	 */
-	public void listen(ProtocolSocket<SocketMessage> tcpSocket) {
+	public void listen(ProtocolSocket tcpSocket) {
 		var portAddr = tcpSocket.getLocalPortAddr();
 		listeners.put(portAddr, (TCPSocket) tcpSocket);
 	}
@@ -285,13 +286,5 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	public Map<PortAddr, TransmissionControlBlock> getChannels() {
 		return channels;
 	}
-
-
-
-	public TCPSocket createSocket(String string) {
-		return socketFactory.createSocket(string);
-	}
-
-
 
 }
