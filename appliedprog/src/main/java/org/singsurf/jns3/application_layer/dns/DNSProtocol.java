@@ -240,17 +240,10 @@ public class DNSProtocol extends Protocol implements
 	 * @param qmsg the query message
 	 */
 	void serveResponse(DNSMessage qmsg) {
-		var rmsg = zoneTable.buildResponse(qmsg);
 		logInfo("Serving response for " + qmsg.getQuestions().get(0).name());
 
+		var rmsg = zoneTable.buildResponse(qmsg);
 		var portAddr = originalAddr.get(qmsg.getId());
-//		var pseudo = new UDPDatagram.PseudoHeader(
-//				device.getIPAddress(), portAddr.ip(), 
-//				UDPProtocol.UDP_PROTOCOL , (short) 0);
-//		UDPDatagram datagram = new UDPDatagram(
-//				DNS_PORT, portAddr.port(), 
-//				rmsg.getBytes(), pseudo);
-
 		var sockMsg = new SocketMessage(
 				device.getIPAddress(), DNS_PORT, 
 				portAddr.ip(), portAddr.port(), 
@@ -271,11 +264,7 @@ public class DNSProtocol extends Protocol implements
 		DNSMessage message = DNSMessage.createAResponse(this, id, 
 				(short) 0x8180, question, foundIP);
 		var portAddr = originalAddr.get(id);
-//		var pseudo = new UDPDatagram.PseudoHeader(
-//				device.getIPAddress(), portAddr.ip(), 
-//				UDPProtocol.UDP_PROTOCOL , (short) 0);
-//		var datagram = new UDPDatagram(DNS_PORT, portAddr.port(), 
-//				message.getBytes(), pseudo);
+
 		var sockMsg = new SocketMessage(
 				device.getIPAddress(), DNS_PORT, 
 				portAddr.ip(), portAddr.port(), 
@@ -293,13 +282,6 @@ public class DNSProtocol extends Protocol implements
 	 */
 	void forwardResponse(DNSMessage message, short origId) {
 		var portAddr = originalAddr.get(origId);
-//		var pseudo = new UDPDatagram.PseudoHeader(
-//				device.getIPAddress(), portAddr.ip(), 
-//				UDPProtocol.UDP_PROTOCOL , (short) 0);
-//		var datagram = new UDPDatagram(
-//				DNS_PORT, portAddr.port(),
-//				message.getBytes(), pseudo);
-
 		var sockMsg = new SocketMessage(
 				device.getIPAddress(), DNS_PORT, 
 				portAddr.ip(), portAddr.port(), 
@@ -438,13 +420,6 @@ public class DNSProtocol extends Protocol implements
 	private void sendWithNewSocket(DNSMessage message, IPAddress destIP) {
 		var srcIP = ((RoutingDevice)device).getPublicIP();
 		var privPort = device.getUDPProtocol().getNewPrivatePort();
-
-//		var pseudo = new UDPDatagram.PseudoHeader(
-//				srcIP, destIP, 
-//				UDPProtocol.UDP_PROTOCOL , (short) 0);
-//		UDPDatagram datagram = new UDPDatagram(privPort, DNS_PORT, 
-//				message.getBytes(), pseudo);
-
 		var sockMsg = new SocketMessage(
 				srcIP, privPort, 
 				destIP, DNS_PORT, 

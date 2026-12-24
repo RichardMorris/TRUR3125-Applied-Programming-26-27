@@ -70,11 +70,6 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 		dhcpProtocol.logInfo("Sending DCHP Request YIADDR "+ message.getYiaddr().toString());
 		DHCPMessage reply = DHCPMessage.createRequestMessage(message);
 		
-//		UDPDatagram datagram = new UDPDatagram(
-//				DHCPProtocol.DHCP_CLIENT_PORT, 
-//				DHCPProtocol.DHCP_SERVER_PORT,  
-//				reply.getBytes());
-		
 		var sockMsg = new SocketMessage(
 				dhcpProtocol.multicast_socket.getLocalAddress(), 
 				DHCPProtocol.DHCP_CLIENT_PORT, 
