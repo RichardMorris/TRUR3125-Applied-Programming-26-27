@@ -3,9 +3,7 @@ package org.singsurf.jns3.transport_layer;
 import org.singsurf.jns3.network_layer.IPAddress;
 
 /**
- * A generic protocol socket interface for sending and receiving datagrams.
- * 
- * @param <T> The type of datagram that this socket can send and receive.
+ * A protocol socket interface for sending and receiving datagrams.
  */
 public interface ProtocolSocket {
 
@@ -43,24 +41,18 @@ public interface ProtocolSocket {
 
 	String getName();
 
+	IPAddress getLocalAddress();
+	
 	short getLocalPort();
 
-	IPAddress getLocalAddress();
-
-//	void setLocalAddress(IPAddress localAddress);
-	
-//	void setLocalPort(short localPort);
-	
 	IPAddress getRemoteAddress();
-
-//	void setRemoteAddress(IPAddress remoteAddress);
 	
 	short getRemotePort();
 	
-//	void setRemotePort(short remotePort);
+	PortAddr getLocalPortAddr();
 
 	PortAddr getRemotePortAddr();
 
-	PortAddr getLocalPortAddr();
+	AddressQuartet getAddressQuartet();
 
 }

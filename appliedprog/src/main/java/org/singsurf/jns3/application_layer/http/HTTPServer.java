@@ -13,7 +13,7 @@ import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
-import org.singsurf.jns3.transport_layer.PolledSocket;
+import org.singsurf.jns3.transport_layer.ProtocolSocket;
 import org.singsurf.jns3.transport_layer.SocketFactory;
 import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
@@ -108,7 +108,7 @@ public class HTTPServer extends Protocol implements LowerSocketAdapter<TCPSocket
 				sockets.add(privateSocket);
 			}
 		}
-		for(PolledSocket<SocketMessage> socket : toRemove) {
+		for(ProtocolSocket socket : toRemove) {
 			sockets.remove(socket);
 			socket.close();
 		}

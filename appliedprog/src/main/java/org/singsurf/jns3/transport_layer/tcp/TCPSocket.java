@@ -14,12 +14,11 @@ import org.singsurf.jns3.transport_layer.SocketMessage;
  * Sockets can be created by applications 
  * and bound to a port and IP address.
  */
-public class TCPSocket extends PolledSocket<SocketMessage> implements NamedDevice {
+public class TCPSocket extends PolledSocket implements NamedDevice {
 	public TCPProtocol tcpProtocol;
 	protected State state = State.CLOSED;
 
 	enum State {CLOSED, OPEN, HANGUP}
-
 
 	TCPSocket(TCPProtocol protocol) {
 		super(protocol);

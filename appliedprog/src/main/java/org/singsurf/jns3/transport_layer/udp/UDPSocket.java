@@ -15,7 +15,7 @@ import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
  * Sockets can be created by applications 
  * and bound to a port and IP address.
  */
-public class UDPSocket extends PolledSocket<UDPDatagram> implements NamedDevice {
+public class UDPSocket extends PolledSocket implements NamedDevice {
 	UDPController udpController;	
 	UDPProtocol protocol;
 	

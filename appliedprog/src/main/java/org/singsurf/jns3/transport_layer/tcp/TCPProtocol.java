@@ -18,7 +18,6 @@ import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
-import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.PortAddr;
 import org.singsurf.jns3.transport_layer.ProtocolSocket;
 import org.singsurf.jns3.transport_layer.SocketMessage;
@@ -92,16 +91,12 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	 * @param message
 	 */
 	void send(SocketMessage message) {
-		var destIP = message.getDestIP();
-		var destPort = message.getDestPort();
-		var portAddr = new PortAddr(destIP, destPort);
+		var portAddr = message.getDestPortAddr();
 		
 		var tcb = getChannels().get(portAddr);
 		if(tcb == null) {
 			tcb = new TransmissionControlBlock(this,message.getAddressQuartet());
-			getChannels().put(
-					new PortAddr(destIP, destPort), 
-					tcb);	
+			getChannels().put(portAddr, tcb);
 			tcb.sendSyn();
 		}
 		tcb.queue(message);
@@ -115,7 +110,7 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 	 * @param msg The SocketMessage to be received and dispatched.
 	 */
 	void receive(SocketMessage msg) {
-		PolledSocket<SocketMessage> sock = findSocket(msg.getAddressQuartet().fliped());
+		ProtocolSocket sock = findSocket(msg.getAddressQuartet().fliped());
 		if(sock != null) {
 			sock.receive(msg);
 		} else {
