@@ -12,6 +12,7 @@ import org.singsurf.jns3.transport_layer.SocketFactory;
  * <p>
  * Sockets are created by a {@link SocketFactory} and registered with the port.
  * 
+ * @param <S> the type of socket used by the protocol.
  * @param <T> data carrier for this protocol.
  */
 

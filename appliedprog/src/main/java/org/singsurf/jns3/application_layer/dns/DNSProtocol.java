@@ -20,8 +20,8 @@ import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.PortAddr;
 import org.singsurf.jns3.transport_layer.SocketFactory;
 import org.singsurf.jns3.transport_layer.SocketMessage;
-import org.singsurf.jns3.transport_layer.udp.UDPSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;
+import org.singsurf.jns3.transport_layer.udp.UDPSocket;
 
 /**
  * Protocol for handling DNS messages over UDP. 
@@ -348,7 +348,7 @@ public class DNSProtocol extends Protocol implements
 	}
 
 	/**
-	 * Called by {@link #receive(UDPDatagram)} when a response is received to a query sent by this device.
+	 * Called by {@link #receive(SocketMessage)} when a response is received to a query sent by this device.
 	 * 
 	 * @param rmsg the DNS response message
 	 * @param origId the original ID of the query

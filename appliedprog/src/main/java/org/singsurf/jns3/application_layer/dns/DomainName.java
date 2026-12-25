@@ -159,7 +159,7 @@ public class DomainName {
 	/**
 	 * Creates a DomainName object from a byte array starting at the given offset.
 	 * The byte array should represent a domain name in DNS format (length-prefixed labels).
-	 * @param device The device associated with this domain name.
+	 * @param prot the protocol used for logging errors
 	 * @param bytes The byte array containing the domain name.
 	 * @param offset The starting index in the byte array.
 	 * @return A DomainName object, or null if the input is invalid.

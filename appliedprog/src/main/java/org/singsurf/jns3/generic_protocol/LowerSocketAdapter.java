@@ -1,12 +1,15 @@
 package org.singsurf.jns3.generic_protocol;
 
 import org.singsurf.jns3.generic_protocol.visitors.ProtocolVisitor;
+import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.ProtocolSocket;
 import org.singsurf.jns3.transport_layer.SocketFactory;
 
 /**
  * An adapter on the lower side of a protocols handling code.
- * @param <A> data carrier for the lower level protocol.
+ * @param <S> the type of socket used by the protocol.
+ * @param <T> the type of container used by the protocol.
  */
 public interface LowerSocketAdapter<S extends ProtocolSocket, T extends ProtocolContainer> {
 

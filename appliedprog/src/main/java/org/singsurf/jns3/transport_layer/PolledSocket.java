@@ -19,7 +19,6 @@ import org.singsurf.jns3.transport_layer.udp.UDPController;
  * <p>
  * Sockets are identified by ip address and port number,
  * which are be set using the {@link #bind(IPAddress, short)} method.
- * @param <T>
  */
 public abstract class PolledSocket implements ProtocolSocket {
 	protected Protocol protocol;
@@ -36,8 +35,7 @@ public abstract class PolledSocket implements ProtocolSocket {
 	 * Creates a new ProtocolSocket with the given name.
 	 * Incoming messages are added to the socket's internal queue 
 	 * and can be retrieved using {@link #poll()}.
-	 * 
-	 * @param name used for logging purposes.
+	 * @param prot the associated protocol
 	 */
 	protected PolledSocket(Protocol prot) {
 		this.protocol = prot;
@@ -47,7 +45,7 @@ public abstract class PolledSocket implements ProtocolSocket {
 	/**
 	 * Creates a new ProtocolSocket with the given name and receiver.
 	 * Incoming messages are passed directly to the receiver.
-	 * @param name used for logging purposes.
+	 * @param prot the associated protocol
 	 * @param receiver the receiver to use for receiving datagrams.
 	 */
 	protected PolledSocket(Protocol prot, ProtocolReceiver<SocketMessage> receiver) {
