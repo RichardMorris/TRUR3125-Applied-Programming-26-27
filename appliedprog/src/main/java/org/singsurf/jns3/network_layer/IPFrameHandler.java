@@ -2,7 +2,6 @@ package org.singsurf.jns3.network_layer;
 
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameHandler;
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 
 /**
@@ -25,11 +24,13 @@ public class IPFrameHandler implements FrameHandler {
 		}
 		var payload = frame.getContents();
 		if(payload.length < 20) {
-			return new HandlerStatus.Invalid("IP packet too short: " + payload.length);
+			ipProtocol.logError("IP packet too short: " + payload.length);
+			return HandlerStatus.COMPLETED;
 		}
 		if(payload[0]  != IPPacket.IPV4_ID) {
 			var byteStr = String.format("%02X", payload[0]);
-			return new HandlerStatus.Invalid("Frame with IP EtherType but wrong version/headerlength: " + byteStr);
+			ipProtocol.logError("Frame with IP EtherType but wrong version/headerlength: " + byteStr);
+			return HandlerStatus.COMPLETED;
 		}
 		var packet = IPPacketExtractor.getInstance().extract(frame);
 		if(logMessages) {
@@ -42,5 +43,4 @@ public class IPFrameHandler implements FrameHandler {
 		receiver.receive(packet);
 		return HandlerStatus.COMPLETED;
 	}
-
 }

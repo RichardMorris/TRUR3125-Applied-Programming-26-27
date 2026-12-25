@@ -11,10 +11,10 @@ import org.singsurf.jns3.GlobalWallClock.TickListener;
 import org.singsurf.jns3.Messages;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
-import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.PolledSocket;
+import org.singsurf.jns3.transport_layer.SocketFactory;
 import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TCPSocket;
 

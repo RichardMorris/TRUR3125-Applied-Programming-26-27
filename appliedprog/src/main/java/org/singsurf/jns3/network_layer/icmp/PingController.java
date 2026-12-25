@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.singsurf.jns3.GlobalWallClock;
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.hardware.Terminal;
 import org.singsurf.jns3.network_layer.IPAddress;

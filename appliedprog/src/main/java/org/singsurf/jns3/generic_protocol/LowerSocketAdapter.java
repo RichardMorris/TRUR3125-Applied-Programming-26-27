@@ -1,5 +1,9 @@
 package org.singsurf.jns3.generic_protocol;
 
+import org.singsurf.jns3.generic_protocol.visitors.ProtocolVisitor;
+import org.singsurf.jns3.transport_layer.ProtocolSocket;
+import org.singsurf.jns3.transport_layer.SocketFactory;
+
 /**
  * An adapter on the lower side of a protocols handling code.
  * @param <A> data carrier for the lower level protocol.

@@ -2,6 +2,10 @@ package org.singsurf.jns3.generic_protocol;
 
 import java.util.List;
 
+import org.singsurf.jns3.generic_protocol.visitors.ProtocolVisitor;
+import org.singsurf.jns3.transport_layer.ProtocolSocket;
+import org.singsurf.jns3.transport_layer.SocketFactory;
+
 /**
  * A port on the upper side of a protocols using sockets
  * allowing application and higher level protocols to register

@@ -2,7 +2,6 @@ package org.singsurf.jns3.network_layer.icmp;
 
 import java.util.List;
 
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;

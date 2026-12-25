@@ -10,8 +10,8 @@ import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.generic_protocol.ProtocolSender;
-import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.generic_protocol.UpperPort;
+import org.singsurf.jns3.generic_protocol.visitors.ProtocolVisitor;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 
 /**

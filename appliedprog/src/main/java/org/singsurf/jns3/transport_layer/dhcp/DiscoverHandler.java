@@ -1,6 +1,5 @@
 package org.singsurf.jns3.transport_layer.dhcp;
 
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -60,5 +59,4 @@ public class DiscoverHandler implements ProtocolHandler<DHCPMessage> {
 		sock.send(sockMsg);
 		return HandlerStatus.COMPLETED;
 	}
-
 }

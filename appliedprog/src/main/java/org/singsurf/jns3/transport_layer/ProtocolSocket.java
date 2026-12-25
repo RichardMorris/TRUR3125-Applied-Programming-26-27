@@ -1,8 +1,6 @@
-package org.singsurf.jns3.generic_protocol;
+package org.singsurf.jns3.transport_layer;
 
 import org.singsurf.jns3.network_layer.IPAddress;
-import org.singsurf.jns3.transport_layer.PortAddr;
-import org.singsurf.jns3.transport_layer.SocketMessage;
 
 /**
  * A generic protocol socket interface for sending and receiving datagrams.

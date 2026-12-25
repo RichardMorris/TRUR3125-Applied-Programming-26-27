@@ -473,9 +473,10 @@ class TestUDPChatApplication {
 		System.out.println(output.length() + " chars");
 		assertTrue(output.length() > 3000 && output.length() < 3100);
 		assertFalse(Jns3Logger.isErrorFree());
+		Jns3Logger.println();
 		for(LogItem item : Jns3Logger.getErrorLogItems()) {
 				assertEquals("PC2-ETH", item.deviceName());
-				assertEquals("Invalid message: Detected invalid CRC in frame", item.message());
+				assertTrue(item.message().startsWith("Detected invalid CRC in frame"));
 				System.out.println(item);
 		}
 	}

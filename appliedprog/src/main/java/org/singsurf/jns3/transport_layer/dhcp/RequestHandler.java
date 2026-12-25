@@ -1,6 +1,5 @@
 package org.singsurf.jns3.transport_layer.dhcp;
 
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
@@ -63,5 +62,4 @@ public class RequestHandler implements ProtocolHandler<DHCPMessage> {
 		routingProtocol.allocatePublicIP(message.yiaddr);
 		return HandlerStatus.COMPLETED;
 	}
-
 }

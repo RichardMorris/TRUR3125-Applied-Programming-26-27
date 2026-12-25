@@ -6,8 +6,6 @@ import java.util.Queue;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
-import org.singsurf.jns3.generic_protocol.ProtocolSocket;
-import org.singsurf.jns3.generic_protocol.SocketFactory;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.udp.UDPController;
 

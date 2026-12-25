@@ -34,7 +34,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 
 		this.frameSender = new MultiPortFrameSender(this);
 		this.delegator = new FrameDelegator(this);
-		this.delegator.addHandler(new FrameChecker(device));
+		this.delegator.addHandler(new FrameChecker(this));
 
 		this.frameReceiver = new MultiPortFrameReceiver(this, (FrameReceiver) delegator);
 			

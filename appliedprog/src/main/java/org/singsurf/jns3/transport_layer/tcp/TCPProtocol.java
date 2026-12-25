@@ -11,9 +11,8 @@ import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.generic_protocol.ProtocolSender;
-import org.singsurf.jns3.generic_protocol.ProtocolSocket;
-import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.generic_protocol.UpperSocketPort;
+import org.singsurf.jns3.generic_protocol.visitors.ProtocolVisitor;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -21,6 +20,7 @@ import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
 import org.singsurf.jns3.transport_layer.PolledSocket;
 import org.singsurf.jns3.transport_layer.PortAddr;
+import org.singsurf.jns3.transport_layer.ProtocolSocket;
 import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.tcp.TransmissionControlBlock.State;
 

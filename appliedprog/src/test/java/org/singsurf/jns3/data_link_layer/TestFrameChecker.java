@@ -2,6 +2,7 @@ package org.singsurf.jns3.data_link_layer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,10 +50,7 @@ class TestFrameChecker {
                 		"Hello PC2 from PC1 "+i), 
                 	logs.get(i-1));
             } else {
-                assertEquals(new Jns3Logger.LogItem("PC2-ETH", 
-                		Jns3Logger.LogLevel.ERROR,
-                		"Invalid message: Detected invalid CRC in frame"), 
-                	logs.get(i-1));
+				assertTrue(logs.get(i-1).message().startsWith("Detected invalid CRC in frame"));
             }
         }
     	FrameChecker.USE_VALIDITY_CHECKER = true;

@@ -2,7 +2,6 @@ package org.singsurf.jns3.transport_layer.dhcp;
 
 import java.util.ArrayList;
 
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.SubnetMask;
 import org.singsurf.jns3.transport_layer.SocketMessage;
@@ -78,5 +77,4 @@ public class OfferHandler implements ProtocolHandler<DHCPMessage> {
 				reply.getBytes());
 		dhcpProtocol.multicast_socket.send(sockMsg);
 	}
-
 }

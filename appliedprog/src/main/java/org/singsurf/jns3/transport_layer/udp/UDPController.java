@@ -5,8 +5,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
-import org.singsurf.jns3.generic_protocol.ProtocolSocket;
 import org.singsurf.jns3.generic_protocol.visitors.ValidityChecker;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
@@ -17,11 +15,12 @@ import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
+import org.singsurf.jns3.transport_layer.ProtocolSocket;
 import org.singsurf.jns3.transport_layer.SocketMessage;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
 
 /**
- * Controller for incoming/outbound data
+ * Controller for incoming/out-bound data
  * sent via a {@link UDPSocket} using the UDP protocol.
  */
 public class UDPController implements PacketHandler {

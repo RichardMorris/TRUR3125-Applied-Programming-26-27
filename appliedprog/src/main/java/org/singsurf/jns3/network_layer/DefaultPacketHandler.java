@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 
 /**
  * Default implementation of PacketReceiver that stores received packets in a list
@@ -17,8 +16,7 @@ public class DefaultPacketHandler implements PacketHandler {
 	public DefaultPacketHandler(String name) {
 		this.name = name;
 	}
-		
-	
+
 	public List<IPPacket> getReceivedPackets() {
 		return recivedPackets;
 	}

@@ -4,7 +4,6 @@ import org.singsurf.jns3.application_layer.dns.DNSMessage;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
-import org.singsurf.jns3.generic_protocol.ProtocolVisitor;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;

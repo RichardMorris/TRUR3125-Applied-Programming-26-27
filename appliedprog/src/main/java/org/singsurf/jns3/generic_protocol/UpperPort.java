@@ -2,6 +2,8 @@ package org.singsurf.jns3.generic_protocol;
 
 import java.util.List;
 
+import org.singsurf.jns3.generic_protocol.visitors.ProtocolVisitor;
+
 /**
  * A port on the upper side of a protocols allowing higher level
  * protocols to register their {@link ProtocolHandler} classes and query the 

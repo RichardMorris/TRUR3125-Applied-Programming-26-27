@@ -2,14 +2,12 @@ package org.singsurf.jns3.network_layer;
 
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameHandler;
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 
 /**
  * Updates the ARP table in the IPProtocol when a frame 
  * with an IP packet is received.
  */
 public class ARPUpdater implements FrameHandler {
-
 
 	IPProtocol ipProtocol;
 
@@ -27,7 +25,8 @@ public class ARPUpdater implements FrameHandler {
 			return HandlerStatus.CONTINUE;
 		}
 		if(payload.length < 20) {
-			return new HandlerStatus.Invalid("IP packet too short: " + payload.length);
+			ipProtocol.logError("IP packet too short: " + payload.length);
+			return HandlerStatus.COMPLETED;
 		}
 		var packet = IPPacketExtractor.getInstance().extract(frame);
 

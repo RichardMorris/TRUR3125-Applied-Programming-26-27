@@ -3,6 +3,7 @@ package org.singsurf.jns3.generic_protocol;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.singsurf.jns3.generic_protocol.ProtocolHandler.HandlerStatus;
 /**
  * Delegates processing of a message to handlers
  * provided either by this protocol, or those provided
@@ -11,6 +12,7 @@ import java.util.List;
  * @param <T> container type for this protocol
  */
 public class ProtocolDelegator<T extends ProtocolContainer> implements ProtocolReceiver<T> {
+	
 	List<ProtocolHandler<T>> handlers = new ArrayList<>();
 	Protocol protocol;
 
@@ -23,13 +25,8 @@ public class ProtocolDelegator<T extends ProtocolContainer> implements ProtocolR
 		for (var handler : handlers) {			
 			var state = handler.handle(message);
 			switch(state) {
-			case HandlerStatus.Handled h -> { return; }
-			case HandlerStatus.Ignored i -> { break; }
-			case HandlerStatus.Invalid i -> {
-				protocol.logError("Invalid message: " + i.reason());
-				return;
-				}
-			default -> throw new IllegalArgumentException("Unexpected value: " + state);
+			case HandlerStatus.COMPLETED -> { return; }
+			case HandlerStatus.CONTINUE  -> { break; }
 			}
 		}
 		protocol.logError("No handler found for message: " + message);		

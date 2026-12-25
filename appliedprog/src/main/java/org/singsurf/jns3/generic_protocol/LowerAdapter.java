@@ -2,6 +2,8 @@ package org.singsurf.jns3.generic_protocol;
 
 import java.util.List;
 
+import org.singsurf.jns3.generic_protocol.visitors.ProtocolVisitor;
+
 /**
  * An adapter on the lower side of a protocols handling code.
  * @param <A> data carrier for the lower level protocol.

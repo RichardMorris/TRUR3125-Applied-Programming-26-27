@@ -1,4 +1,4 @@
-package org.singsurf.jns3.generic_protocol;
+package org.singsurf.jns3.generic_protocol.visitors;
 
 import org.singsurf.jns3.application_layer.dns.DNSMessage;
 import org.singsurf.jns3.application_layer.dns.DNSProtocol;
@@ -6,6 +6,9 @@ import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
+import org.singsurf.jns3.generic_protocol.LowerAdapter;
+import org.singsurf.jns3.generic_protocol.ProtocolContainer;
+import org.singsurf.jns3.generic_protocol.UpperPort;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;

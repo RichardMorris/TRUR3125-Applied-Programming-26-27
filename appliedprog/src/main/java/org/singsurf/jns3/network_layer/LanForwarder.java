@@ -1,7 +1,5 @@
 package org.singsurf.jns3.network_layer;
 
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
-
 /**
  * Forwards IP packets to devices on the LAN.
  * <p>
@@ -39,5 +37,4 @@ public class LanForwarder implements PacketHandler {
 		}
 		return HandlerStatus.CONTINUE;
 	}
-
 }

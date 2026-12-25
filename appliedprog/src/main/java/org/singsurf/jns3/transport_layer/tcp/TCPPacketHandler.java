@@ -1,9 +1,12 @@
 package org.singsurf.jns3.transport_layer.tcp;
 
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.IPPacket;
 
+/**
+ * Handles incoming TCP packets.
+ * If the packet is a TCP packet, it is converted to a TCPSegment and passed to the SegmentReceiver.	
+ */
 public class TCPPacketHandler implements ProtocolHandler<IPPacket> {
 	SegmentReceiver segmentReceiver;
 	public TCPPacketHandler(TCPProtocol tcpProtocol) {

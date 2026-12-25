@@ -1,7 +1,6 @@
-package org.singsurf.jns3.generic_protocol;
+package org.singsurf.jns3.transport_layer;
 
-import org.singsurf.jns3.transport_layer.PolledSocket;
-import org.singsurf.jns3.transport_layer.SocketMessage;
+import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 
 /**
  * A abstract factory for creating {@link PolledSocket} instances.

@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-import org.singsurf.jns3.generic_protocol.HandlerStatus;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.hardware.AddressableDevice;
 
@@ -125,7 +124,8 @@ public class IPFragmentHandler implements PacketHandler {
 	public HandlerStatus handle(IPPacket packet) {
 		if(packet.getIdentification() ==0) {
 			if(packet.isMoreFragments()) {
-				return HandlerStatus.invalid("Invalid fragment info for packet with identification 0");
+				protocol.logError("Invalid fragment info for packet with identification 0");
+				return HandlerStatus.COMPLETED;
 			}
 			else {
 				return HandlerStatus.CONTINUE;
