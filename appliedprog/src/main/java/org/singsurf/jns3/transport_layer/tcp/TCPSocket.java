@@ -1,7 +1,6 @@
 package org.singsurf.jns3.transport_layer.tcp;
 
 import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
-import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.PolledSocket;
@@ -14,7 +13,7 @@ import org.singsurf.jns3.transport_layer.SocketMessage;
  * Sockets can be created by applications 
  * and bound to a port and IP address.
  */
-public class TCPSocket extends PolledSocket implements NamedDevice {
+public class TCPSocket extends PolledSocket {
 	public TCPProtocol tcpProtocol;
 	protected State state = State.CLOSED;
 

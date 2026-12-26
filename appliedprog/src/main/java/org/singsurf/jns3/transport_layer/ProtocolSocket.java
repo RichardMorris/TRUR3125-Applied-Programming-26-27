@@ -39,8 +39,6 @@ public interface ProtocolSocket {
 	 */
 	void close();
 
-	String getName();
-
 	IPAddress getLocalAddress();
 	
 	short getLocalPort();

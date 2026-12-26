@@ -99,11 +99,6 @@ public abstract class PolledSocket implements ProtocolSocket {
 	public abstract void close();
 
 	@Override
-	public String getName() {
-		return protocol.getName();
-	}
-
-	@Override
 	public short getLocalPort() {
 		return localPort;
 	}
