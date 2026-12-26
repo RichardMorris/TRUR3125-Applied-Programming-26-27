@@ -9,10 +9,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Utils;
+import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
-import org.singsurf.jns3.physical_layer.SimpleConnection;
 
 class TestPacketCombiner {
 	PacketFragmentor fragmentor = new PacketFragmentor();

@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
+import org.singsurf.jns3.connections.BufferedConnection;
+import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.PassthroughRouter;
 import org.singsurf.jns3.network_layer.IPPacket;
-import org.singsurf.jns3.physical_layer.BufferedConnection;
-import org.singsurf.jns3.physical_layer.SimpleConnection;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestPassthroughRouter {

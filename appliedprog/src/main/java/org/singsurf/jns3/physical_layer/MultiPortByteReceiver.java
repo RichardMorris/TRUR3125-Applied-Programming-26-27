@@ -5,6 +5,6 @@ package org.singsurf.jns3.physical_layer;
  */
 public interface MultiPortByteReceiver {
 	
-	public void receiveFrame(int portNumber, byte[] frame);
+	public void receiveFrame(byte[] frame, int portNumber);
 
 }

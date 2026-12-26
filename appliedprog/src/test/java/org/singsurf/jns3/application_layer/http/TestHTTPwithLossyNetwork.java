@@ -16,13 +16,13 @@ import org.singsurf.jns3.FileLoader;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
+import org.singsurf.jns3.connections.BufferedConnection;
+import org.singsurf.jns3.connections.CountingConnection;
+import org.singsurf.jns3.connections.DelayNConnection;
+import org.singsurf.jns3.connections.TickedLossyConnection;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.TickedYRouter;
-import org.singsurf.jns3.physical_layer.BufferedConnection;
-import org.singsurf.jns3.physical_layer.CountingConnection;
-import org.singsurf.jns3.physical_layer.DelayNConnection;
-import org.singsurf.jns3.physical_layer.TickedLossyConnection;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHTTPwithLossyNetwork {

@@ -18,6 +18,8 @@ import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
 import org.singsurf.jns3.application_layer.http.HTTPServer;
 import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
+import org.singsurf.jns3.connections.BufferedConnection;
+import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.HomeRouter;
 import org.singsurf.jns3.hardware.ISP;
@@ -28,8 +30,6 @@ import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPrefix;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
-import org.singsurf.jns3.physical_layer.BufferedConnection;
-import org.singsurf.jns3.physical_layer.SimpleConnection;
 
 class TestDNSwithInternet {
 

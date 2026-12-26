@@ -1,4 +1,6 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
+
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * Base class for all physical connections.
@@ -56,7 +58,7 @@ public abstract class PhysicalConnection {
      * @param frame the data be sent
      * @param reversed whether the sender is the reversed end of the connection
      */
-    protected abstract void send(byte[] frame, boolean reversed);
+    public abstract void send(byte[] frame, boolean reversed);
 
     /**
      * Receives an as set of bytes and delivers it to the other device

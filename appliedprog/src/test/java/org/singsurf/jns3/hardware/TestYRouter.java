@@ -10,13 +10,13 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Utils;
+import org.singsurf.jns3.connections.BufferedConnection;
+import org.singsurf.jns3.connections.CountingConnection;
+import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.MACAddress;
 import org.singsurf.jns3.network_layer.DefaultPacketHandler;
 import org.singsurf.jns3.network_layer.IPPacket;
-import org.singsurf.jns3.physical_layer.BufferedConnection;
-import org.singsurf.jns3.physical_layer.CountingConnection;
-import org.singsurf.jns3.physical_layer.SimpleConnection;
 
 class TestYRouter {
 

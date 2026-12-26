@@ -1,7 +1,8 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
 
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * A TickedYRouter is a device that has three ports: one leg port and two branch ports (left and right).
@@ -35,7 +36,7 @@ public class TickedLossyConnection extends PhysicalConnection implements TickLis
 	}
 
 	@Override
-	protected void send(byte[] frame, boolean reversed) {
+	public void send(byte[] frame, boolean reversed) {
 	
 		int index = currentCycle % numCycle;
 		if (index < numLeft) {

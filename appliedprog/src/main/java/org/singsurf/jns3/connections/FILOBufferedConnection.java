@@ -1,9 +1,10 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.singsurf.jns3.GlobalWallClock;
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * Like a {@link BufferedConnection} but the frames are sent in reverse order (FILO).
@@ -28,7 +29,7 @@ public class FILOBufferedConnection extends PhysicalConnection implements Global
 	}
 
 	@Override
-	protected void send(byte[] frame, boolean reversed) {
+	public void send(byte[] frame, boolean reversed) {
 		inbuffer.add(new BufferedFrame(frame, reversed));
 	}
 

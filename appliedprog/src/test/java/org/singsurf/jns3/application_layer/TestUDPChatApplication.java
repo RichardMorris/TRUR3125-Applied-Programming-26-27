@@ -14,6 +14,12 @@ import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
+import org.singsurf.jns3.connections.BufferedConnection;
+import org.singsurf.jns3.connections.CorruptedConnection;
+import org.singsurf.jns3.connections.CountingConnection;
+import org.singsurf.jns3.connections.LossyConnection;
+import org.singsurf.jns3.connections.SimpleConnection;
+import org.singsurf.jns3.connections.ThrottledConnection;
 import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
@@ -21,12 +27,6 @@ import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.Switch;
 import org.singsurf.jns3.network_layer.EthernetPacketSender;
 import org.singsurf.jns3.network_layer.IPProtocol;
-import org.singsurf.jns3.physical_layer.BufferedConnection;
-import org.singsurf.jns3.physical_layer.CorruptedConnection;
-import org.singsurf.jns3.physical_layer.CountingConnection;
-import org.singsurf.jns3.physical_layer.LossyConnection;
-import org.singsurf.jns3.physical_layer.SimpleConnection;
-import org.singsurf.jns3.physical_layer.ThrottledConnection;
 import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 
 class TestUDPChatApplication {

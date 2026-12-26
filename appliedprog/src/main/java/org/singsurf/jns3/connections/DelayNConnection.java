@@ -1,4 +1,4 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,6 +7,7 @@ import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.ByteToFrameConverter;
 import org.singsurf.jns3.generic_protocol.visitors.ToStringVisitor;
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * A connection that delays all packets by N ticks. It uses a circular buffer of size N+1 to store the packets.
@@ -42,7 +43,7 @@ public class DelayNConnection extends PhysicalConnection implements GlobalWallCl
 	}
 
 	@Override
-	protected void send(byte[] frame, boolean reversed) {
+	public void send(byte[] frame, boolean reversed) {
 		if(LOG_MESSAGES) {
 			var str = visitor.toString(converter.fromBytes(frame));
 			var lines = str.split("\n");

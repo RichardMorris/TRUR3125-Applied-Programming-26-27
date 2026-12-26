@@ -1,4 +1,6 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
+
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * Counts the number of frames that pass
@@ -13,7 +15,7 @@ public class CountingConnection extends PhysicalConnection {
 	}
 
 	@Override
-	protected void send(byte[] frame, boolean reversed) {
+	public void send(byte[] frame, boolean reversed) {
 		if (reversed) {
 			reverseCount++;
 		} else {

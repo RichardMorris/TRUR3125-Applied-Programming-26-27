@@ -5,6 +5,7 @@ import java.util.Queue;
 
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
+import org.singsurf.jns3.connections.BlockingConnection;
 import org.singsurf.jns3.Jns3Logger;
 
 /**

@@ -1,5 +1,7 @@
 package org.singsurf.jns3.physical_layer;
 
+import org.singsurf.jns3.connections.PhysicalConnection;
+
 /**
  * Represents a socket that a physical connection can be
  * plugged into.
@@ -20,7 +22,7 @@ public abstract class PhysicalEndPoint implements ByteSender, ByteReceiver {
      * @param reversed
      */
 
-    void setConnection(PhysicalConnection connection, boolean reversed) {
+    public void setConnection(PhysicalConnection connection, boolean reversed) {
         this.connection = connection;
         this.reversed = reversed;
     }

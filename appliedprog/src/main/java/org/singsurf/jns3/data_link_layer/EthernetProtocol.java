@@ -40,7 +40,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 			
 		this.byteReceiver = new MultiPortByteReceiver() {
 			@Override
-			public void receiveFrame(int portNumber, byte[] frame) {
+			public void receiveFrame(byte[] frame, int portNumber) {
 				var ethFrame = converter.fromBytes(frame);
 				if(ethFrame == null) {
 					logError("Failed to parse Ethernet frame from bytes");

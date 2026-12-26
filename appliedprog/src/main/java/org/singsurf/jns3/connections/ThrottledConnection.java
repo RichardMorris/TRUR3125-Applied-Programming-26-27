@@ -1,8 +1,9 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
 
 import org.singsurf.jns3.GlobalWallClock;
-import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
+import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * A {@link BlockingConnection} that limits the number of frames that
@@ -34,7 +35,7 @@ public class ThrottledConnection extends PhysicalConnection implements BlockingC
 	}
 
 	@Override
-	protected void send(byte[] frame, boolean reversed) {
+	public void send(byte[] frame, boolean reversed) {
 		if(blocked(reversed)) {
 			Jns3Logger.logError(
 				reversed ? dev2.getName() : dev1.getName(), 

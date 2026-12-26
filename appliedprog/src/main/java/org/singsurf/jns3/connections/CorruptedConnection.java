@@ -1,4 +1,6 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
+
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * Every 10th frame is corrupted. 
@@ -20,7 +22,7 @@ public class CorruptedConnection extends PhysicalConnection {
         }
     }
 
-    byte modifyByte(byte b) {
+    public byte modifyByte(byte b) {
         int bit = (int) (Math.random()*8);
         byte mask = (byte) (1 << bit);
         return (byte) (b ^ mask);
@@ -32,7 +34,7 @@ public class CorruptedConnection extends PhysicalConnection {
         return corrupt(frame, pos);
     }
 
-    byte[] corrupt(byte[] frame,int pos) {
+    public byte[] corrupt(byte[] frame,int pos) {
         byte[] newFrame = frame.clone();
 
         newFrame[pos] = modifyByte(newFrame[pos]);

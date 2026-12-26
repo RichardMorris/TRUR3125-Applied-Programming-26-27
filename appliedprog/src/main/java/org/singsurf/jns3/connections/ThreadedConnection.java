@@ -1,4 +1,4 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
@@ -6,6 +6,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * Uses threads to only allow one frame per millisecond to be sent in either direction.

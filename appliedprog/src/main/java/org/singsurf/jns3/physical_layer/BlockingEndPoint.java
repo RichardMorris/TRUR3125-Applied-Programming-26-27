@@ -1,17 +1,18 @@
 package org.singsurf.jns3.physical_layer;
 
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.connections.BlockingConnection;
 
 /**
  * A PhysicalEndPoint that can be blocked depending on the state of the connection.
  */
 public class BlockingEndPoint extends PhysicalEndPoint implements BlockingByteSender {
-	MultiPortByteReceiver byteReceiver;
-	int portIndex;
+	MultiPortByteReceiver receiver;
+	int portNumber;
 	
 	public BlockingEndPoint(PhysicalProtocol prot, int index) {
 		super(prot.getName());
-		this.portIndex = index;
+		this.portNumber = index;
 	}
 
 	public boolean blocked() {
@@ -35,15 +36,15 @@ public class BlockingEndPoint extends PhysicalEndPoint implements BlockingByteSe
 
 	@Override
 	public void receive(byte[] frame) {
-		if(byteReceiver != null) {
-			byteReceiver.receiveFrame(portIndex, frame);
+		if(receiver != null) {
+			receiver.receiveFrame(frame, portNumber);
 		} else {
 			Jns3Logger.logError(getName(), "No byte receiver set");
 		}		
 	}
 
 	public void setByteReceiver(MultiPortByteReceiver receiver) {
-		this.byteReceiver = receiver;
+		this.receiver = receiver;
 	}
 	
 

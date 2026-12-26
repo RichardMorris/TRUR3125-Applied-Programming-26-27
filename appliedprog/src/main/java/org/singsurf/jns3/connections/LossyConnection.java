@@ -1,4 +1,6 @@
-package org.singsurf.jns3.physical_layer;
+package org.singsurf.jns3.connections;
+
+import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 
 /**
  * A lossy connection between two devices.

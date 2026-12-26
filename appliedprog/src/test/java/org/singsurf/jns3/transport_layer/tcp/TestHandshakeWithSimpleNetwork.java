@@ -14,9 +14,9 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.application_layer.http.HTTPClient;
 import org.singsurf.jns3.application_layer.http.HTTPServer;
 import org.singsurf.jns3.application_layer.http.HTTPVisibilityHelper;
+import org.singsurf.jns3.connections.BufferedConnection;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
-import org.singsurf.jns3.physical_layer.BufferedConnection;
 
 class TestHandshakeWithSimpleNetwork {
 	PC pc1;
