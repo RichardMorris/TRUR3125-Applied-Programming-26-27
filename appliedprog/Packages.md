@@ -82,5 +82,9 @@ Sockets are use by the UDP and TCP protocols to communicate with application lay
 UDP and TCP use their own types of socket and corresponding socket factories. For inbound messages the two protocols classes extract the contents from a `UDPDatagram` or `TCPSegment`,find the socket to delegate to based on the port and ip address, and sends a `SocketMessage` through the socket. The application can then either receive the message directly,
 or poll the socket on every clock tick.
 
-![org.singsurf.jns3.generic_protocol class diagram](diagrams/week21_transport.png)
+![org.singsurf.jns3.transport_layer class diagram](diagrams/week21_transport.png)
+
+## Connections
+
+![org.singsurf.jns3.connections class diagram](diagrams/week21_connections.png)
 
