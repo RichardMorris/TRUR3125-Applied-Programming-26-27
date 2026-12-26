@@ -14,8 +14,6 @@ public class BufferedConnection extends PhysicalConnection implements GlobalWall
 	List<BufferedFrame> inbuffer = new ArrayList<>();
 	List<BufferedFrame> outbuffer;
 	
-	record BufferedFrame(byte[] frame, boolean reversed) {	}
-	
 	public BufferedConnection(PhysicalEndPoint dev1, PhysicalEndPoint dev2) {
 		super(dev1, dev2);
 		

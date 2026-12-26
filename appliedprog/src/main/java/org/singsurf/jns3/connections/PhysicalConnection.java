@@ -18,6 +18,10 @@ public abstract class PhysicalConnection {
     PhysicalEndPoint dev1;
     PhysicalEndPoint dev2;
     
+    /**
+	 * A virtual end-point that can be used to connect two physical connections together.
+	 * The virtual end-point will send data to the other end-point of the physical connection.
+	 */
     class VirtualEndPoint extends PhysicalEndPoint {
     	int end;
     	
@@ -41,7 +45,7 @@ public abstract class PhysicalConnection {
 		}
 	}
 
-    public PhysicalConnection(PhysicalEndPoint dev1, PhysicalEndPoint dev2) {
+    protected PhysicalConnection(PhysicalEndPoint dev1, PhysicalEndPoint dev2) {
         this.dev1 = dev1;
         this.dev2 = dev2;
         if(dev1!=null) 

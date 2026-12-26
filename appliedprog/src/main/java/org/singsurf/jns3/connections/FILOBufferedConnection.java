@@ -13,9 +13,7 @@ import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
 public class FILOBufferedConnection extends PhysicalConnection implements GlobalWallClock.TickListener {
 	List<BufferedFrame> inbuffer = new ArrayList<>();
 	List<BufferedFrame> outbuffer;
-	
-	record BufferedFrame(byte[] frame, boolean reversed) {	}
-	
+		
 	public FILOBufferedConnection(PhysicalEndPoint dev1, PhysicalEndPoint dev2) {
 		super(dev1, dev2);
 		
