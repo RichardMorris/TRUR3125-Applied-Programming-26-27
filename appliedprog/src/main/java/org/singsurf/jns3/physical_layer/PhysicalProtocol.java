@@ -20,24 +20,17 @@ public class PhysicalProtocol extends Protocol implements UpperPhysicalPort {
 		this.numPorts = device.getNumPorts();
         this.endPoints = new BlockingEndPoint[numPorts];
         for(int i=0; i<numPorts; i++) {
-        		endPoints[i] = new BlockingEndPoint(this); 
+        		endPoints[i] = new BlockingEndPoint(this, i); 
         }
 	}
 
 	@Override
 	public void register(LowerPhysicalAdapter adapter) {
-			adapter.setByteSenders(endPoints);
-			byteReceiver =adapter.getMultiByteReceiver();
-	        for(int i=0; i<numPorts; i++) {
-	        	int j=i;
-	        		endPoints[i].setByteReceiver(new ByteReceiver() {
-						@Override
-						public void receive(byte[] frame) {
-							byteReceiver.receiveFrame(j, frame);
-						}
-	        			
-	        		});
-	        }
+		adapter.setByteSenders(endPoints);
+		byteReceiver =adapter.getMultiByteReceiver();
+        for(int i=0; i<numPorts; i++) {
+        	endPoints[i].setByteReceiver(byteReceiver);
+        }
 	}
 
 	public PhysicalEndPoint getEndPoint(int i) {
