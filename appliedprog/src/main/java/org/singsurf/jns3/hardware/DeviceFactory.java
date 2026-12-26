@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.application_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
 import org.singsurf.jns3.data_link_layer.MACAddress;
@@ -16,7 +17,6 @@ import org.singsurf.jns3.network_layer.SubnetMask;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.network_layer.routing.RoutingProtocol;
 import org.singsurf.jns3.physical_layer.PhysicalProtocol;
-import org.singsurf.jns3.transport_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 

@@ -1,5 +1,7 @@
 package org.singsurf.jns3.generic_protocol.visitors;
 
+import org.singsurf.jns3.application_layer.dhcp.DHCPMessage;
+import org.singsurf.jns3.application_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.application_layer.dns.DNSMessage;
 import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
@@ -13,8 +15,6 @@ import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
-import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage;
-import org.singsurf.jns3.transport_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPSegment;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram;

@@ -22,10 +22,22 @@ class ValidityChecker_Level {
 + ALL $
 }
 
+class ProtocolVisitor { 
+<<interface>>
++ visit(EthernetProtocol,EthernetFrame) R *
++ visit(IPProtocol,IPPacket) R *
++ visit(ARPProtocol,ARPMessage) R *
++ visit(ICMPProtocol,ICMPMessage) R *
++ visit(UDPProtocol,UDPDatagram) R *
++ visit(DHCPProtocol,DHCPMessage) R *
++ visit(TCPProtocol,TCPSegment) R *
++ visit(DNSProtocol,DNSMessage) R *
+}
+
 class AbstractVisitor { 
 <<abstract>>
 # device ProtocolDevice 
-+ AbstractVisitor(ProtocolDevice) AbstractVisitor 
+# AbstractVisitor(ProtocolDevice) AbstractVisitor 
 # start(ProtocolContainer) R 
 }
 

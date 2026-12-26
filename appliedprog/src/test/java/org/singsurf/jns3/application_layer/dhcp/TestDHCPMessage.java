@@ -1,4 +1,4 @@
-package org.singsurf.jns3.transport_layer.dhcp;
+package org.singsurf.jns3.application_layer.dhcp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -9,9 +9,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.application_layer.dhcp.DHCPMessage.DHCPOption;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.network_layer.IPAddress;
-import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage.DHCPOption;
 
 class TestDHCPMessage {
 

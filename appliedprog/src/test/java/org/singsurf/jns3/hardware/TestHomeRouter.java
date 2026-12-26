@@ -15,6 +15,8 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.application_layer.ChatApplication;
+import org.singsurf.jns3.application_layer.dhcp.DHCPMessage;
+import org.singsurf.jns3.application_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.connections.CountingConnection;
 import org.singsurf.jns3.connections.FILOBufferedConnection;
 import org.singsurf.jns3.connections.SimpleConnection;
@@ -22,8 +24,6 @@ import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
-import org.singsurf.jns3.transport_layer.dhcp.DHCPMessage;
-import org.singsurf.jns3.transport_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
 class TestHomeRouter {

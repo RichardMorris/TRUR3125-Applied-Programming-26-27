@@ -1,4 +1,4 @@
-package org.singsurf.jns3.transport_layer.dhcp;
+package org.singsurf.jns3.application_layer.dhcp;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,4 @@
-package org.singsurf.jns3.transport_layer.dhcp;
+package org.singsurf.jns3.application_layer.dhcp;
 
 import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.network_layer.IPAddress;

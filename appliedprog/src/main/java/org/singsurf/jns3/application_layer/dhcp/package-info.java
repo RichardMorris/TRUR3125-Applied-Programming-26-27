@@ -6,4 +6,4 @@
  * and with successful operation at each stage.
  */ 
 
-package org.singsurf.jns3.transport_layer.dhcp;
+package org.singsurf.jns3.application_layer.dhcp;
