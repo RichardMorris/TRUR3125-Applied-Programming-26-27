@@ -7,61 +7,47 @@ import org.junit.jupiter.api.Test;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.data_link_layer.ByteToFrameConverter;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
-import org.singsurf.jns3.data_link_layer.FrameReceiver;
-import org.singsurf.jns3.data_link_layer.MACAddress;
-import org.singsurf.jns3.data_link_layer.MACAddressable;
+import org.singsurf.jns3.data_link_layer.FrameHandler;
+import org.singsurf.jns3.data_link_layer.EthernetVisibilityHelper;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.hardware.DeviceFactory;
-import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.hardware.PC;
 
 class TestCorruptedConnection {
     PC pc1;
+    PC pc2;
     CorruptedConnection cc;
-    BlockingEndPoint ep2;
-    Receiver receiver;
-    
-	ByteToFrameConverter converter = new ByteToFrameConverter();
-
-    static class Receiver implements NamedDevice, MACAddressable, FrameReceiver {
-        EthernetFrame lastReceivedFrame;
-        MACAddress macAddress;
-        String name;
-
-        public MACAddress getMACAddress() {
-            return macAddress;
-        }
-        Receiver() {
-            this.name = "Receiver";
-            macAddress = new DeviceFactory().createMACAddress();
-        }
-        public void receive(EthernetFrame frame) {
-            lastReceivedFrame = frame;
-        }
-
-        public String getName() {
-            return name;
-        }
-    }
+	private EthernetVisibilityHelper helper;
+	private ByteToFrameConverter converter;
+	private Receiver receiver;
 
     @BeforeEach
     public void setup() {
         Jns3Logger.clearLog();
         DeviceFactory deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
+        pc2 = deviceFactory.createPC("PC2");
+        cc = new CorruptedConnection(pc1.getEndPoint(), pc2.getEndPoint());
+        helper = new EthernetVisibilityHelper();
+        converter = helper.getEthernetFrameConverter(pc1);
+
+        var handlers = pc2.getEthernetProtocol().getFrameReceiver().getHandlers();
+        handlers.clear();
         receiver = new Receiver();
-        ep2 = new BlockingEndPoint("EP2");
-        ep2.setByteReceiver(new ByteReceiver() {
-			@Override
-			public void receive(byte[] frame) {
-				var ethFrame = converter.fromBytes(frame);
-				receiver.receive(ethFrame);
-			}
-		});
-        cc = new CorruptedConnection(pc1.getEndPoint(), ep2);
+        handlers.add(receiver);
+        
         assertEquals(Jns3Logger.getLogItems().size(), 0);
     }
 
+    static class Receiver implements FrameHandler {
+		EthernetFrame lastReceivedFrame;
+
+		@Override
+		public HandlerStatus handle(EthernetFrame frame) {
+            lastReceivedFrame = frame;
+			return HandlerStatus.COMPLETED;
+		}
+    }
 
     @Test
     public void test_bit_twiddling() {
@@ -90,7 +76,7 @@ class TestCorruptedConnection {
     public void test_modify_frame() {
 		byte[] payload = "Hello PC2 from PC1".getBytes();
 		short etherType = (short) payload.length;
-		var frame = new EthernetFrame(receiver.getMACAddress(), pc1.getMACAddress(), etherType, payload);
+		var frame = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), etherType, payload);
         int payload_len = frame.getContents().length;
         byte[] bytes = frame.getBytes();
 
@@ -126,7 +112,7 @@ class TestCorruptedConnection {
     public void test_corrupt_CRC() {
 		byte[] payload = "Hello PC2 from PC1".getBytes();
 		short etherType = (short) payload.length;
-		ProtocolContainer frame = new EthernetFrame(receiver.getMACAddress(), pc1.getMACAddress(), etherType, payload);
+		ProtocolContainer frame = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), etherType, payload);
         byte[] bytes = frame.getBytes();
 
         for(int i=0; i<14+frame.getContents().length+4; ++i) {
@@ -140,7 +126,7 @@ class TestCorruptedConnection {
         for(int i=1; i<=100;++i) {
 			byte[] payload = ("Hello PC2 from PC1 no " + i).getBytes();
 			short etherType = (short) payload.length;
-			var frame = new EthernetFrame(receiver.getMACAddress(), pc1.getMACAddress(), etherType, payload);
+			var frame = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), etherType, payload);
             pc1.getEthernetProtocol().getFrameSender().send(frame);
             var frame0 = receiver.lastReceivedFrame;
             if(i % 10 == 0) {
