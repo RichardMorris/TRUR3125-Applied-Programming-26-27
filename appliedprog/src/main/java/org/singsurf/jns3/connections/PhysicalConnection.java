@@ -26,7 +26,6 @@ public abstract class PhysicalConnection {
     	int end;
     	
 		public VirtualEndPoint(int end) {
-			super("VirtualEndPoint");
 			this.end = end;
 		}
 
@@ -42,6 +41,11 @@ public abstract class PhysicalConnection {
 		@Override
 		public void send(byte[] frame) {
 			throw new UnsupportedOperationException("VirtualEndPoint does not support sending data directly.");
+		}
+
+		@Override
+		public String getName() {
+			return "VirtualEndPoint(" + end + ")";
 		}
 	}
 

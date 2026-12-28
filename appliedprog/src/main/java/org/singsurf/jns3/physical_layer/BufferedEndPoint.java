@@ -15,9 +15,10 @@ import org.singsurf.jns3.connections.BlockingConnection;
  */
 public abstract class BufferedEndPoint extends PhysicalEndPoint implements TickListener {
 	Queue<byte[]> buffer = new LinkedList<>();
-
+	String name;
+	
 	public BufferedEndPoint(String name) {
-		super(name);
+		this.name = name;
 		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.RELEASE, this);
 	}
 
@@ -52,4 +53,10 @@ public abstract class BufferedEndPoint extends PhysicalEndPoint implements TickL
 			getConnection().send(frame, getReversed());
 		}
 	}
+    
+    @Override
+    public String getName() {
+		return name;
+	}
+    
 }

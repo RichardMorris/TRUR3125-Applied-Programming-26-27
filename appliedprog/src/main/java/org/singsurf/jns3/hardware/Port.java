@@ -14,11 +14,9 @@ public class Port implements FrameReceiver, FrameSender {
     MultiPortDevice hostDevice;
     int portNumber;
     BufferedEndPoint bep;
-    String name;
 	ByteToFrameConverter converter = new ByteToFrameConverter();
 
     public Port(MultiPortDevice hostDevice, int portNumber) {
-        this.name = hostDevice.getName() + "::" + portNumber;
         this.hostDevice = hostDevice;
         this.portNumber = portNumber;
         this.bep = new BufferedEndPoint(hostDevice.getName() + "::" + portNumber) {
@@ -27,7 +25,8 @@ public class Port implements FrameReceiver, FrameSender {
 			public void receive(byte[] frame) {
 				var ethFrame  =converter.fromBytes(frame);
 				Port.this.receive(ethFrame);				
-			}};
+			}
+		};
     }
 
     @Override

@@ -12,7 +12,6 @@ public class BlockingEndPoint extends PhysicalEndPoint implements BlockingByteSe
 	Protocol protocol;
 	
 	public BlockingEndPoint(PhysicalProtocol prot, int index) {
-		super(prot.getName() + "::" + index);
 		this.portNumber = index;
 		this.protocol = prot;
 	}
@@ -47,6 +46,11 @@ public class BlockingEndPoint extends PhysicalEndPoint implements BlockingByteSe
 
 	public void setByteReceiver(MultiPortByteReceiver receiver) {
 		this.receiver = receiver;
+	}
+
+	@Override
+	public String getName() {
+		return protocol.getName() + "::" + portNumber;
 	}
 	
 

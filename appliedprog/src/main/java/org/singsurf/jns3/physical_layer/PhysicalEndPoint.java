@@ -9,11 +9,8 @@ import org.singsurf.jns3.connections.PhysicalConnection;
 public abstract class PhysicalEndPoint implements ByteSender, ByteReceiver {
     PhysicalConnection connection;
     boolean reversed;
-    String name;
 
-    public PhysicalEndPoint(String name) {
-    	this.name = name;
-    }
+    public PhysicalEndPoint() {    }
 
     /**
      * Package private method to set the connection and its reversed state,
@@ -40,8 +37,6 @@ public abstract class PhysicalEndPoint implements ByteSender, ByteReceiver {
         return connection != null;
     }
 
-	public String getName() {
-		return name;
-	}
+	public abstract String getName();
 
 }   
