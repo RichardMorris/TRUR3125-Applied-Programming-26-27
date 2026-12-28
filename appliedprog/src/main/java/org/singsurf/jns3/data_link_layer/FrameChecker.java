@@ -42,9 +42,7 @@ public class FrameChecker implements FrameHandler{
 		if(USE_VALIDITY_CHECKER && !checker.check(frame, ValidityChecker.Level.NETWORK)) {
 			protocol.logError("Checker failed");
         	return HandlerStatus.COMPLETED;
-		}
-		
-		
+		}	
 		return HandlerStatus.CONTINUE;
 	}
 

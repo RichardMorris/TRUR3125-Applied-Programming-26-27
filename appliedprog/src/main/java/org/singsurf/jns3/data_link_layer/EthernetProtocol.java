@@ -23,7 +23,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 	MultiPortByteReceiver byteReceiver;
 	MultiPortFrameReceiver frameReceiver;
 	FrameDelegator delegator;
-	MultiPortFrameSender frameSender;
+	MultiBufferFrameSender frameSender;
 	List<LowerAdapter<EthernetFrame>> childProtocols = new ArrayList<>();
 
 	public EthernetProtocol(ProtocolDevice device) {
@@ -32,7 +32,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 			device.getNumInternalPorts(),
 			device.getNumExternalPorts());
 
-		this.frameSender = new MultiPortFrameSender(this);
+		this.frameSender = new MultiBufferFrameSender(this);
 		this.delegator = new FrameDelegator(this);
 		this.delegator.addHandler(new FrameChecker(this));
 
@@ -106,7 +106,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 	}
 
 	public void addDefaultHandler() {
-		addHandler(new DefaultFrameHandler(this.device));
+		addHandler(new FrameLogger(this.device));
 	}
 
 }
