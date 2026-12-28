@@ -11,7 +11,4 @@ public interface AddressableDevice {
     MACAddress getMACAddress();
 
     IPAddress getIPAddress();
-
-	IPAddress getMulticastAddress();
-
 }
