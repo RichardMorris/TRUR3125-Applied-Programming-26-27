@@ -1,15 +1,15 @@
 package org.singsurf.jns3.data_link_layer;
 
 import org.singsurf.jns3.Jns3Logger;
-import org.singsurf.jns3.hardware.AddressableDevice;
+import org.singsurf.jns3.hardware.ProtocolDevice;
 
 /**
  * DefaultFrameHandler that logs a message.
  */
 public class DefaultFrameHandler implements FrameHandler {
- 	private AddressableDevice device;
+ 	private ProtocolDevice device;
 
-    public DefaultFrameHandler(AddressableDevice device) {
+    public DefaultFrameHandler(ProtocolDevice device) {
         this.device = device;
     }
     

@@ -12,7 +12,7 @@ public abstract class PhysicalEndPoint implements ByteSender, ByteReceiver {
     String name;
 
     public PhysicalEndPoint(String name) {
-        this.name = name;
+    	this.name = name;
     }
 
     /**
@@ -40,9 +40,8 @@ public abstract class PhysicalEndPoint implements ByteSender, ByteReceiver {
         return connection != null;
     }
 
-    public String getName() {
-        return name;
-    }
-
+	public String getName() {
+		return name;
+	}
 
 }   

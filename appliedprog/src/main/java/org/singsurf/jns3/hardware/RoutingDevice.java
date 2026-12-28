@@ -18,12 +18,11 @@ import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
  */
 public abstract class RoutingDevice extends ProtocolDevice implements PrefixDevice {
 
-	IPPrefix prefix;
+	protected IPPrefix prefix;
 	protected IPAddress publicIP;
-
 	protected IPAddress upstreamGateway;
 
-	public RoutingDevice(String name, MACAddress macAddress, 
+	protected RoutingDevice(String name, MACAddress macAddress, 
 			IPAddress localIP, IPPrefix prefix, int numInternalPorts,
 			int numExternalPorts) {
 		super(name, macAddress, localIP, numInternalPorts, numExternalPorts);

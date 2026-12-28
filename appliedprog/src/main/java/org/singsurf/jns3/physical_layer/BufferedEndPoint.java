@@ -5,8 +5,8 @@ import java.util.Queue;
 
 import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.GlobalWallClock.TickListener;
-import org.singsurf.jns3.connections.BlockingConnection;
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.connections.BlockingConnection;
 
 /**
  * An endpoint that can be used with blocking connections.
@@ -15,7 +15,7 @@ import org.singsurf.jns3.Jns3Logger;
  */
 public abstract class BufferedEndPoint extends PhysicalEndPoint implements TickListener {
 	Queue<byte[]> buffer = new LinkedList<>();
-	
+
 	public BufferedEndPoint(String name) {
 		super(name);
 		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.RELEASE, this);
@@ -32,7 +32,7 @@ public abstract class BufferedEndPoint extends PhysicalEndPoint implements TickL
         	
             getConnection().send(frame, getReversed());
         } else {
-            Jns3Logger.logError(getName(), "No connection set");
+            Jns3Logger.logError(name, "No connection set");
         }
     }   
 

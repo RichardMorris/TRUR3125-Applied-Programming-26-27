@@ -47,7 +47,7 @@ public abstract class ProtocolDevice implements AddressableDevice {
 	TCPProtocol tcpProtocol;
 	DNSProtocol dnsProtocol;
 
-	public ProtocolDevice(String name, 
+	protected ProtocolDevice(String name, 
 			MACAddress macAddress, IPAddress ipAddress,
 			int numPorts) {
 		this.name = name;
@@ -57,7 +57,7 @@ public abstract class ProtocolDevice implements AddressableDevice {
 		this.numExternalPorts = 0;
 	}
 
-	public ProtocolDevice(String name, 
+	protected ProtocolDevice(String name, 
 			MACAddress macAddress, IPAddress ipAddress,
 			int numInternalPorts, int numExternalPorts) {
 		this.name = name;
@@ -151,7 +151,6 @@ public abstract class ProtocolDevice implements AddressableDevice {
 		return dnsProtocol;
 	}
 	
-	@Override
 	public String getName() {
 	    return name;
 	}

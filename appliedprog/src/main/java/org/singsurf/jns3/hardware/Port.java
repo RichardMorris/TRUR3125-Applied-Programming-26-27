@@ -10,7 +10,7 @@ import org.singsurf.jns3.physical_layer.BufferedEndPoint;
  * 
  * Since week 10 it buffers output.
  */
-public class Port implements NamedDevice, FrameReceiver, FrameSender {
+public class Port implements FrameReceiver, FrameSender {
     MultiPortDevice hostDevice;
     int portNumber;
     BufferedEndPoint bep;
@@ -21,7 +21,7 @@ public class Port implements NamedDevice, FrameReceiver, FrameSender {
         this.name = hostDevice.getName() + "::" + portNumber;
         this.hostDevice = hostDevice;
         this.portNumber = portNumber;
-        this.bep = new BufferedEndPoint(getName()) {
+        this.bep = new BufferedEndPoint(hostDevice.getName() + "::" + portNumber) {
 
 			@Override
 			public void receive(byte[] frame) {
@@ -43,10 +43,5 @@ public class Port implements NamedDevice, FrameReceiver, FrameSender {
     	var bytes = frame.getBytes();
         bep.send(bytes);
     }   
-
-    @Override
-    public String getName() {
-        return name;
-    }
 
 }

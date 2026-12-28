@@ -7,7 +7,7 @@ import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameHandler;
 import org.singsurf.jns3.data_link_layer.FrameSender;
 import org.singsurf.jns3.data_link_layer.MACAddress;
-import org.singsurf.jns3.hardware.AddressableDevice;
+import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 
 /**
@@ -19,7 +19,7 @@ import org.singsurf.jns3.network_layer.IPAddress;
  */
 public class ARPController implements FrameHandler {
     Map<IPAddress, MACAddress> arpTable = new HashMap<>();
-    AddressableDevice device;
+    ProtocolDevice device;
     FrameSender sender;
     ARPProtocol arpProtocol;
     

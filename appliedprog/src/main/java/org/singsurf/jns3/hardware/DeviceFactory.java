@@ -336,14 +336,15 @@ public class DeviceFactory {
 		return instance;
 	}
 
-	public void clearDevices() {
-		devices.clear();
-	}
-
 	public <T extends Protocol> void setLogLevel(Class<T> cl, Jns3Logger.LogLevel level) {
 		for(var d: devices) {
 			d.setLogLevel(cl, level);
 		}	
 	}
 
+	public List<ProtocolDevice> getDevices() {
+		return devices;
+	}
+
+	
 }

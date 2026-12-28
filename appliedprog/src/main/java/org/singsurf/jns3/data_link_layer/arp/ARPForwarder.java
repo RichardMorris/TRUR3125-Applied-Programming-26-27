@@ -4,16 +4,16 @@ import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameHandler;
 import org.singsurf.jns3.data_link_layer.FrameSender;
 import org.singsurf.jns3.data_link_layer.MACAddress;
-import org.singsurf.jns3.hardware.AddressableDevice;
+import org.singsurf.jns3.hardware.ProtocolDevice;
 
 /**
  * Forwards ARP frames to all devices on the local network.
  */
 class ARPForwarder implements FrameHandler {
-    AddressableDevice device;
+	ProtocolDevice device;
     FrameSender sender;
     
-    ARPForwarder(AddressableDevice device) {
+    ARPForwarder(ProtocolDevice device) {
 		this.device = device;
 	}
 

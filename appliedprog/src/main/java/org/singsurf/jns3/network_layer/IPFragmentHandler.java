@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
-import org.singsurf.jns3.hardware.AddressableDevice;
 
 /**
  * Handles incoming fragmented IP packets.
@@ -17,14 +16,12 @@ import org.singsurf.jns3.hardware.AddressableDevice;
  * behind the fragment reassembly.
  */
 public class IPFragmentHandler implements PacketHandler {
-	AddressableDevice pc;
 	ProtocolDelegator<IPPacket> receiver;
 	Map<IPAddress, Map<Integer, FragmentCollector>> collectorsBySource = new HashMap<>();
 	IPProtocol protocol;
 	
 	public IPFragmentHandler(IPProtocol prot, ProtocolDelegator<IPPacket> receiver) {
 		this.protocol = prot;
-		pc = prot.getDevice();
 		this.receiver = receiver;
 	}
 	
@@ -72,7 +69,7 @@ public class IPFragmentHandler implements PacketHandler {
 					return false;
 				}
 				if(!destinationAddress.equals(fragment.getDestinationAddress())) {
-					protocol.logError("Fragment destination address mismatch: " + pc.getIPAddress() + " vs " + fragment.getDestinationAddress());
+					protocol.logError("Fragment destination address mismatch: " + destinationAddress + " vs " + fragment.getDestinationAddress());
 					return false;
 				}
 				if(identification != fragment.getIdentification()) {

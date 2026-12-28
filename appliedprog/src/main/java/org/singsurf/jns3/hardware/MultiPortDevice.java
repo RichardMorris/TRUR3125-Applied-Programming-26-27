@@ -2,20 +2,18 @@ package org.singsurf.jns3.hardware;
 
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.physical_layer.PhysicalEndPoint;
-import org.singsurf.jns3.physical_layer.PhysicalProtocol;
 
 /**
  * Base class for devices that have multiple ports. 
  * 
  * See <a href="../../../../../../Week6.md">Week 6</a> for details on Hub's and Switches.
  */
-public abstract class MultiPortDevice implements NamedDevice {
-	PhysicalProtocol physicalProtocol;
-    String name;
-    int numPorts;
-    Port[] ports;
+public abstract class MultiPortDevice {
+	protected final String name;
+	protected final int numPorts;
+	protected final Port[] ports;
 
-    public MultiPortDevice(String name, int numPorts) {
+    protected MultiPortDevice(String name, int numPorts) {
         this.name = name;
         this.numPorts = numPorts;
         this.ports = new Port[numPorts];

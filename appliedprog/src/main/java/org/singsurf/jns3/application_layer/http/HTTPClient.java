@@ -11,7 +11,6 @@ import org.singsurf.jns3.Messages;
 import org.singsurf.jns3.application_layer.dns.DomainName;
 import org.singsurf.jns3.generic_protocol.LowerSocketAdapter;
 import org.singsurf.jns3.generic_protocol.Protocol;
-import org.singsurf.jns3.hardware.NamedDevice;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.transport_layer.ProtocolSocket;
@@ -81,7 +80,7 @@ public class HTTPClient extends Protocol implements LowerSocketAdapter<TCPSocket
 		for(ProtocolSocket socket : toClose) {
 			socket.close();
 		}
-		for(NamedDevice socket : toRemove) {
+		for(var socket : toRemove) {
 			sockets.remove(socket);
 		}
 		

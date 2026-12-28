@@ -1,6 +1,5 @@
 package org.singsurf.jns3.network_layer.icmp;
 
-import org.singsurf.jns3.hardware.AddressableDevice;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.PacketSender;
@@ -10,14 +9,14 @@ import org.singsurf.jns3.network_layer.PacketSender;
  * on the terminal.
  */
 public class PingRequestHandler implements ICMPMessageHandler {
-	AddressableDevice device;
+	ProtocolDevice device;
 	PacketSender sender;
 	ICMPProtocol icmpProtocol;
 	
-	public PingRequestHandler(ProtocolDevice addr, PacketSender sender) {
-		this.device = addr;
+	public PingRequestHandler(ProtocolDevice device, PacketSender sender) {
+		this.device = device;
 		this.sender = sender;
-		this.icmpProtocol = addr.getICMPProtocol();
+		this.icmpProtocol = device.getICMPProtocol();
 	}
 
 	public PingRequestHandler(ICMPProtocol prot) {
