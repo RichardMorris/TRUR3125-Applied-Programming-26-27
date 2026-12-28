@@ -23,6 +23,7 @@ public class PC extends ProtocolDevice {
 			lines.add(string);
 		}
 	}
+	
     public LoggingTerminal terminal = new LoggingTerminal();
 
 	public PC(String name, MACAddress macAddress, IPAddress ipAddress) {

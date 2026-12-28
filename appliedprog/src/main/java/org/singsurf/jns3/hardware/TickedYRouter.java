@@ -13,21 +13,10 @@ import org.singsurf.jns3.data_link_layer.EthernetFrame;
  * For a 3-5 TickedYRouter, on the first three tick it forwards frames to the left port.
  * On the next 5 ticks frames are sent to the right port.
  */
-public class TickedYRouter extends MultiPortDevice implements TickListener {
-	public static final int LEG_PORT = 0;
-	public static final int LEFT_PORT = 1;
-	public static final int RIGHT_PORT = 2;
-	
-	final int numLeft;
-	final int numRight;
-	final int numCycle;
-	int currentCycle = 0;
+public class TickedYRouter extends YRouter implements TickListener {
 	
 	public TickedYRouter(String name, int numLeft, int numRight) {
-		super(name, 3);
-		this.numLeft = numLeft;
-		this.numRight = numRight;
-		this.numCycle = numLeft + numRight;
+		super(name, numLeft, numRight);
 		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.INIT, this);
 	}
 
