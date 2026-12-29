@@ -11,4 +11,6 @@ public interface AddressableDevice {
     MACAddress getMACAddress();
 
     IPAddress getIPAddress();
+    
+    String getName();
 }

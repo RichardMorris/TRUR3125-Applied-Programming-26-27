@@ -18,12 +18,6 @@ public interface UpperPort<T extends ProtocolContainer> {
 	 */
 	public void register(LowerAdapter<T> adapter);
 
-//	/**
-//	 * Called after all handlers have been registered.
-//	 * Adds a default handler that logs received frames.
-//	 */
-//	void finalise();
-
 	/**
 	 * Returns the list of child protocols for this protocol.
 	 * Used by the {@link ProtocolVisitor} to recurse down the protocol tree.

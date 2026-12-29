@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.singsurf.jns3.Jns3Logger;
+import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.application_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.application_layer.dns.DNSProtocol;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
@@ -103,7 +104,7 @@ public abstract class ProtocolDevice implements AddressableDevice {
 		return null;
 	}
 
-	public <T extends Protocol> void setLogLevel(Class<T> cl, Jns3Logger.LogLevel level) {
+	public <T extends Protocol> void setLogLevel(Class<T> cl, LogLevel level) {
 		Protocol p = getProtocolUnchecked(cl);
 		if(p != null) {
 			p.setLogLevel(level);
