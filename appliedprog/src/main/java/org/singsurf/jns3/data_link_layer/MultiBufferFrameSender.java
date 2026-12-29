@@ -36,16 +36,6 @@ public class MultiBufferFrameSender implements FrameSender, TickListener {
 	public void send(EthernetFrame frame) {
 		ethernetProtocol.logSend(frame.toString());
 
-		if(ethernetProtocol.getDevice().getNumPorts() == 1) {
-			var fq = buffers[0];
-			if(fq.sender.blocked()) {
-				fq.queue.add(frame);
-			} else {
-				var bytes = frame.getBytes();
-				fq.sender.send(bytes);
-			}
-			return;
-		}
 		var destMac = frame.getDestination();
 		var srcMac = frame.getSource();
 		var indicies = ethernetProtocol.getPortsForMacAddress(destMac,srcMac);

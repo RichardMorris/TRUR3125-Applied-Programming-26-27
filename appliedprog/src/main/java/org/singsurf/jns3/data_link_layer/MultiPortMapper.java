@@ -1,5 +1,7 @@
 package org.singsurf.jns3.data_link_layer;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +27,9 @@ public class MultiPortMapper implements PortMapper {
 	}
 
 	private int getPortMapping(MACAddress destMac) {
+		if(numPorts == 1) {
+			return 0;
+		}
 		for(int i = 0; i < numPorts; i++) {
 			var list = portMapping.get(i);
 			if(list.contains(destMac)) {
@@ -42,22 +47,25 @@ public class MultiPortMapper implements PortMapper {
 
 	@Override
 	public List<Integer> getPortsForMacAddress(MACAddress destMac, MACAddress srcMac) {
-		List<Integer> ports = new java.util.ArrayList<>();
 		if(destMac.equals(MACAddress.BROADCAST_MAC)) {
+			if(numPorts == 1) {
+				return List.of(0);
+			}
+			List<Integer> ports = new ArrayList<>();
 			int index = getPortMapping(srcMac);
 			for(int i = 0; i < numInternalPorts; i++) {
 				if(i != index) {
 					ports.add(i);
 				}
 			}
+			return ports;
 		} else {
 			int index = getPortMapping(destMac);
 			if(index != -1) {
-				ports.add(index);
-				return ports;
+				return List.of(index);
 			}
 		}
-		return ports;
+		return Collections.emptyList();
 	}
 
 }
