@@ -9,9 +9,12 @@ import org.singsurf.jns3.physical_layer.BlockingByteSender;
 import org.singsurf.jns3.physical_layer.BlockingEndPoint;
 
 /**
- * Sends frames to multiple ports.
- * De-multiplexes frames based on destination MAC address.
- * Buffers frames for each port to avoid blocking the sending thread.
+ * Sends frames to multiple ports, buffering if necessary.
+ * 
+ * It first calculate the port numbers to send to. Then
+ * it checks if the end point is blocked, 
+ * if so the frame is  stored in a queue, 
+ * otherwise the frame is converted to a byte array and sent to the end point.
  */
 public class MultiBufferFrameSender implements FrameSender, TickListener {
 	EthernetProtocol ethernetProtocol;

@@ -33,10 +33,11 @@ class TestLossyConnection {
             for(int i = 1; i <= 24; i++) {
 				byte[] payload = ("Hello #"+i).getBytes();
 				short etherType = (short) payload.length;
-			var frame = new EthernetFrame(pc2.getMACAddress(), pc1.getMACAddress(), etherType, payload);
+				var frame = new EthernetFrame(pc2.getMACAddress(), 
+						pc1.getMACAddress(), etherType, payload);
                 pc1.getEthernetProtocol().getFrameSender().send(frame);
             }
             var logs = Jns3Logger.getLogItems();
-            assertEquals(logs.size(), 24 - 2); // Every 10th frame is dropped, so 2 frames should be missing    
+            assertEquals(24 - 2,logs.size()); // Every 10th frame is dropped, so 2 frames should be missing    
     }
 }
