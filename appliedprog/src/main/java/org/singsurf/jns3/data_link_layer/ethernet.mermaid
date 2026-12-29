@@ -1,0 +1,158 @@
+classDiagram
+class FrameReceiver { 
+<<interface>>
++ receive(EthernetFrame) void *
+}
+
+class MACAddress { 
++ BROADCAST_MAC: MACAddress $
++ ZERO_MAC: MACAddress $
++ MACAddress(byte[]) MACAddress 
++ MACAddress(int[]) MACAddress 
++ MACAddress(String) MACAddress 
++ toString() String 
+}
+
+class ByteToFrameConverter { 
++ fromBytes(byte[]) EthernetFrame 
++ toBytes(EthernetFrame) byte[] 
+}
+
+class FrameHandler { 
+<<interface>>
+}
+
+class FrameChecker { 
++ USE_VALIDITY_CHECKER: boolean $
+~ protocol: Protocol 
+~ checker: ValidityChecker 
++ FrameChecker(Protocol) FrameChecker 
++ handle(EthernetFrame) HandlerStatus 
+}
+
+class FrameDelegator { 
++ FrameDelegator(Protocol) FrameDelegator 
+}
+
+class EthernetFrame { 
+~ destination: MACAddress 
+~ source: MACAddress 
+~ etherType: short 
+~ payload: byte[] 
+~ frameCheck: int 
++ EthernetFrame(MACAddress,MACAddress,short,byte[]) EthernetFrame 
++ EthernetFrame(MACAddress,MACAddress,byte[]) EthernetFrame 
+~ parseBytes(byte[]) EthernetFrame $
++ getDestination() MACAddress 
++ getSource() MACAddress 
++ getEtherType() short 
++ getContents() byte[] 
++ getBytes() byte[] 
++ getPayloadAsString() String 
++ calcFrameCheck() int 
++ getFrameCheck() int 
++ isValid() boolean 
++ toString() String 
++ hashCode() int 
++ equals(Object) boolean 
++ toHeaderString() String 
+}
+
+class EthernetProtocol { 
+~ portMapper: PortMapper 
+~ converter: ByteToFrameConverter 
+~ byteReceiver: MultiPortByteReceiver 
+~ frameReceiver: MultiPortFrameReceiver 
+~ delegator: FrameDelegator 
+~ frameSender: MultiBufferFrameSender 
+~ childProtocols: List~LowerAdapter~EthernetFrame~~ 
++ EthernetProtocol(ProtocolDevice) EthernetProtocol 
++ setByteSenders(BlockingEndPoint[]) void 
++ register(LowerAdapter~EthernetFrame~) void 
++ addHandler(ProtocolHandler~EthernetFrame~) void 
++ getFrameReceiver() ProtocolDelegator~EthernetFrame~ 
++ getFrameSender() FrameSender 
++ getMultiByteReceiver() MultiPortByteReceiver 
++ putPortMapping(int,MACAddress) void 
++ getPortsForMacAddress(MACAddress,MACAddress) List~Integer~ 
++ getChildProtocols() List~LowerAdapter~EthernetFrame~~ 
++ addFrameLogger() void 
+}
+
+class PortMapper { 
+<<interface>>
++ putPortMapping(int,MACAddress) void *
++ getPortsForMacAddress(MACAddress,MACAddress) List~Integer~ *
+}
+
+class MultiBufferFrameSender { 
+~ ethernetProtocol: EthernetProtocol 
+~ buffers: BufferedSender[] 
+~ MultiBufferFrameSender(EthernetProtocol) MultiBufferFrameSender 
++ send(EthernetFrame) void 
++ setByteSenders(BlockingEndPoint[]) void 
++ onTick() void 
+}
+
+class MultiBufferFrameSender_BufferedSender { 
+~ queue: Queue~EthernetFrame~ 
+~ sender: BlockingByteSender 
+}
+
+class FrameLogger { 
++ FrameLogger(ProtocolDevice) FrameLogger 
++ handle(EthernetFrame) HandlerStatus 
+}
+
+class MultiPortMapper { 
+~ portMapping: Map~Integer,Set~MACAddress~~ 
++ MultiPortMapper(int,int) MultiPortMapper 
++ putPortMapping(int,MACAddress) void 
++ getPortsForMacAddress(MACAddress,MACAddress) List~Integer~ 
+}
+
+class MultiPortFrameReceiver { 
+~ frameReceiver: FrameReceiver 
+~ ethernetProtocol: EthernetProtocol 
++ MultiPortFrameReceiver(EthernetProtocol,FrameReceiver) MultiPortFrameReceiver 
++ receiveFrame(int,EthernetFrame) void 
+}
+
+class FrameSender { 
+<<interface>>
++ send(EthernetFrame) void *
+}
+
+EthernetFrame <|-- FrameReceiver
+MACAddress -- MACAddress
+EthernetFrame <|.. ByteToFrameConverter
+EthernetFrame <|-- FrameHandler
+FrameHandler <|.. FrameChecker
+EthernetFrame .. FrameChecker
+FrameReceiver <|.. FrameDelegator
+EthernetFrame <|-- FrameDelegator
+MACAddress -- EthernetFrame
+EthernetFrame .. EthernetFrame
+EthernetFrame <|.. EthernetProtocol
+PortMapper -- EthernetProtocol
+ByteToFrameConverter -- EthernetProtocol
+MultiPortFrameReceiver -- EthernetProtocol
+FrameDelegator -- EthernetProtocol
+MultiBufferFrameSender -- EthernetProtocol
+FrameSender .. EthernetProtocol
+MACAddress .. EthernetProtocol
+MACAddress .. PortMapper
+FrameSender <|.. MultiBufferFrameSender
+EthernetProtocol -- MultiBufferFrameSender
+EthernetFrame .. MultiBufferFrameSender
+MultiBufferFrameSender_BufferedSender <.. MultiBufferFrameSender : << contains >>
+EthernetFrame -- MultiBufferFrameSender_BufferedSender
+FrameHandler <|.. FrameLogger
+EthernetFrame .. FrameLogger
+PortMapper <|.. MultiPortMapper
+MACAddress .. MultiPortMapper
+FrameReceiver -- MultiPortFrameReceiver
+EthernetProtocol -- MultiPortFrameReceiver
+EthernetFrame .. MultiPortFrameReceiver
+EthernetFrame <|-- FrameSender
+

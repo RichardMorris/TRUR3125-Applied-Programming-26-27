@@ -10,6 +10,12 @@ class ProtocolHandler {
 + handle(T) HandlerStatus *
 }
 
+class ProtocolHandler_HandlerStatus { 
+<<enum>>
++ COMPLETED $
++ CONTINUE $
+}
+
 class LowerPhysicalAdapter { 
 <<interface>>
 + setByteSenders(BlockingEndPoint[]) void *
@@ -20,18 +26,6 @@ class ProtocolExtractor {
 <<interface>>
 + extract(L) H *
 + isExtractable(L) boolean *
-}
-
-class ProtocolVisitor { 
-<<interface>>
-+ visit(EthernetProtocol,EthernetFrame) R *
-+ visit(IPProtocol,IPPacket) R *
-+ visit(ARPProtocol,ARPMessage) R *
-+ visit(ICMPProtocol,ICMPMessage) R *
-+ visit(UDPProtocol,UDPDatagram) R *
-+ visit(DHCPProtocol,DHCPMessage) R *
-+ visit(TCPProtocol,TCPSegment) R *
-+ visit(DNSProtocol,DNSMessage) R *
 }
 
 class LowerAdapter { 
@@ -79,9 +73,9 @@ class UpperSocketPort {
 
 class Protocol { 
 <<abstract>>
-# name: String 
-# device: ProtocolDevice 
-# logLevel: LogLevel 
+# name String 
+# device ProtocolDevice 
+# logLevel LogLevel 
 + Protocol(String,ProtocolDevice) Protocol 
 + getName() String 
 + getDevice() ProtocolDevice 
@@ -93,22 +87,6 @@ class Protocol {
 + setLogLevel(LogLevel) void 
 }
 
-class ProtocolSocket { 
-<<interface>>
-+ send(SocketMessage) void *
-+ receive(SocketMessage) void *
-+ bind(IPAddress,short) void *
-+ connect(IPAddress,short) void *
-+ close() void *
-+ getName() String *
-+ getLocalPort() short *
-+ getLocalAddress() IPAddress *
-+ getRemoteAddress() IPAddress *
-+ getRemotePort() short *
-+ getRemotePortAddr() PortAddr *
-+ getLocalPortAddr() PortAddr *
-}
-
 class ProtocolDelegator { 
 ~ handlers List~ProtocolHandler~T~~ 
 ~ protocol Protocol 
@@ -118,43 +96,12 @@ class ProtocolDelegator {
 + getHandlers() List~ProtocolHandler~T~~ 
 }
 
-class SocketFactory { 
-<<interface>>
-+ createSocket(String) S *
-+ createSocket(String,ProtocolReceiver~SocketMessage~) S *
-}
-
 class ProtocolSender { 
 <<interface>>
 + send(T) void *
 }
 
-class HandlerStatus { 
-+ COMPLETED Handled $
-+ CONTINUE HandlerStatus $
-+ invalid(String) Invalid $
-}
-
-class HandlerStatus_Handled { 
-}
-
-class HandlerStatus_Ignored { 
-}
-
-class HandlerStatus_Invalid { 
-+ reason String 
-+ Invalid(String) HandlerStatus.Invalid 
-+ reason() String 
-}
-
-HandlerStatus .. ProtocolHandler
+ProtocolHandler_HandlerStatus <.. ProtocolHandler : << contains >>
 LowerPhysicalAdapter .. UpperPhysicalPort
 Protocol -- ProtocolDelegator
-HandlerStatus -- HandlerStatus
-HandlerStatus_Handled <.. HandlerStatus : << contains >>
-HandlerStatus <|-- HandlerStatus_Handled
-HandlerStatus_Ignored <.. HandlerStatus : << contains >>
-HandlerStatus <|-- HandlerStatus_Ignored
-HandlerStatus_Invalid <.. HandlerStatus : << contains >>
-HandlerStatus <|-- HandlerStatus_Invalid
 

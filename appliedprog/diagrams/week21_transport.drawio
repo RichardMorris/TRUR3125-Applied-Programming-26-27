@@ -1,11 +1,11 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.1 Chrome/142.0.7444.265 Electron/39.8.0 Safari/537.36" version="29.6.1">
   <diagram name="Page-1" id="TrrOuWrGi_vr_rSr_eD_">
-    <mxGraphModel dx="2922" dy="1092" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="0" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="2506" dy="1092" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="0" page="0" pageScale="1" pageWidth="827" pageHeight="1169" background="none" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="U0DBU6YRBl65iA94hsBq-1" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=43.5;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="&lt;&lt;interface&gt;&gt;&#xa;ProtocolSocket" vertex="1">
-          <mxGeometry height="426.5" width="210" x="-520" y="120.5" as="geometry" />
+          <mxGeometry height="397.5" width="210" x="-520" y="120.5" as="geometry" />
         </mxCell>
         <mxCell id="U0DBU6YRBl65iA94hsBq-2" parent="U0DBU6YRBl65iA94hsBq-1" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1">
           <mxGeometry height="8" width="210" y="43.5" as="geometry" />
@@ -25,29 +25,26 @@
         <mxCell id="U0DBU6YRBl65iA94hsBq-7" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ close() : void " vertex="1">
           <mxGeometry height="29" width="210" y="167.5" as="geometry" />
         </mxCell>
-        <mxCell id="U0DBU6YRBl65iA94hsBq-8" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getName() : String " vertex="1">
+        <mxCell id="U0DBU6YRBl65iA94hsBq-9" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getLocalPort() : short " vertex="1">
           <mxGeometry height="29" width="210" y="196.5" as="geometry" />
         </mxCell>
-        <mxCell id="U0DBU6YRBl65iA94hsBq-9" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getLocalPort() : short " vertex="1">
+        <mxCell id="U0DBU6YRBl65iA94hsBq-10" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getLocalAddress() : IPAddress " vertex="1">
           <mxGeometry height="29" width="210" y="225.5" as="geometry" />
         </mxCell>
-        <mxCell id="U0DBU6YRBl65iA94hsBq-10" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getLocalAddress() : IPAddress " vertex="1">
+        <mxCell id="U0DBU6YRBl65iA94hsBq-12" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getRemotePort() : short " vertex="1">
           <mxGeometry height="29" width="210" y="254.5" as="geometry" />
         </mxCell>
-        <mxCell id="U0DBU6YRBl65iA94hsBq-12" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getRemotePort() : short " vertex="1">
+        <mxCell id="U0DBU6YRBl65iA94hsBq-11" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getRemoteAddress() : IPAddress " vertex="1">
           <mxGeometry height="29" width="210" y="283.5" as="geometry" />
         </mxCell>
-        <mxCell id="U0DBU6YRBl65iA94hsBq-11" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getRemoteAddress() : IPAddress " vertex="1">
+        <mxCell id="U0DBU6YRBl65iA94hsBq-13" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getRemotePortAddr() : PortAddr " vertex="1">
           <mxGeometry height="29" width="210" y="312.5" as="geometry" />
         </mxCell>
-        <mxCell id="U0DBU6YRBl65iA94hsBq-13" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getRemotePortAddr() : PortAddr " vertex="1">
+        <mxCell id="U0DBU6YRBl65iA94hsBq-14" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getLocalPortAddr() : PortAddr " vertex="1">
           <mxGeometry height="29" width="210" y="341.5" as="geometry" />
         </mxCell>
-        <mxCell id="U0DBU6YRBl65iA94hsBq-14" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getLocalPortAddr() : PortAddr " vertex="1">
-          <mxGeometry height="29" width="210" y="370.5" as="geometry" />
-        </mxCell>
         <mxCell id="U0DBU6YRBl65iA94hsBq-68" parent="U0DBU6YRBl65iA94hsBq-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getAddressQuartet() : AddressQuartet" vertex="1">
-          <mxGeometry height="27" width="210" y="399.5" as="geometry" />
+          <mxGeometry height="27" width="210" y="370.5" as="geometry" />
         </mxCell>
         <mxCell id="U0DBU6YRBl65iA94hsBq-15" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="&lt;&lt;record&gt;&gt;&#xa;AddressQuartet" vertex="1">
           <mxGeometry height="304" width="210" x="-520" y="600" as="geometry" />

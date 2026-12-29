@@ -1,6 +1,18 @@
 # Packages in Jns3
 
-## org.singsurf.jns3
+The Jns3 classes are divided into a number of packages:
+
+* Core utilities used across the system
+* Hardware devices
+* Connections between devices
+* A Generic protocol defining the structure used by the various protocols
+* Each protocol has its own packages organised by layers in the protocol stack.
+* A small package with the common socket mechanism used by TCP and UDP.
+* A small package for visitors that can inspect nested containers.
+
+## Hardware and general packages
+
+### org.singsurf.jns3
 
 Various utility classes used across the system.
 
@@ -18,7 +30,73 @@ Various utility classes used across the system.
 
 ![org.singsurf.jns3 class diagram](diagrams/week21_jns3.png)
 
-## org.singsurf.jns3.generic_protocol
+### Hardware org.singsurf.jns3.hardware
+
+Represent various types of hardware.
+
+Two interface define methods used to address devices.
+
+* `AddressableDevice` for devices with a IP address and Mac address
+* `PrefixDevice` Router and similar devices with separate public and private IP addresses and an IP prefix.
+
+Three abstract base classes provide common functionality for most devices.
+
+* `ProtocolDevice` used be devices implemented using a set of protocol.
+* `RoutingDevice` routers and similar devices, with IP prefixes
+* `MultiPortDevice` devices like switches and hubs with multiple ports but no protocol stack.
+
+Concrete devices include:
+
+* `PC` a pc, with a protocol stack, that can initiate request. It has a `terminal` to display output.
+* `HomeRouter` a router, that can connect PC's to the internet.
+* `ISP` an ISP, provides a DNS resolver functionality.
+* `NameServer` can connect to the internet, and acts as a DNS name server.
+* `TheInternet` a simple model of the whole internet. Devices can connect to it and traffic is sent based on their IP prefixes.
+* `Hub` a level 1 multi-port device that direct traffic to all other ports.
+* `Switch` a level 2 multi-port device that uses MAC address to forward traffic.
+* `YRouter` a special purpose device that directs traffic down one or two route in a deterministic fashion based on the number of frames transmitted.
+* `TickedYRouter` a version of the Y router that chooses the direction based on the clock tick.
+
+One further class the `DeviceFactory` is used for creating and setting up devices. It can also create IP and Mac addresses according to given conditions.
+
+![org.singsurf.jns3.hardware class diagram](diagrams/week21_hardware.png)
+
+### Connections
+
+Connections join two devices together. Various types of connection are used to simulate various type of network operations.
+
+* `PhysicalConnection` base class for all connections. Provides the mechanism for linking connection to devices via their `PhysicalEndPoint` classes. Sub classes should implement the `public void send(byte[] frame)` method, and call `protected void receive(byte[] frame, boolean reversed)` to transmit the data to the device.
+  * `VirtualEndPoint` an inner class allows two connections to be linked together.
+
+Concrete subclasses include:
+
+* `SimpleConnection` a direct connection.
+* `LossyConnection` drops some frames.
+* `CountingConnection` counts the number of frames that pass in either direction
+* `CorruptedConnection` occasionally modifies a bit in a frame.
+* `TickedLossyConnection` either transmits or drops frames depending on the tick count.
+
+Some connections buffer their content until a tick is received.
+
+* `BufferedConnection` buffers its content, releasing them on the next tick.
+* `FILOBufferedConnection` buffers its content, releasing them on the next tick, but in reverse order.
+* `DelayNConnection` buffers content, releasing them after *n* ticks.
+
+Other connections limit when frames can be transmitted:
+
+* `BlockingConnection` an interface defining `boolean blocked(boolean reversed)` method used by a `BufferedEndPoint`
+* `ThrottledConnection` limits then number of frames that can be transmitted per clock tick.
+* `HalfDuplexConnection` only allows frames to be transmitted in one direction per clock tick.
+
+One final subclass `ThreadedConnection` illustrates the use of a connection in a multi-threaded environment.
+
+![org.singsurf.jns3.connections class diagram](diagrams/week21_connections.png)
+
+## Protocols
+
+Each internet protocol and application is represented in a separate package. They all share common features 
+
+### Generics org.singsurf.jns3.generic_protocol
 
 A set of interfaces defining the functionality of the various protocols.
 
@@ -54,19 +132,31 @@ The delegator maintains an ordered list of handles which are tried in turn. Hand
 
 ![org.singsurf.jns3.generic_protocol class diagram](diagrams/week21_generics.png)
 
-## Visitors: org.singsurf.jns3.generic_protocol.visitors
+## Physical layer  org.singsurf.jns3.physical_layer
 
-A small package for visitor that can work with nested containers.
+## Ethernet Protocol org.singsurf.jns3.data_link_layer
 
-* `ProtocolVisitor<R>` an interface defining the method common to all visitors, each with a return type of `R`.
-* `AbstractVisitor<R>` base class for implementations
-* `ToStringVisitor` produces a string representation of a container and all its encapsulated containers.
-* `ValidityChecker` check the validity of a container.
-  * `Level` specifies the maximum depth to be checked.
+The Ethernet Protocol sits at layer two in the stack, data is transmitted using Ethernet frames, and directed using MAC addresses.
 
-Both visitors use the `R accept(ProtocolVisitor<R> visitor, T container)` method of a protocol, defined by the `LowerAdapter` and `LowerSocketAdapter` classes.
+* `EthernetProtocol` protocol for this layer
+* `EthernetFrame` container for this layer
+* `MACAddress` 6 byte hardware address
+* `FrameReceiver` interface for classes that receive frames
+* `MultiPortFrameReceiver` receives arrays of bytes from the physical layer, converts them to Ethernet frames, and sends them to the frame delegator.
+* `FrameDelegator` directs frames to frame handlers.
+* `FrameHandler` interface defining handlers for ethernet frames.
+* `FrameChecker` frame handler that checks the validity of ethernet frames.
+* `DefaultFrameHandler` a handler that can be used by test code as the last frame checked, logs any frames received.
+* `FrameSender` and interface passed to by higher level protocol to send frames.
+* `MultiBufferFrameSender` the standard frame sender. It uses the port mapper to find the ports to send the frame to, and buffers output if the end point is blocked.
+* `PortMapper` interface defining how to map ports to MAC addresses
+* `MultiPortMapper` concrete port mapper
+* `ByteToFrameConverter` converts Ethernet frames to and from arrays of bytes.
 
-![org.singsurf.jns3.generic_protocol class diagram](diagrams/week21_visitors.png)
+![org.singsurf.jns3.data_link_layer class diagram](diagrams/week21_ethernet.png)
+
+
+
 
 ## Sockets: org.singsurf.jns3.transport_layer
 
@@ -84,7 +174,17 @@ or poll the socket on every clock tick.
 
 ![org.singsurf.jns3.transport_layer class diagram](diagrams/week21_transport.png)
 
-## Connections
 
-![org.singsurf.jns3.connections class diagram](diagrams/week21_connections.png)
+## Visitors: org.singsurf.jns3.generic_protocol.visitors
 
+A small package for visitor that can work with nested containers.
+
+* `ProtocolVisitor<R>` an interface defining the method common to all visitors, each with a return type of `R`.
+* `AbstractVisitor<R>` base class for implementations
+* `ToStringVisitor` produces a string representation of a container and all its encapsulated containers.
+* `ValidityChecker` check the validity of a container.
+  * `Level` specifies the maximum depth to be checked.
+
+Both visitors use the `R accept(ProtocolVisitor<R> visitor, T container)` method of a protocol, defined by the `LowerAdapter` and `LowerSocketAdapter` classes.
+
+![org.singsurf.jns3.generic_protocol class diagram](diagrams/week21_visitors.png)

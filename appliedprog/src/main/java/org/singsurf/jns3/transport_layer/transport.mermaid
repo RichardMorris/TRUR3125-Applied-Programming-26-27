@@ -1,0 +1,101 @@
+classDiagram
+class ProtocolSocket { 
+<<interface>>
++ send(SocketMessage) void *
++ receive(SocketMessage) void *
++ bind(IPAddress,short) void *
++ connect(IPAddress,short) void *
++ close() void *
++ getName() String *
++ getLocalPort() short *
++ getLocalAddress() IPAddress *
++ getRemoteAddress() IPAddress *
++ getRemotePort() short *
++ getRemotePortAddr() PortAddr *
++ getLocalPortAddr() PortAddr *
+}
+
+class AddressQuartet { 
+<<record>>
++ localIP: IPAddress 
++ localPort: short 
++ remoteIP: IPAddress 
++ remotePort: short 
++ getLocalPortAddr() PortAddr 
++ getRemotePortAddr() PortAddr 
++ toString() String 
++ fliped() AddressQuartet 
+}
+
+class SocketMessage { 
+~ srcIP: IPAddress 
+~ destIP: IPAddress 
+~ srcPort: short 
+~ destPort: short 
+~ contents: byte[] 
++ SocketMessage(IPAddress,short,IPAddress,short,byte[]) SocketMessage 
++ SocketMessage(AddressQuartet,byte[]) SocketMessage 
++ getBytes() byte[] 
++ getContents() byte[] 
++ isValid() boolean 
++ toHeaderString() String 
++ toString() String 
++ getSrcIP() IPAddress 
++ getDestIP() IPAddress 
++ getSrcPort() short 
++ getDestPort() short 
++ getAddressQuartet() AddressQuartet 
++ getSrcPortAddr() PortAddr 
++ getDestPortAddr() PortAddr 
+}
+
+class PolledSocket { 
+<<abstract>>
+~ protocol: Protocol 
+# queue: Queue~SocketMessage~ 
+# receiver: ProtocolReceiver~SocketMessage~ 
+# localAddress: IPAddress 
+# localPort: short 
+# remoteAddress: IPAddress 
+# remotePort: short 
+# PolledSocket(Protocol) PolledSocket 
++ PolledSocket(Protocol,ProtocolReceiver~SocketMessage~) PolledSocket 
++ send(SocketMessage) void *
++ receive(SocketMessage) void 
++ poll() SocketMessage 
++ isEmpty() boolean 
++ close() void *
++ getLocalPort() short 
++ getLocalAddress() IPAddress 
++ getRemoteAddress() IPAddress 
++ getRemotePort() short 
++ getRemotePortAddr() PortAddr 
++ getLocalPortAddr() PortAddr 
++ getAddressQuartet() AddressQuartet 
++ getName() String 
+}
+
+class SocketFactory { 
+<<interface>>
++ createSocket(String) S *
++ createSocket(String,ProtocolReceiver~SocketMessage~) S *
+}
+
+class PortAddr { 
+<<record>>
++ ip: IPAddress 
++ port: short 
+}
+
+SocketMessage .. ProtocolSocket
+PortAddr .. ProtocolSocket
+PortAddr .. AddressQuartet
+AddressQuartet .. AddressQuartet
+AddressQuartet .. SocketMessage
+PortAddr .. SocketMessage
+ProtocolSocket <|.. PolledSocket
+SocketMessage -- PolledSocket
+PortAddr .. PolledSocket
+AddressQuartet .. PolledSocket
+SocketMessage .. SocketFactory
+

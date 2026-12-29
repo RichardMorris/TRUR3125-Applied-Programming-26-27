@@ -1,0 +1,181 @@
+classDiagram
+class ThreadedConnection { 
+~ forwardQueue: ConcurrentLinkedQueue~byte[]~ 
+~ reverseQueue: ConcurrentLinkedQueue~byte[]~ 
++ ThreadedConnection(PhysicalEndPoint,PhysicalEndPoint) ThreadedConnection 
++ send(byte[],boolean) void 
+}
+
+class ThreadedConnection_ForwardRunnable { 
++ run() void 
+}
+
+class ThreadedConnection_ReverseRunnable { 
++ run() void 
+}
+
+class FILOBufferedConnection { 
+~ inbuffer: List~BufferedFrame~ 
+~ outbuffer: List~BufferedFrame~ 
++ FILOBufferedConnection(PhysicalEndPoint,PhysicalEndPoint) FILOBufferedConnection 
++ send(byte[],boolean) void 
++ onTick() void 
+}
+
+class FILOBufferedConnection_BufferedFrame { 
+<<record>>
++ frame: byte[] 
++ reversed: boolean 
+}
+
+class BufferedConnection { 
+~ inbuffer: List~BufferedFrame~ 
+~ outbuffer: List~BufferedFrame~ 
++ BufferedConnection(PhysicalEndPoint,PhysicalEndPoint) BufferedConnection 
++ send(byte[],boolean) void 
++ onTick() void 
+}
+
+class BufferedConnection_BufferedFrame { 
+<<record>>
++ frame: byte[] 
++ reversed: boolean 
+}
+
+class PhysicalConnection { 
+<<abstract>>
+~ dev1: PhysicalEndPoint 
+~ dev2: PhysicalEndPoint 
+# PhysicalConnection(PhysicalEndPoint,PhysicalEndPoint) PhysicalConnection 
++ send(byte[],boolean) void *
+# receive(byte[],boolean) void 
++ getVirtualEndPoint(int) PhysicalEndPoint 
++ setEnpoint1(PhysicalEndPoint) void 
++ setEnpoint2(PhysicalEndPoint) void 
+}
+
+class PhysicalConnection_VirtualEndPoint { 
+~ end: int 
++ VirtualEndPoint(int) PhysicalConnection.VirtualEndPoint 
++ receive(byte[]) void 
++ send(byte[]) void 
+}
+
+class ThrottledConnection { 
++ CAT3: int $
++ CAT4: int $
++ CAT5: int $
++ CAT6: int $
++ CAT7: int $
++ CAT8: int $
+~ bandwidth: int 
+~ count: int 
++ ThrottledConnection(PhysicalEndPoint,PhysicalEndPoint,int) ThrottledConnection 
++ blocked(boolean) boolean 
++ send(byte[],boolean) void 
++ onTick() void 
+}
+
+class TickedLossyConnection { 
++ LEG_PORT: int $
++ LEFT_PORT: int $
++ RIGHT_PORT: int $
+~ numLeft: int 
+~ numRight: int 
+~ numCycle: int 
+~ currentCycle: int 
++ TickedLossyConnection(int,int,PhysicalEndPoint,PhysicalEndPoint) TickedLossyConnection 
++ onTick() void 
++ send(byte[],boolean) void 
+}
+
+class CountingConnection { 
+~ forwardCount: int 
+~ reverseCount: int 
++ CountingConnection(PhysicalEndPoint,PhysicalEndPoint) CountingConnection 
++ send(byte[],boolean) void 
++ reset() void 
++ getForwardCount() int 
++ getReverseCount() int 
++ toString() String 
+}
+
+class SimpleConnection { 
++ SimpleConnection(PhysicalEndPoint,PhysicalEndPoint) SimpleConnection 
++ send(byte[],boolean) void 
+}
+
+class LossyConnection { 
++ LossyConnection(PhysicalEndPoint,PhysicalEndPoint) LossyConnection 
++ send(byte[],boolean) void 
+}
+
+class CorruptedConnection { 
++ CorruptedConnection(PhysicalEndPoint,PhysicalEndPoint) CorruptedConnection 
++ send(byte[],boolean) void 
++ modifyByte(byte) byte 
+~ corrupt(byte[]) byte[] 
++ corrupt(byte[],int) byte[] 
+}
+
+class DelayNConnection { 
+~ LOG_MESSAGES: boolean $
+~ buffers: List~ArrayList~BufferedFrame~~ 
+~ currentPos: int 
+~ numBuffers: int 
+~ currentBuffer: ArrayList~BufferedFrame~ 
+~ nextBuffer: ArrayList~BufferedFrame~ 
+~ visitor: ToStringVisitor 
+~ converter: ByteToFrameConverter 
++ DelayNConnection(int,PhysicalEndPoint,PhysicalEndPoint) DelayNConnection 
++ send(byte[],boolean) void 
++ onTick() void 
+}
+
+class DelayNConnection_BufferedFrame { 
+<<record>>
++ frame: byte[] 
++ reversed: boolean 
+}
+
+class BlockingConnection { 
+<<interface>>
++ blocked(boolean) boolean *
+}
+
+class HalfDuplexConnection { 
+~ state: State 
++ HalfDuplexConnection(PhysicalEndPoint,PhysicalEndPoint,int) HalfDuplexConnection 
++ blocked(boolean) boolean 
++ send(byte[],boolean) void 
++ onTick() void 
+}
+
+class HalfDuplexConnection_State { 
+<<enum>>
++ IDLE: $
++ FORWARD: $
++ REVERSE: $
+}
+
+PhysicalConnection <|-- ThreadedConnection
+ThreadedConnection_ForwardRunnable <.. ThreadedConnection : << contains >>
+ThreadedConnection_ReverseRunnable <.. ThreadedConnection : << contains >>
+PhysicalConnection <|-- FILOBufferedConnection
+FILOBufferedConnection_BufferedFrame <.. FILOBufferedConnection : << contains >>
+PhysicalConnection <|-- BufferedConnection
+BufferedConnection_BufferedFrame <.. BufferedConnection : << contains >>
+PhysicalConnection_VirtualEndPoint <.. PhysicalConnection : << contains >>
+BlockingConnection <|.. ThrottledConnection
+PhysicalConnection <|-- ThrottledConnection
+PhysicalConnection <|-- TickedLossyConnection
+PhysicalConnection <|-- CountingConnection
+PhysicalConnection <|-- SimpleConnection
+PhysicalConnection <|-- LossyConnection
+PhysicalConnection <|-- CorruptedConnection
+PhysicalConnection <|-- DelayNConnection
+DelayNConnection_BufferedFrame <.. DelayNConnection : << contains >>
+BlockingConnection <|.. HalfDuplexConnection
+PhysicalConnection <|-- HalfDuplexConnection
+HalfDuplexConnection_State <.. HalfDuplexConnection : << contains >>
+

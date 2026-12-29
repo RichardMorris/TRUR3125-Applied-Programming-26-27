@@ -1,0 +1,257 @@
+classDiagram
+class Terminal { 
+<<interface>>
++ display(String) void *
+}
+
+class Hub { 
++ Hub(String,int) Hub 
++ receiveFrame(int,EthernetFrame) void 
+}
+
+class RoutingDevice { 
+<<abstract>>
+# prefix: IPPrefix 
+# publicIP: IPAddress 
+# upstreamGateway: IPAddress 
+# RoutingDevice(String,MACAddress,IPAddress,IPPrefix,int,int) RoutingDevice 
++ registerDevice(int,PrefixDevice) void 
++ registerDevice(int,ProtocolDevice,IPPrefix) void 
++ registerPrefix(ProtocolDevice,IPPrefix) void 
++ getPrefix() IPPrefix 
++ getPublicIP() IPAddress 
++ getEndPoint(int) PhysicalEndPoint 
++ setPublicIP(IPAddress) void 
++ getUpstreamGateway() IPAddress 
++ setUpstreamGateway(IPAddress) void 
+}
+
+class DeviceFactory { 
+~ instance: DeviceFactory $
+~ macAddresses: List~MACAddress~ 
+~ ipAddresses: List~IPAddress~ 
+~ devices: List~ProtocolDevice~ 
+~ nextSequentialIP: byte 
+~ nextSequentialMAC: byte 
++ DeviceFactory() DeviceFactory 
++ createMACAddress() MACAddress 
++ createLocalIPAddress() IPAddress 
++ createSequentialLocalIPAddress() IPAddress 
++ resetSequentialLocalIPAddress() void 
++ createSequentialMACAddress() MACAddress 
++ createPC(String) PC 
++ createPC(String,IPAddress) PC 
++ createPC(String,IPAddress,MACAddress) PC 
++ createHomeRouter(String) HomeRouter 
++ createHomeRouter(String,IPPrefix) HomeRouter 
++ createISP(String,IPAddress,IPPrefix) ISP 
++ createNameServer(String,IPAddress) NameServer 
++ createTheInternet(String) TheInternet 
++ createSwitch(String,int) Switch 
++ createHub(String,int) Hub 
++ getInstance() DeviceFactory $
++ setLogLevel(Class~T~,Jns3Logger.LogLevel) void 
++ getDevices() List~ProtocolDevice~ 
+}
+
+class Switch { 
+~ connectedMacAddress: Map~Integer,Set~MACAddress~~ 
+~ macToPortMap: Map~MACAddress,Integer~ 
++ logIPPackets: boolean 
++ Switch(String,int) Switch 
++ receiveFrame(int,EthernetFrame) void 
+}
+
+class PC { 
++ terminal: LoggingTerminal 
++ PC(String,MACAddress,IPAddress) PC 
++ ping(IPAddress,int) void 
++ traceroute(IPAddress) void 
++ ipconfig() void 
++ getTerminal() LoggingTerminal 
++ toString() String 
++ getEndPoint() PhysicalEndPoint 
+}
+
+class PC_LoggingTerminal { 
++ quite: boolean 
++ lines: List~String~ 
++ display(String) void 
+}
+
+class Port { 
+~ hostDevice: MultiPortDevice 
+~ portNumber: int 
+~ bep: BufferedEndPoint 
+~ converter: ByteToFrameConverter 
++ Port(MultiPortDevice,int) Port 
++ receive(EthernetFrame) void 
++ isConnected() boolean 
++ send(EthernetFrame) void 
+}
+
+class ProtocolDevice { 
+<<abstract>>
+~ name: String 
+~ macAddress: MACAddress 
+~ ipAddress: IPAddress 
+~ multiCastIP: IPAddress 
+~ subnetMask: SubnetMask 
+~ defaultGateway: IPAddress 
+~ dnsServer: IPAddress 
+~ numInternalPorts: int 
+~ numExternalPorts: int 
+~ protocols: List~Protocol~ 
+~ physicalProtocol: PhysicalProtocol 
+~ ethernetProtocol: EthernetProtocol 
+~ arpProtocol: ARPProtocol 
+~ ipProtocol: IPProtocol 
+~ routingProtocol: RoutingProtocol 
+~ icmpProtocol: ICMPProtocol 
+~ udpProtocol: UDPProtocol 
+~ dhcpProtocol: DHCPProtocol 
+~ tcpProtocol: TCPProtocol 
+~ dnsProtocol: DNSProtocol 
+# ProtocolDevice(String,MACAddress,IPAddress,int) ProtocolDevice 
+# ProtocolDevice(String,MACAddress,IPAddress,int,int) ProtocolDevice 
++ addProtocol(Protocol) void 
++ getProtocol(Class~T~) T 
++ getProtocolUnchecked(Class~T~) T 
++ setLogLevel(Class~T~,Jns3Logger.LogLevel) void 
++ getPhysicalProtocol() PhysicalProtocol 
++ getEthernetProtocol() EthernetProtocol 
++ getArpProtocol() ARPProtocol 
++ getIPProtocol() IPProtocol 
++ getRoutingProtocol() RoutingProtocol 
++ getICMPProtocol() ICMPProtocol 
++ getUDPProtocol() UDPProtocol 
++ getDHCPProtocol() DHCPProtocol 
++ getTCPProtocol() TCPProtocol 
++ getDNSProtocol() DNSProtocol 
++ getName() String 
++ getMACAddress() MACAddress 
++ getIPAddress() IPAddress 
++ getMulticastAddress() IPAddress 
++ setMulticastAddress(IPAddress) void 
++ setIPAddress(IPAddress) void 
++ getTerminal() Terminal *
++ getSubnetMask() SubnetMask 
++ setSubnetMask(SubnetMask) void 
++ getDefaultGateway() IPAddress 
++ setDefaultGateway(IPAddress) void 
++ isLocalAddress(IPAddress) boolean 
++ getNumInternalPorts() int 
++ getNumExternalPorts() int 
++ getNumPorts() int 
++ getDnsServer() IPAddress 
++ setDnsServer(IPAddress) void 
+}
+
+class HomeRouter { 
++ NUM_PORTS: int $
++ HomeRouter(String,MACAddress,IPAddress,IPPrefix) HomeRouter 
++ getTerminal() Terminal 
++ toString() String 
++ getPublicIP() IPAddress 
++ getPublicIP(IPAddress) IPAddress 
+}
+
+class YRouter { 
++ LEG_PORT: int $
++ LEFT_PORT: int $
++ RIGHT_PORT: int $
+~ numLeft: int 
+~ numRight: int 
+~ numCycle: int 
+~ currentCycle: int 
++ YRouter(String,int,int) YRouter 
++ receiveFrame(int,EthernetFrame) void 
+}
+
+class AddressableDevice { 
+<<interface>>
++ getMACAddress() MACAddress *
++ getIPAddress() IPAddress *
+}
+
+class MultiPortDevice { 
+<<abstract>>
+# name: String 
+# numPorts: int 
+# ports: Port[] 
+# MultiPortDevice(String,int) MultiPortDevice 
++ getPort(int) Port 
++ getEndPoint(int) PhysicalEndPoint 
++ getName() String 
++ sendFrame(int,EthernetFrame) void 
++ receiveFrame(int,EthernetFrame) void *
+}
+
+class NameServer { 
++ NameServer(String,MACAddress,IPAddress) NameServer 
++ getTerminal() Terminal 
++ toString() String 
++ getEndPoint() PhysicalEndPoint 
++ registerDevice(ProtocolDevice) void 
+}
+
+class TickedYRouter { 
++ TickedYRouter(String,int,int) TickedYRouter 
++ receiveFrame(int,EthernetFrame) void 
++ onTick() void 
+}
+
+class ISP { 
++ ISP(String,MACAddress,IPAddress,IPPrefix,int) ISP 
++ getTerminal() Terminal 
++ isLocalAddress(IPAddress) boolean 
++ toString() String 
+}
+
+class TheInternet { 
++ TheInternet(String,MACAddress,IPAddress,int) TheInternet 
++ getTerminal() Terminal 
++ isLocalAddress(IPAddress) boolean 
++ toString() String 
+}
+
+class PrefixDevice { 
+<<interface>>
++ getPrefix() IPPrefix *
++ getPublicIP() IPAddress *
++ registerDevice(int,PrefixDevice) void *
+}
+
+MultiPortDevice <|-- Hub
+PrefixDevice <|.. RoutingDevice
+ProtocolDevice <|-- RoutingDevice
+DeviceFactory -- DeviceFactory
+ProtocolDevice -- DeviceFactory
+PC .. DeviceFactory
+HomeRouter .. DeviceFactory
+ISP .. DeviceFactory
+NameServer .. DeviceFactory
+TheInternet .. DeviceFactory
+Switch .. DeviceFactory
+Hub .. DeviceFactory
+MultiPortDevice <|-- Switch
+ProtocolDevice <|-- PC
+PC_LoggingTerminal <.. PC : << contains >>
+Terminal <|.. PC_LoggingTerminal
+MultiPortDevice -- Port
+AddressableDevice <|.. ProtocolDevice
+Terminal .. ProtocolDevice
+RoutingDevice <|-- HomeRouter
+Terminal .. HomeRouter
+MultiPortDevice <|-- YRouter
+Port -- MultiPortDevice
+ProtocolDevice <|-- NameServer
+Terminal .. NameServer
+YRouter <|-- TickedYRouter
+RoutingDevice <|-- ISP
+Terminal .. ISP
+RoutingDevice <|-- TheInternet
+Terminal .. TheInternet
+AddressableDevice <|-- PrefixDevice
+PrefixDevice .. PrefixDevice
+
