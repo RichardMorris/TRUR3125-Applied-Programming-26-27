@@ -1,0 +1,75 @@
+classDiagram
+class BlockingEndPoint { 
+~ receiver: MultiPortByteReceiver 
+~ portNumber: int 
+~ protocol: Protocol 
++ BlockingEndPoint(PhysicalProtocol,int) BlockingEndPoint 
++ blocked() boolean 
++ send(byte[]) void 
++ receive(byte[]) void 
++ setByteReceiver(MultiPortByteReceiver) void 
++ getName() String 
+}
+
+class ByteReceiver { 
+<<interface>>
++ receive(byte[]) void *
+}
+
+class PhysicalEndPoint { 
+<<abstract>>
+~ connection: PhysicalConnection 
+~ reversed: boolean 
++ PhysicalEndPoint() PhysicalEndPoint 
++ setConnection(PhysicalConnection,boolean) void 
++ getConnection() PhysicalConnection 
++ getReversed() boolean 
++ isConnected() boolean 
++ getName() String *
+}
+
+class MultiPortByteReceiver { 
+<<interface>>
++ receiveFrame(byte[],int) void *
+}
+
+class BlockingByteSender { 
+<<interface>>
++ blocked() boolean *
+}
+
+class PhysicalProtocol { 
+~ numPorts: int 
+~ byteReceiver: MultiPortByteReceiver 
+~ endPoints: BlockingEndPoint[] 
++ PhysicalProtocol(ProtocolDevice) PhysicalProtocol 
++ register(LowerPhysicalAdapter) void 
++ getEndPoint(int) PhysicalEndPoint 
+}
+
+class BufferedEndPoint { 
+<<abstract>>
+~ buffer: Queue~byte[]~ 
+~ name: String 
++ BufferedEndPoint(String) BufferedEndPoint 
++ send(byte[]) void 
++ onTick() void 
++ getName() String 
+}
+
+class ByteSender { 
+<<interface>>
++ send(byte[]) void *
+}
+
+BlockingByteSender <|.. BlockingEndPoint
+PhysicalEndPoint <|-- BlockingEndPoint
+MultiPortByteReceiver -- BlockingEndPoint
+ByteSender <|.. PhysicalEndPoint
+ByteReceiver <|.. PhysicalEndPoint
+ByteSender <|-- BlockingByteSender
+MultiPortByteReceiver -- PhysicalProtocol
+BlockingEndPoint -- PhysicalProtocol
+PhysicalEndPoint .. PhysicalProtocol
+PhysicalEndPoint <|-- BufferedEndPoint
+

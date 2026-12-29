@@ -1,0 +1,67 @@
+classDiagram
+class ARPProtocol { 
+~ isRouter: boolean 
+~ arpController: ARPController 
+~ arpForwarder: ARPForwarder 
++ ARP_ETHER_TYPE: short $
++ ARPProtocol(ProtocolDevice,boolean) ARPProtocol 
++ getInboundHandlers() List~ProtocolHandler~EthernetFrame~~ 
++ setOutboundSender(ProtocolSender~EthernetFrame~) void 
++ getArpController() ARPController 
++ sendGARPRequest() void 
++ sendArpRequest(IPAddress) void 
++ put(IPAddress,MACAddress) MACAddress 
++ lookup(IPAddress) MACAddress 
++ announceAddress(IPAddress,MACAddress) void 
++ toString() String 
++ remove(IPAddress) void 
++ accept(ProtocolVisitor~R~,EthernetFrame) R 
+}
+
+class ARPForwarder { 
+~ device: ProtocolDevice 
+~ sender: FrameSender 
+~ ARPForwarder(ProtocolDevice) ARPForwarder 
++ handle(EthernetFrame) HandlerStatus 
+~ setSender(FrameSender) void 
+}
+
+class ARPController { 
+~ arpTable: Map~IPAddress,MACAddress~ 
+~ device: ProtocolDevice 
+~ sender: FrameSender 
+~ arpProtocol: ARPProtocol 
+~ ARPController(ARPProtocol) ARPController 
+~ sendGARPRequest() void 
+~ sendArpRequest(IPAddress) void 
+~ put(IPAddress,MACAddress) MACAddress 
+~ lookup(IPAddress) MACAddress 
++ handle(EthernetFrame) HandlerStatus 
+~ setSender(FrameSender) void 
+~ announceAddress(IPAddress,MACAddress) void 
++ remove(IPAddress) void 
+}
+
+class ARPMessage { 
+~ zeroMac: MACAddress $
++ ARPMessage(boolean,MACAddress,IPAddress,MACAddress,IPAddress) ARPMessage 
++ isRequest() boolean 
++ getSenderMac() MACAddress 
++ getTargetMac() MACAddress 
++ getSenderIp() IPAddress 
++ getTargetIp() IPAddress 
++ getBytes() byte[] 
++ isARPMessage(EthernetFrame) boolean $
+~ fromFrame(ProtocolContainer) ARPMessage $
+~ createGarpRequest(MACAddress,IPAddress) ARPMessage $
++ getContents() byte[] 
++ isValid() boolean 
++ toString() String 
++ toHeaderString() String 
+}
+
+ARPController -- ARPProtocol
+ARPForwarder -- ARPProtocol
+ARPProtocol -- ARPController
+ARPMessage .. ARPMessage
+
