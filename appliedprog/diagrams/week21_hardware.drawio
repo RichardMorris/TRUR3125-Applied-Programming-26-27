@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.1 Chrome/142.0.7444.265 Electron/39.8.0 Safari/537.36" version="29.6.1">
   <diagram name="Page-1" id="nfJ_As-c5epyOeg2MH0V">
-    <mxGraphModel dx="1488" dy="1310" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1168" dy="1042" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -669,16 +669,19 @@
           <mxGeometry height="25" width="360" y="98" as="geometry" />
         </mxCell>
         <mxCell id="wOmuhGRBtaikFjt8mWAe-537" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="&lt;&lt;interface&gt;&gt;&#xa;AddressableDevice" vertex="1">
-          <mxGeometry height="98" width="320" x="-360" y="-160" as="geometry" />
+          <mxGeometry height="123" width="320" x="-360" y="-160" as="geometry" />
         </mxCell>
         <mxCell id="wOmuhGRBtaikFjt8mWAe-538" parent="wOmuhGRBtaikFjt8mWAe-537" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1">
           <mxGeometry height="8" width="320" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="wOmuhGRBtaikFjt8mWAe-539" parent="wOmuhGRBtaikFjt8mWAe-537" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getMACAddress() : MACAddress " vertex="1">
+        <mxCell id="11Cf6ePOc2bME8l0fatj-32" parent="wOmuhGRBtaikFjt8mWAe-537" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getName() : String" vertex="1">
           <mxGeometry height="25" width="320" y="48" as="geometry" />
         </mxCell>
         <mxCell id="wOmuhGRBtaikFjt8mWAe-540" parent="wOmuhGRBtaikFjt8mWAe-537" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getIPAddress() : IPAddress " vertex="1">
           <mxGeometry height="25" width="320" y="73" as="geometry" />
+        </mxCell>
+        <mxCell id="wOmuhGRBtaikFjt8mWAe-539" parent="wOmuhGRBtaikFjt8mWAe-537" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getMACAddress() : MACAddress " vertex="1">
+          <mxGeometry height="25" width="320" y="98" as="geometry" />
         </mxCell>
         <mxCell id="11Cf6ePOc2bME8l0fatj-13" edge="1" parent="1" source="wOmuhGRBtaikFjt8mWAe-378" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;endArrow=block;endFill=0;endSize=12;" target="wOmuhGRBtaikFjt8mWAe-405">
           <mxGeometry relative="1" as="geometry">

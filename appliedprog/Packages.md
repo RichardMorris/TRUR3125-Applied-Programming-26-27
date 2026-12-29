@@ -134,6 +134,19 @@ The delegator maintains an ordered list of handles which are tried in turn. Hand
 
 ## Physical layer  org.singsurf.jns3.physical_layer
 
+The bottom physical layer of the protocol stack. Handles communication via connections.
+
+* `PhysicalProtocol`, protocol for this level, an `UpperPhysicalPort`
+* `ByteReceiver` interface for classes that can receive an array of bytes representing a frame.
+* `ByteSender` interface for classes that can send an array of bytes representing a frame.
+* `BlockingByteSender` interface for end points that can be blocked. Provided to the data-link layer via the `LowerPhysicalAdapter`.
+* `MultiPortByteReceiver` interface for byte receivers index by port number. Implementations are provided by the data-link layer via the `LowerPhysicalAdapter`.
+* `PhysicalEndPoint` abstract base class for end points that can send and receive frames via `PhysicalConnections`
+* `BufferedEndPoint` concrete end point that buffers output if necessary. Used by hubs and switches.
+* `BlockingEndPoint` concrete end point that can be blocked. The end point used by this protocol,
+
+![org.singsurf.jns3.physical_layer class diagram](diagrams/week21_physical.png)
+
 ## Ethernet Protocol org.singsurf.jns3.data_link_layer
 
 The Ethernet Protocol sits at layer two in the stack, data is transmitted using Ethernet frames, and directed using MAC addresses.
@@ -155,8 +168,16 @@ The Ethernet Protocol sits at layer two in the stack, data is transmitted using 
 
 ![org.singsurf.jns3.data_link_layer class diagram](diagrams/week21_ethernet.png)
 
+### ARP org.singsurf.jns3.data_link_layer.arp
 
+Models the Address Resolution Protocol which maps IP address to MAC Addresses.
 
+* `ARPProtocol` a `LowerAdapter<EthernetFrame>`
+* `ARPMessage` message format used by the protocol
+* `ARPController` generates and handles ARP requests and responses.
+* `ARPForwarder` used by routers to forward ARP messages.
+
+![org.singsurf.jns3.data_link_layer.arp class diagram](diagrams/week21_arp.png)
 
 ## Sockets: org.singsurf.jns3.transport_layer
 
