@@ -12,7 +12,6 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
  */
 public class PhysicalProtocol extends Protocol implements UpperPhysicalPort {
 	int numPorts;
-	MultiPortByteReceiver byteReceiver;
 	BlockingEndPoint[] endPoints;
 
 	public PhysicalProtocol(ProtocolDevice device) {
@@ -27,7 +26,7 @@ public class PhysicalProtocol extends Protocol implements UpperPhysicalPort {
 	@Override
 	public void register(LowerPhysicalAdapter adapter) {
 		adapter.setByteSenders(endPoints);
-		byteReceiver =adapter.getMultiByteReceiver();
+		var byteReceiver =adapter.getMultiByteReceiver();
         for(int i=0; i<numPorts; i++) {
         	endPoints[i].setByteReceiver(byteReceiver);
         }

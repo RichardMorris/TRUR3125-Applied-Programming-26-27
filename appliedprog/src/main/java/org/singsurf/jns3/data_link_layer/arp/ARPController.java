@@ -133,7 +133,7 @@ public class ARPController implements FrameHandler {
             sender.send(replyFrame);	
 	}
 
-	public void remove(IPAddress ciaddr) {
+	void remove(IPAddress ciaddr) {
 		arpTable.remove(ciaddr);
 	}	
 }
