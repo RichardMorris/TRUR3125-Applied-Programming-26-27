@@ -41,8 +41,8 @@ class TestHalfDuplexConnection {
     public void only_transmit_frames_in_one_direction_per_tick() {
         Jns3Logger.clearLog();
         
-        pc1.getEthernetProtocol().addDefaultHandler();
-        pc2.getEthernetProtocol().addDefaultHandler();
+        pc1.getEthernetProtocol().addFrameLogger();
+        pc2.getEthernetProtocol().addFrameLogger();
 
 		byte[] payload = "Forward 1".getBytes();
 		short etherType = (short) payload.length;
@@ -101,8 +101,8 @@ class TestHalfDuplexConnection {
     public void two_ticks_for_arp_negotiation() {
 		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.INFO);
         Jns3Logger.clearLog();
-        pc1.getEthernetProtocol().addDefaultHandler();
-        pc2.getEthernetProtocol().addDefaultHandler();
+        pc1.getEthernetProtocol().addFrameLogger();
+        pc2.getEthernetProtocol().addFrameLogger();
 
         pc1.getArpProtocol().sendGARPRequest();
         Jns3Logger.println();

@@ -26,8 +26,8 @@ class TestDelayNConnection {
         deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
-        pc1.getEthernetProtocol().addDefaultHandler();
-        pc2.getEthernetProtocol().addDefaultHandler();
+        pc1.getEthernetProtocol().addFrameLogger();
+        pc2.getEthernetProtocol().addFrameLogger();
     }
 
 	@Test

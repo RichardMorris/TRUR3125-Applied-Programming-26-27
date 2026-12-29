@@ -33,8 +33,8 @@ class TestHub {
             deviceFactory = new DeviceFactory();
             pc1 = deviceFactory.createPC("PC1");
             pc2 = deviceFactory.createPC("PC2");
-            pc1.getEthernetProtocol().addDefaultHandler();
-            pc2.getEthernetProtocol().addDefaultHandler();
+            pc1.getEthernetProtocol().addFrameLogger();
+            pc2.getEthernetProtocol().addFrameLogger();
 
             hub = deviceFactory.createHub("Hub1", 8);
 
@@ -138,9 +138,9 @@ class TestHub {
             pc1 = deviceFactory.createPC("PC1");
             pc2 = deviceFactory.createPC("PC2");
             pc3 = deviceFactory.createPC("PC3");
-            pc1.getEthernetProtocol().addDefaultHandler();
-            pc2.getEthernetProtocol().addDefaultHandler();
-            pc3.getEthernetProtocol().addDefaultHandler();
+            pc1.getEthernetProtocol().addFrameLogger();
+            pc2.getEthernetProtocol().addFrameLogger();
+            pc3.getEthernetProtocol().addFrameLogger();
 
             hub = deviceFactory.createHub("Hub1", 8);
 

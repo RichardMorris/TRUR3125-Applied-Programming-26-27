@@ -105,7 +105,7 @@ public class EthernetProtocol extends Protocol implements LowerPhysicalAdapter, 
 		return childProtocols;
 	}
 
-	public void addDefaultHandler() {
+	public void addFrameLogger() {
 		addHandler(new FrameLogger(this.device));
 	}
 

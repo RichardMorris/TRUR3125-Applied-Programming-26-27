@@ -18,7 +18,7 @@ class TestPC {
     @Test 
     public void createPC() {
         PC pc = deviceFactory.createPC("TestPC");
-        pc.getEthernetProtocol().addDefaultHandler();
+        pc.getEthernetProtocol().addFrameLogger();
         assertNotNull(pc);
         assertArrayEquals(
         	IPProtocol.ANY_ADDRESS.getBytes(), 
@@ -28,7 +28,7 @@ class TestPC {
     @Test 
     public void receiveFrame() {
         PC pc = deviceFactory.createPC("TestPC");
-        pc.getEthernetProtocol().addDefaultHandler();
+        pc.getEthernetProtocol().addFrameLogger();
 
         MACAddress destination = pc.getMACAddress();
         MACAddress source = deviceFactory.createMACAddress();
@@ -51,7 +51,7 @@ class TestPC {
     @Test 
     public void receiveFrameWithWrongDestination() {
         PC pc = deviceFactory.createPC("TestPC");
-        pc.getEthernetProtocol().addDefaultHandler();
+        pc.getEthernetProtocol().addFrameLogger();
 
         MACAddress destination = deviceFactory.createMACAddress();
         MACAddress source = pc.getMACAddress();

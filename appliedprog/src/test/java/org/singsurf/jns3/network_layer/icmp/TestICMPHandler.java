@@ -24,7 +24,7 @@ class TestICMPHandler {
 	@Test
 	void pc_can_log_an_imcp_message() {
 		PC pc = deviceFactory.createPC("PC1");
-        pc.getEthernetProtocol().addDefaultHandler();
+        pc.getEthernetProtocol().addFrameLogger();
 		
 		var senderIP = deviceFactory.createLocalIPAddress();
 		var destinationIP = pc.getIPAddress();

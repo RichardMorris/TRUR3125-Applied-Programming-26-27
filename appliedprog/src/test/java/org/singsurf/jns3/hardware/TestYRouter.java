@@ -32,9 +32,9 @@ class TestYRouter {
 		PC pc2 = deviceFactory.createPC("PC2");
 		PC pc3 = deviceFactory.createPC("PC3");
 
-        pc1.getEthernetProtocol().addDefaultHandler();
-        pc2.getEthernetProtocol().addDefaultHandler();
-        pc3.getEthernetProtocol().addDefaultHandler();
+        pc1.getEthernetProtocol().addFrameLogger();
+        pc2.getEthernetProtocol().addFrameLogger();
+        pc3.getEthernetProtocol().addFrameLogger();
 		
 		var router = new YRouter("YRouter", 3, 5);
 		
@@ -76,8 +76,8 @@ class TestYRouter {
 	void split_path_with_buffer_connection() {
 		PC pc1 = deviceFactory.createPC("PC1");
 		PC pc2 = deviceFactory.createPC("PC2");
-        pc1.getEthernetProtocol().addDefaultHandler();
-        pc2.getEthernetProtocol().addDefaultHandler();
+        pc1.getEthernetProtocol().addFrameLogger();
+        pc2.getEthernetProtocol().addFrameLogger();
 
 		var router1 = new YRouter("YRouter", 3, 5);
 		var router2 = new YRouter("YRouter2", 1, 1);
@@ -137,7 +137,7 @@ class TestYRouter {
 		// Arrange
 		
 		PC pc = deviceFactory.createPC("Receiver PC");
-        pc.getEthernetProtocol().addDefaultHandler();
+        pc.getEthernetProtocol().addFrameLogger();
 		pc.getIPProtocol().addDefaultHandler();
 
 		var del = pc.getIPProtocol().getDelegator();
@@ -151,7 +151,7 @@ class TestYRouter {
 		
 		PC pc2 = deviceFactory.createPC("Sender PC");
 		pc2.getIPProtocol().addDefaultHandler();
-        pc2.getEthernetProtocol().addDefaultHandler();
+        pc2.getEthernetProtocol().addFrameLogger();
 
 		var router1 = new YRouter("YRouter", 3, 5);
 		var router2 = new YRouter("YRouter2", 3, 5);
