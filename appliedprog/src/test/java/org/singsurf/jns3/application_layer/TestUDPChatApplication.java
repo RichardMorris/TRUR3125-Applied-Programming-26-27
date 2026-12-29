@@ -14,13 +14,13 @@ import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.connections.BufferedConnection;
 import org.singsurf.jns3.connections.CorruptedConnection;
 import org.singsurf.jns3.connections.CountingConnection;
 import org.singsurf.jns3.connections.LossyConnection;
 import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.connections.ThrottledConnection;
-import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
@@ -613,7 +613,7 @@ class TestUDPChatApplication {
 	@Test
 	public void private_chat_with_no_arp() throws IOException {
 		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.SEND_REC);
-		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
+		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.SEND_REC);
 		var connection1 = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection1);
 		
@@ -631,7 +631,7 @@ class TestUDPChatApplication {
 		System.out.print(output);
 		assertEquals("PC2: "+pc1.getIPAddress()+" says: Hello from PC1", output.trim());
 		Jns3Logger.println();
-		assertEquals(7, Jns3Logger.size());
+		assertEquals(6, Jns3Logger.size());
 
 		assertTrue(Jns3Logger.isErrorFree());
 	}

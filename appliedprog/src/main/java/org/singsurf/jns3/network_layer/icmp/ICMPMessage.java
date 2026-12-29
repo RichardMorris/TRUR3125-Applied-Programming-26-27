@@ -163,7 +163,7 @@ public class ICMPMessage implements ProtocolContainer {
 				: "null";
 		if(type == TIME_EXCEEDED || type == PARAMETER_PROBLEM || type == DEST_UNREACHABLE_TYPE) {
 			// Data contains the original IP header and the first 8 bytes of the original payload
-			dataStr = dataAsIPHeader().toShortString();
+			dataStr = dataAsIPHeader().toHeaderString();
 		}
 
 		return String.format("ICMP[%d, %d, 0x%08X, %s]", 

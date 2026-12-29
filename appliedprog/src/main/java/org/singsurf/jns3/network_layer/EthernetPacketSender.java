@@ -154,8 +154,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 	}
 
 	private void sendPacket(IPPacket packet, MACAddress srcMac, MACAddress destMac) {
-			ipProtocol.logSend(srcMac.toString() +" -> " 
-					+ destMac.toString() + " " + packet.toShortString());
+			ipProtocol.logSend(packet.toHeaderString());
 		if(!vc.check(packet, ValidityChecker.Level.NETWORK)) {
 			ipProtocol.logError("VC failed for unfragmented package");
 		}

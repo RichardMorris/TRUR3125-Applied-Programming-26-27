@@ -28,7 +28,7 @@ import org.singsurf.jns3.generic_protocol.ProtocolContainer;
  * Big-endian byte order is used for multi-byte fields.
  */
 public class IPPacket implements ProtocolContainer {
-    public static final int IPV4_ID = 0x45;
+    public static final byte IPV4_ID = 0x45;
 
     byte version = 0x4; // 4 bits
     byte headerLength = 0x5; // 4 bits
@@ -64,13 +64,6 @@ public class IPPacket implements ProtocolContainer {
             );
         }
     }
-
-        //     return new IPPacket(
-        //     versionAndHeaderLength, typeOfService, totalLength, 
-        //     flagsAndFragmentOffset,
-        //     timeToLive, protocol, headerChecksum,
-        //     sourceAddress, destinationAddress, data
-        // );
 
     private IPPacket(
         byte versionAndHeaderLength, byte typeOfService, short totalLength, 
@@ -211,36 +204,6 @@ public class IPPacket implements ProtocolContainer {
         return bytes;
     }
     
-    static boolean isIPPacket(byte[] bytes) {
-		if (bytes.length < 20) {
-			return false;
-		}
-		byte versionAndHeaderLength = bytes[0];
-		byte version = (byte) (((byte) versionAndHeaderLength >> 4) & 0x0F);
-		return version == 4;
-	}
-
-    public static IPPacket fromBytes(byte[] bytes) {
-        byte versionAndHeaderLength = bytes[0];
-        byte typeOfService = bytes[1];
-        short totalLength = (short) ((bytes[2] << 8) | (bytes[3] & 0xFF));
-        short identification = (short) ((bytes[4] << 8) | (bytes[5] & 0xFF));
-        short flagsAndFragmentOffset = (short) ((bytes[6] << 8) | (bytes[7] & 0xFF));
-        var fragmentInfo = new FragmentInfo(identification, flagsAndFragmentOffset);
-        byte timeToLive = bytes[8];
-        byte protocol = bytes[9];
-        short headerChecksum = (short) ((bytes[10] << 8) | (bytes[11] & 0xFF));
-        IPAddress sourceAddress = new IPAddress(Arrays.copyOfRange(bytes, 12, 16));
-        IPAddress destinationAddress = new IPAddress(Arrays.copyOfRange(bytes, 16, 20));
-        byte[] data = Arrays.copyOfRange(bytes, 20, bytes.length);
-
-        return new IPPacket(
-            versionAndHeaderLength, typeOfService, totalLength, fragmentInfo,
-            timeToLive, protocol, headerChecksum,
-            sourceAddress, destinationAddress, data
-        );
-    }
-
 	public IPPacket createFragment(int offset, int dataSize, boolean moreFrag, int id) {
 	    var frag = new FragmentInfo((short) id, false, moreFrag, (short) offset);
 	    byte[] dataSection = Arrays.copyOfRange(data, 8*offset, 8*offset + dataSize);
@@ -278,27 +241,9 @@ public class IPPacket implements ProtocolContainer {
 				timeToLive, protocol, headerChecksum & 0xFFFF);
 	}
 
-	public String toShortString() {
-		StringBuilder sb = new StringBuilder();
-		sb.append("IPv").append(version)
-		  .append(" ").append(protocol)
-		  .append(" Src: ").append(sourceAddress)
-		  .append(" Dst: ").append(destinationAddress);
-		return sb.toString();
-	}
-
-	public void setTimeToLive(int i) {
-		timeToLive = (byte) i;
-		recalculateHeaderChecksum();
-	}
-
 	private void recalculateHeaderChecksum() {
 		headerChecksum = 0;
 		headerChecksum = this.calculateHeaderChecksum().getComplement().getValue();
-	}
-
-	static IPPacket fromFrame(ProtocolContainer frame) {
-		return IPPacket.fromBytes(frame.getContents());
 	}
 
 	public void setSourceIP(IPAddress publicIP) {
@@ -319,5 +264,33 @@ public class IPPacket implements ProtocolContainer {
 		return (!isDontFragment() && (isMoreFragments() || getFragmentOffset() > 0));
 	}
 
+    static boolean isIPPacket(byte[] bytes) {
+		if (bytes.length < 20) {
+			return false;
+		}
+		byte versionAndHeaderLength = bytes[0];
+		byte version = (byte) (((byte) versionAndHeaderLength >> 4) & 0x0F);
+		return version == 4;
+	}
 
+    public static IPPacket fromBytes(byte[] bytes) {
+        byte versionAndHeaderLength = bytes[0];
+        byte typeOfService = bytes[1];
+        short totalLength = (short) ((bytes[2] << 8) | (bytes[3] & 0xFF));
+        short identification = (short) ((bytes[4] << 8) | (bytes[5] & 0xFF));
+        short flagsAndFragmentOffset = (short) ((bytes[6] << 8) | (bytes[7] & 0xFF));
+        var fragmentInfo = new FragmentInfo(identification, flagsAndFragmentOffset);
+        byte timeToLive = bytes[8];
+        byte protocol = bytes[9];
+        short headerChecksum = (short) ((bytes[10] << 8) | (bytes[11] & 0xFF));
+        IPAddress sourceAddress = new IPAddress(Arrays.copyOfRange(bytes, 12, 16));
+        IPAddress destinationAddress = new IPAddress(Arrays.copyOfRange(bytes, 16, 20));
+        byte[] data = Arrays.copyOfRange(bytes, 20, bytes.length);
+
+        return new IPPacket(
+            versionAndHeaderLength, typeOfService, totalLength, fragmentInfo,
+            timeToLive, protocol, headerChecksum,
+            sourceAddress, destinationAddress, data
+        );
+    }
 }
