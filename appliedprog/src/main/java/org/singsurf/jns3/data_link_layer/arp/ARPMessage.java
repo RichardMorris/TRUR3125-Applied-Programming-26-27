@@ -25,12 +25,11 @@ import org.singsurf.jns3.network_layer.IPAddress;
  * See <a href="../../../../../../Week5.md">Week 5</a> for details on the ARP message format.
  */
 public class ARPMessage implements ProtocolContainer {
-    private boolean isRequest;
-    private MACAddress senderMac;
-    private MACAddress targetMac;
-    private IPAddress senderIp;
-    private IPAddress targetIp;
-    static MACAddress zeroMac = new MACAddress(new byte[6]);
+    boolean isRequest;
+    MACAddress senderMac;
+    IPAddress senderIp;
+    MACAddress targetMac;
+    IPAddress targetIp;
 
     public ARPMessage(boolean isRequest, MACAddress senderMac, IPAddress senderIp, MACAddress targetMac, IPAddress targetIp) {
         this.isRequest = isRequest;
@@ -114,7 +113,7 @@ public class ARPMessage implements ProtocolContainer {
      * @return
      */
     static ARPMessage createGarpRequest(MACAddress senderMac,  IPAddress senderIp) {
-        return new ARPMessage(true, senderMac, senderIp, zeroMac, senderIp);
+        return new ARPMessage(true, senderMac, senderIp, MACAddress.ZERO_MAC, senderIp);
     }
 
 	@Override
