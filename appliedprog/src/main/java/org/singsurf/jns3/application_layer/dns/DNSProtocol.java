@@ -295,7 +295,7 @@ public class DNSProtocol extends Protocol implements
 	void forwardQuery(DNSMessage message) {
 		originalId.put(message.getId(), message.getId());
 
-		var upstreamGateway = ((RoutingDevice)device).getUpstreamGateway();
+		var upstreamGateway = device.getDefaultGateway();//.getUpstreamGateway();
 		sendWithNewSocket(message, upstreamGateway);		
 	}
 

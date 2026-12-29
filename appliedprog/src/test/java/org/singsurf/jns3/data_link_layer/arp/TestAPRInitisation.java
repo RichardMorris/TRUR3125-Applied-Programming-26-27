@@ -52,7 +52,7 @@ class TestAPRInitisation {
     public void testGRAP() {
 		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.INFO);
         Jns3Logger.clearLog();
-        var arpController = pc1.getArpProtocol().getArpController();
+        var arpController = pc1.getArpProtocol().arpController;
         arpController.sendGARPRequest();
 
         List<LogItem> logs = Jns3Logger.getLogItems();

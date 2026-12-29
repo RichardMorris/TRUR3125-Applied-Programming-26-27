@@ -108,7 +108,8 @@ class TestDNSwithInternet {
 		assertNotNull(connection7);
 		
 		router.registerDevice(4, isp, new IPPrefix("0.0.0.0/0"));
-		router.setUpstreamGateway(isp.getPublicIP());
+		router.setDefaultGateway(isp.getPublicIP());
+
 		isp.registerDevice(0, router);
 				
 		theInternet.registerDevice(0, isp);

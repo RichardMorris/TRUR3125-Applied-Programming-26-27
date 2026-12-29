@@ -44,7 +44,7 @@ class TestDNSProtocol {
 		assertNotNull(connectio2);
 		
 		router.registerDevice(4, isp);
-		router.setUpstreamGateway(isp.getPublicIP());
+		router.setDefaultGateway(isp.getPublicIP());
 		isp.registerDevice(0, router);
 		
 		pc.getDHCPProtocol().startDiscovery();

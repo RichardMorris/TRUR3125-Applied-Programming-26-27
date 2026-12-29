@@ -20,7 +20,7 @@ public abstract class RoutingDevice extends ProtocolDevice implements PrefixDevi
 
 	protected IPPrefix prefix;
 	protected IPAddress publicIP;
-	protected IPAddress upstreamGateway;
+//	protected IPAddress upstreamGateway;
 
 	protected RoutingDevice(String name, MACAddress macAddress, 
 			IPAddress localIP, IPPrefix prefix, int numInternalPorts,
@@ -63,13 +63,13 @@ public abstract class RoutingDevice extends ProtocolDevice implements PrefixDevi
 		this.publicIP = allocatePublicIP;		
 	}
 
-	public IPAddress getUpstreamGateway() {
-		return upstreamGateway;
-	}
-
-	public void setUpstreamGateway(IPAddress ip) {
-		this.upstreamGateway = ip;
-	}
+//	public IPAddress getUpstreamGateway() {
+//		return upstreamGateway;
+//	}
+//
+//	public void setUpstreamGateway(IPAddress ip) {
+//		this.upstreamGateway = ip;
+//	}
 
 	
 }
