@@ -8,7 +8,6 @@ import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
  * Handles Ethernet frames that contain IP packets and passes them to a ProtocolReceiver.
  */
 public class IPFrameHandler implements FrameHandler {
-	public static boolean logMessages = false;
 	ProtocolReceiver<IPPacket> receiver;
 	IPProtocol ipProtocol;
 
@@ -33,13 +32,7 @@ public class IPFrameHandler implements FrameHandler {
 			return HandlerStatus.COMPLETED;
 		}
 		var packet = IPPacketExtractor.getInstance().extract(frame);
-		if(logMessages) {
-			if(logMessages) {
-				ipProtocol.logRec( 
-						frame.getSource().toString() +" -> " 
-						+ frame.getDestination().toString() + " " + packet.toShortString());
-			}
-		}
+		ipProtocol.logRec(packet.toHeaderString());
 		receiver.receive(packet);
 		return HandlerStatus.COMPLETED;
 	}

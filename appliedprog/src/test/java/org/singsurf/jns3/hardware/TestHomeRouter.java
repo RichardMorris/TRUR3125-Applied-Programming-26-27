@@ -176,10 +176,10 @@ class TestHomeRouter {
 		var fs1 = pc1.getIPProtocol().getPacketSender();
 		fs1.send(packet);
 		Jns3Logger.println();
-		assertEquals(4, Jns3Logger.size());
-		assertEquals("PC1-ICMP", Jns3Logger.getItem(3).deviceName());
+		assertEquals(6, Jns3Logger.size());
+		assertEquals("PC1-ICMP", Jns3Logger.getItem(5).deviceName());
 		assertEquals(Jns3Logger.LogLevel.RECEIVED, 
-				Jns3Logger.getItem(3).level());
+				Jns3Logger.getItem(5).level());
 		assertTrue(Jns3Logger.isErrorFree());
 	}
 
