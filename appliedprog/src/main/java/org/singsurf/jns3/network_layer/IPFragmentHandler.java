@@ -4,8 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
-import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
-
 /**
  * Handles incoming fragmented IP packets.
  * Packets are held by the inner FragmentCollector
@@ -16,11 +14,11 @@ import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
  * behind the fragment reassembly.
  */
 public class IPFragmentHandler implements PacketHandler {
-	ProtocolDelegator<IPPacket> receiver;
+	PacketReceiver receiver;
 	Map<IPAddress, Map<Integer, FragmentCollector>> collectorsBySource = new HashMap<>();
 	IPProtocol protocol;
 	
-	public IPFragmentHandler(IPProtocol prot, ProtocolDelegator<IPPacket> receiver) {
+	public IPFragmentHandler(IPProtocol prot, PacketReceiver receiver) {
 		this.protocol = prot;
 		this.receiver = receiver;
 	}
@@ -85,7 +83,7 @@ public class IPFragmentHandler implements PacketHandler {
 		 * @param fragment
 		 * @return true if the fragment was added and the collector is complete, false otherwise
 		 */
-		public boolean addFragment(IPPacket fragment) {
+		boolean addFragment(IPPacket fragment) {
 			if(!matches(fragment)) {
 				return false;
 			}
@@ -102,7 +100,7 @@ public class IPFragmentHandler implements PacketHandler {
 			}			
 		}
 
-		protected byte[] combineDataSections() {
+		byte[] combineDataSections() {
 			int totalLength = 0;
 			for(var frag : fragments.values()) {
 				totalLength += frag.getDataLength();

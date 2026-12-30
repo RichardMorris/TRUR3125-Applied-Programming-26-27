@@ -2,16 +2,15 @@ package org.singsurf.jns3.network_layer;
 
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.FrameHandler;
-import org.singsurf.jns3.generic_protocol.ProtocolReceiver;
 
 /**
  * Handles Ethernet frames that contain IP packets and passes them to a ProtocolReceiver.
  */
 public class IPFrameHandler implements FrameHandler {
-	ProtocolReceiver<IPPacket> receiver;
+	PacketReceiver receiver;
 	IPProtocol ipProtocol;
 
-	public IPFrameHandler(ProtocolReceiver<IPPacket> receiver, IPProtocol ipProtocol) {
+	public IPFrameHandler(PacketReceiver receiver, IPProtocol ipProtocol) {
 		this.receiver = receiver;
 		this.ipProtocol = ipProtocol;
 	}

@@ -1,6 +1,5 @@
 package org.singsurf.jns3.network_layer;
 
-import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 
@@ -10,9 +9,9 @@ import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
  */
 public class TTLDecrementor implements PacketReceiver {
 	IPProtocol protocol;
-	ProtocolDelegator<IPPacket> delegator;
+	PacketReceiver delegator;
 
-	public TTLDecrementor(IPProtocol device, ProtocolDelegator<IPPacket> delegator) {
+	public TTLDecrementor(IPProtocol device, PacketReceiver delegator) {
 		this.protocol = device;
 		this.delegator = delegator;
 	}

@@ -31,12 +31,13 @@ public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>
 	
 	IPFragmentHandler fragmentHandler;
 	TTLDecrementor ttlDecrementor;
-	ProtocolDelegator<IPPacket> delegator;
+	PacketDelegator delegator;
 	EthernetPacketSender packetSender;
 	ARPUpdater arpUpdater;
 	IPFrameHandler frameHandler;
-	DefaultPacketHandler defaultReciver;
+
 	List<LowerAdapter<IPPacket>> childProtocols = new ArrayList<>();
+	
 	public IPProtocol(ProtocolDevice device, boolean isRouter) {
 		super(device.getName() + "-IP", device);
 		this.isRouter = isRouter;
@@ -44,7 +45,7 @@ public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>
         packetSender = new EthernetPacketSender(device,this);
 		
 		this.arpUpdater = new ARPUpdater(this);
-		this.delegator = new ProtocolDelegator<IPPacket>(this);
+		this.delegator = new PacketDelegator(this);
 		this.fragmentHandler = new IPFragmentHandler(this, delegator);
 		if(isRouter) {
 			this.ttlDecrementor = new TTLDecrementor(this, delegator);
@@ -82,11 +83,6 @@ public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>
 
 	public void addHandler(PacketHandler handler) {
 		delegator.addHandler(handler);			
-	}
-
-	public void addDefaultHandler() {
-		defaultReciver = new DefaultPacketHandler(device.getName());
-		delegator.addHandler(defaultReciver);
 	}
 
 /* Example output from ipconfig on Windows 11
@@ -134,14 +130,6 @@ Wireless LAN adapter WiFi:
 
 	public IPFragmentHandler getFragmentHandler() {
 		return fragmentHandler;
-	}
-
-	public DefaultPacketHandler getDefaultReceiver() {
-		return defaultReciver;
-	}
-
-	public boolean isRouter() {
-		return isRouter;
 	}
 
 	@Override

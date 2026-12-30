@@ -6,14 +6,13 @@ import java.util.List;
 import org.singsurf.jns3.Jns3Logger;
 
 /**
- * Default implementation of PacketReceiver that stores received packets in a list
- * and logs the received packets using Jns3Logger.
+ * Terminal PacketHandler that can be used has the last handler to log messages.
  */
-public class DefaultPacketHandler implements PacketHandler {
+public class TerminalPacketLogger implements PacketHandler {
 	String name;
 	List<IPPacket> recivedPackets = new ArrayList<>();
 	
-	public DefaultPacketHandler(String name) {
+	public TerminalPacketLogger(String name) {
 		this.name = name;
 	}
 
