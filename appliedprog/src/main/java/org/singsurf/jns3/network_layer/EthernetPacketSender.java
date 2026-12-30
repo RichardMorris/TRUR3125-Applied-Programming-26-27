@@ -1,7 +1,8 @@
 package org.singsurf.jns3.network_layer;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -30,26 +31,8 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 	PacketFragmentor packetFragmentor = new PacketFragmentor();
     ValidityChecker vc;
 	
-	Map<IPAddress, TaggedQueue> packetQueue = new HashMap<>();
-	
-	static class TaggedQueue {
-		private Queue<IPPacket> queue;
-		private boolean requested;
-
-		public TaggedQueue(Queue<IPPacket> queue, boolean requested) {
-			this.queue = queue;
-			this.requested = requested;
-		}
-
-		public Queue<IPPacket> queue() {
-			return queue;
-		}
-
-		public boolean requested() {
-			return requested;
-		}
-	}
-	
+	Map<IPAddress, Queue<IPPacket>> packetQueue = new HashMap<>();
+		
 	public EthernetPacketSender(ProtocolDevice device, 
 			IPProtocol ipProtocol) {
 		this.device = device;
@@ -143,14 +126,13 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 	private void queuePacket(IPPacket packet) {
 		// No ARP entry for destination IP
 		var destIP = packet.getDestinationAddress();
-		var queue = packetQueue.computeIfAbsent(destIP,
-				k -> new TaggedQueue(new LinkedList<>(),false));
-		queue.queue().add(packet);
-		if(!queue.requested()) {
+		var queue = packetQueue.get(destIP);
+		if(queue == null) {
+			queue = new ArrayDeque<>();
+			packetQueue.put(destIP, queue);
 			device.getArpProtocol().sendArpRequest(destIP);
-			queue.requested = true;
 		}
-		packetQueue.put(destIP, new TaggedQueue(queue.queue(), true));
+		queue.add(packet);
 		ipProtocol.logInfo("No ARP entry for " + destIP + ". Packet queud.");
 	}
 
@@ -178,15 +160,15 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 
 	@Override
 	public void onTick() {
-		List<IPAddress> toRemove = new LinkedList<>();
+		List<IPAddress> toRemove = new ArrayList<>();
 		for(var ent: packetQueue.entrySet()) {
 			var destIp = ent.getKey();
 			var queue = ent.getValue();
-			var size = queue.queue().size();
+			var size = queue.size();
 			var destMac = device.getArpProtocol().lookup(destIp);
 			if(destMac != null) {
-				while(!queue.queue().isEmpty()) {
-					IPPacket packet = queue.queue().poll();
+				while(!queue.isEmpty()) {
+					IPPacket packet = queue.poll();
 					send(packet);
 				}
 				toRemove.add(destIp);
@@ -194,13 +176,9 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 			}
 		}
 		for(var ip: toRemove) {
-			if(packetQueue.get(ip).queue().isEmpty())
+			if(packetQueue.get(ip).isEmpty())
 				packetQueue.remove(ip);
 		}
-		for(var ip: packetQueue.keySet()) {
-			device.getArpProtocol().sendArpRequest(ip);
-		}
-		
 	}
 
 	public void setFragmentSize(int size) {
