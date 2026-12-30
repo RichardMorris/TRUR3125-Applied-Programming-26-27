@@ -28,10 +28,11 @@ class TestPacketCombiner {
 	void setUp() throws Exception {
 		fragmentor.setMaxLength(100);
 		pc = deviceFactory.createPC("TestPC");
-		pc.getIPProtocol().addDefaultHandler();
+		
+		receiver = new DefaultPacketHandler(pc.getName());
+		pc.getIPProtocol().addHandler(receiver);
 		delegator = pc.getIPProtocol().getDelegator();
 		combiner = pc.getIPProtocol().getFragmentHandler();
-		receiver = pc.getIPProtocol().getDefaultReceiver();
 	}
 
 	@Test
