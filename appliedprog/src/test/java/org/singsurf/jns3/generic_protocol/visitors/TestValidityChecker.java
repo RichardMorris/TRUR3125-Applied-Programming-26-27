@@ -23,7 +23,7 @@ import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
-import org.singsurf.jns3.network_layer.PacketFragmentor;
+import org.singsurf.jns3.network_layer.IPVisibilityHelper;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
@@ -39,7 +39,7 @@ class TestValidityChecker {
 	PC pc2;
 	HTTPVisibilityHelper helper = new HTTPVisibilityHelper();
 	DNSVisibilityHelper dnshelper = new DNSVisibilityHelper(); 
-
+	IPVisibilityHelper iphelper = new IPVisibilityHelper();
 	
 	@BeforeEach
 	void setUp() throws Exception {
@@ -406,10 +406,9 @@ class TestValidityChecker {
 		var datagram = new UDPDatagram(ChatApplication.PRIVATE_PORT, 
 				ChatApplication.PUBLIC_PORT, largeMessage.getBytes(), psuedo);
 		var packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
-		PacketFragmentor packetFragmentor = new PacketFragmentor();
 
         // act
-		var fragments = packetFragmentor.getFragments(packet);
+		var fragments = iphelper.getFragments(pc1,packet);
 		assertFalse(packet.isFragment());
 		System.out.println("Fragments: " + fragments.size());
 		int count = 0;

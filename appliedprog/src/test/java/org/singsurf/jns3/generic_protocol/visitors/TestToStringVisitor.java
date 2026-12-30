@@ -21,7 +21,7 @@ import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
-import org.singsurf.jns3.network_layer.PacketFragmentor;
+import org.singsurf.jns3.network_layer.IPVisibilityHelper;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
@@ -36,6 +36,7 @@ class TestToStringVisitor {
 	PC pc2;
 	HTTPVisibilityHelper helper = new HTTPVisibilityHelper();
 	DNSVisibilityHelper dnshelper = new DNSVisibilityHelper(); 
+	IPVisibilityHelper iphelper = new IPVisibilityHelper();
 	
 	@BeforeEach
 	void setUp() throws Exception {
@@ -468,9 +469,8 @@ class TestToStringVisitor {
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
 		
-		var fragmentor = new PacketFragmentor();
-		fragmentor.setMaxLength(MTU);
-		var fragments = fragmentor.getFragments(packet);
+		pc1.getIPProtocol().setFragmentSize(MTU);
+		var fragments = iphelper.getFragments(pc1,packet);
 		
 		String result1 = visitor.toString(fragments.get(0));
 		System.out.println(result1);

@@ -25,7 +25,6 @@ import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.hardware.Switch;
-import org.singsurf.jns3.network_layer.EthernetPacketSender;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.udp.UDPProtocol;
 
@@ -395,7 +394,7 @@ class TestUDPChatApplication {
 
 	@Test
 	public void large_messages_through_lossy_connection() throws IOException {
-		((EthernetPacketSender) pc1.getIPProtocol().getPacketSender()).setFragmentSize(140);
+		pc1.getIPProtocol().setFragmentSize(140);
 
 		var connection1 = new LossyConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection1);
@@ -436,7 +435,8 @@ class TestUDPChatApplication {
 
 	@Test
 	public void large_messages_through_corrupted_connection() throws IOException {
-		((EthernetPacketSender) pc1.getIPProtocol().getPacketSender()).setFragmentSize(140);
+		pc1.getIPProtocol().setFragmentSize(140);
+
 		var connection1 = new CorruptedConnection(pc1.getEndPoint(), pc2.getEndPoint());
 		assertNotNull(connection1);
 		
@@ -483,7 +483,7 @@ class TestUDPChatApplication {
 
 	@Test
 	public void counting_large_messages_through_lossy_connection() throws IOException {
-		((EthernetPacketSender) pc1.getIPProtocol().getPacketSender()).setFragmentSize(140);
+		pc1.getIPProtocol().setFragmentSize(140);
 
 		var connection1 = new CountingConnection(pc1.getEndPoint(), null);
 		var connection2 = new LossyConnection(null,null);
