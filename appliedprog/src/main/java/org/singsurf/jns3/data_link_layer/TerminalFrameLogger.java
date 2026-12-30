@@ -6,10 +6,10 @@ import org.singsurf.jns3.hardware.ProtocolDevice;
 /**
  * DefaultFrameHandler that logs a message.
  */
-public class FrameLogger implements FrameHandler {
+public class TerminalFrameLogger implements FrameHandler {
  	private ProtocolDevice device;
 
-    public FrameLogger(ProtocolDevice device) {
+    public TerminalFrameLogger(ProtocolDevice device) {
         this.device = device;
     }
     
