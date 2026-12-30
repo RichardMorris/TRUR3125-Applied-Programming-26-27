@@ -1,6 +1,5 @@
 package org.singsurf.jns3.network_layer;
 
-import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 
 /**
@@ -24,7 +23,7 @@ public class TTLDecrementor implements PacketReceiver {
 			delegator.receive(packet);
 			return;
 		}
-		var errorMsg = ICMPMessage.createTTLExpired(packet);
+		var errorMsg = protocol.getDevice().getICMPProtocol().createTTLExpired(packet);
 		var errorPacket = new IPPacket(
 			ICMPProtocol.IMCP_PROTOCOL, 64,
 			protocol.getDevice().getIPAddress(), packet.getSourceAddress(), 

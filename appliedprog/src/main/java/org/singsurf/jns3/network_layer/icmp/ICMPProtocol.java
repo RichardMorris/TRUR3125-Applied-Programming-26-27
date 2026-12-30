@@ -69,4 +69,20 @@ public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 		var icmpMessage = ICMPMessage.parsePacket(frame);
 		return visitor.visit(this, icmpMessage);
 	}
+
+	public ICMPMessage createDestUnreachable(IPPacket packet, byte code) {
+		return ICMPMessage.createMessage(ICMPMessage.DEST_UNREACHABLE_TYPE, code, packet);
+	}
+
+	public ICMPMessage createTTLExpired(IPPacket packet) {
+		return ICMPMessage.createMessage(ICMPMessage.TIME_EXCEEDED_TYPE, ICMPMessage.TTL_EXCEEDED_CODE, packet);
+	}
+
+	public ICMPMessage createBadChecksumError(IPPacket packet) {
+		return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.BAD_CHECKSUM_CODE, 0, packet.getContents());
+	}
+
+	public ICMPMessage createTooShortError(IPPacket packet) {
+		return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.TOO_SHORT_CODE, 0, packet.getContents());
+	}
 }

@@ -51,8 +51,8 @@ public class UDPController implements PacketHandler {
 				protocol.logInfo("Dopped: "+datagram.toExtenedHeaderString());
 				return;
 			}
-			
-			var errorMsg = ICMPMessage.createDestUnreachable(packet, ICMPMessage.PORT_UNREACHABLE_CODE);
+			var errorMsg = device.getICMPProtocol().createDestUnreachable(
+					packet, ICMPMessage.HOST_UNREACHABLE_CODE);
 			var errorPacket = new IPPacket(
 					ICMPProtocol.IMCP_PROTOCOL, 64,
 					device.getIPAddress(), packet.getSourceAddress(), 

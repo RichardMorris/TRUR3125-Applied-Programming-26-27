@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.OnesComplementNumber;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.network_layer.IPPacket;
@@ -65,6 +66,9 @@ class TestICMPPackage {
 //		assertEquals(0x12345678, msg.getRestOfHeader());
 		assertEquals(OnesComplementNumber.MINUS_ZERO, msg.calculateChecksum());
 		assertTrue(msg.isValid());
+		
+		System.out.println( Jns3Utils.odxc(msg.getBytes()));
+		System.out.println(msg.toString());
 	}
 
 	@Test

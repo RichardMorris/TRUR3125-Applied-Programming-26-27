@@ -140,7 +140,7 @@ class TestValidityChecker {
         IPPacket packet = new IPPacket(ICMPProtocol.IMCP_PROTOCOL, 64,
                 pc1.getIPAddress(), pc2.getIPAddress(), pingRequest.getBytes()); 
 		
-		var errorMsg = ICMPMessage.createTTLExpired(packet);
+		var errorMsg = pc1.getICMPProtocol().createTTLExpired(packet);
 		var errorPacket = new IPPacket(
 			ICMPProtocol.IMCP_PROTOCOL, 64,
 			pc2.getIPAddress(), packet.getSourceAddress(), 
@@ -167,7 +167,8 @@ class TestValidityChecker {
         IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64,
                 pc1.getIPAddress(), pc2.getIPAddress(), datagram.getBytes()); 
 		
-		var errorMsg = ICMPMessage.createTTLExpired(packet);
+		var errorMsg = pc1.getICMPProtocol().createTTLExpired(packet);
+//		var errorMsg = ICMPProtocol.createTTLExpired(packet);
 		var errorPacket = new IPPacket(
 			ICMPProtocol.IMCP_PROTOCOL, 64,
 			pc2.getIPAddress(), packet.getSourceAddress(), 

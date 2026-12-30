@@ -30,10 +30,10 @@ public class ICMPMessage implements ProtocolContainer {
 	
 	public static final byte PING_REQUEST_TYPE = 8;
 
-	public static final byte TIME_EXCEEDED = 11;
+	public static final byte TIME_EXCEEDED_TYPE = 11;
 	public static final byte TTL_EXCEEDED_CODE = 0;
 
-	public static final byte PARAMETER_PROBLEM = 12;
+	public static final byte PARAMETER_PROBLEM_TYPE = 12;
 	public static final byte BAD_CHECKSUM_CODE = 0;
 	public static final byte TOO_SHORT_CODE = 2;
 	
@@ -161,9 +161,23 @@ public class ICMPMessage implements ProtocolContainer {
 		String dataStr = data != null
 				? String.format("%d bytes", data.length) 
 				: "null";
-		if(type == TIME_EXCEEDED || type == PARAMETER_PROBLEM || type == DEST_UNREACHABLE_TYPE) {
+		if(type == TIME_EXCEEDED_TYPE || type == PARAMETER_PROBLEM_TYPE || type == DEST_UNREACHABLE_TYPE) {
+			if(data.length >= 20) {
+				dataStr = dataAsIPHeader().toHeaderString();
+			} else {
+				var dataAsHex = new StringBuilder();
+				dataAsHex.append(String.format("%d bytes [", data.length));
+				for (int i = 0; i < data.length; i++) {
+					dataAsHex.append(String.format("%02X", data[i]));
+					if (i < data.length - 1) {
+						dataAsHex.append(" ");
+					}
+				}
+				dataAsHex.append("]");
+				dataStr = dataAsHex.toString();
+			}
 			// Data contains the original IP header and the first 8 bytes of the original payload
-			dataStr = dataAsIPHeader().toHeaderString();
+//			dataStr = dataAsIPHeader().toHeaderString();
 		}
 
 		return String.format("ICMP[%d, %d, 0x%08X, %s]", 
@@ -180,11 +194,11 @@ public class ICMPMessage implements ProtocolContainer {
 	}
 
 	public boolean isTTLExpired() {
-		return type == TIME_EXCEEDED && code == 0;
+		return type == TIME_EXCEEDED_TYPE && code == 0;
 	}
 
 	public boolean isParemeterProblem() {
-		return type == PARAMETER_PROBLEM;
+		return type == PARAMETER_PROBLEM_TYPE;
 	}
 
 	public boolean isUnreachable() {
@@ -209,7 +223,8 @@ public class ICMPMessage implements ProtocolContainer {
 		}
 		var data = packet.getContents();
 		if(data.length < 8) {
-			return ICMPMessage.createTooShortError(packet);
+//			return ICMPProtocol.createTooShortError(packet);
+			return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.TOO_SHORT_CODE, 0, packet.getContents());
 		}
 		byte type = data[0];
 		byte code = data[1];
@@ -225,27 +240,11 @@ public class ICMPMessage implements ProtocolContainer {
 		
 		var res = new ICMPMessage(type, code, checksum, restLow, restHigh, icmpData, psudo);
 		if(!res.calculateChecksum().equals(OnesComplementNumber.MINUS_ZERO)) {
-			return ICMPMessage.createBadChecksumError(packet);
+			return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.BAD_CHECKSUM_CODE, 0, packet.getContents());
 		}
 		return res;
 	}
 
-
-	public static ICMPMessage createDestUnreachable(IPPacket packet, byte code) {
-		return createMessage(DEST_UNREACHABLE_TYPE, code, packet);
-	}
-
-	public static ICMPMessage createTTLExpired(IPPacket packet) {
-		return createMessage(TIME_EXCEEDED, TTL_EXCEEDED_CODE, packet);
-	}
-
-	public static ICMPMessage createBadChecksumError(IPPacket packet) {
-		return new ICMPMessage(PARAMETER_PROBLEM, BAD_CHECKSUM_CODE, 0, packet.getContents());
-	}
-
-	public static ICMPMessage createTooShortError(IPPacket packet) {
-		return new ICMPMessage(PARAMETER_PROBLEM, TOO_SHORT_CODE, 0, packet.getContents());
-	}
 
 	static ICMPMessage createMessage(byte type, byte code, IPPacket packet) {
 		var data = packet.getContents();

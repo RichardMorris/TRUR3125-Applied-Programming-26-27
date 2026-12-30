@@ -104,7 +104,8 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 			var destMac = rp.lookup(destIP);
 			if(destMac == null) {
 				
-				var errorMsg = ICMPMessage.createDestUnreachable(packet,ICMPMessage.HOST_UNREACHABLE_CODE);
+				var errorMsg = device.getICMPProtocol().createDestUnreachable(
+								packet, ICMPMessage.HOST_UNREACHABLE_CODE);
 				var errorPacket = new IPPacket(
 					ICMPProtocol.IMCP_PROTOCOL, 64,
 					device.getIPAddress(), packet.getSourceAddress(), 

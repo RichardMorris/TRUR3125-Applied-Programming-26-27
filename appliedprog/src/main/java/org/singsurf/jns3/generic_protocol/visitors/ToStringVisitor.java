@@ -134,8 +134,8 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 	public String visit(ICMPProtocol protocol, ICMPMessage msg) {
 		StringBuilder sb = new StringBuilder();
 		sb.append(msg.toHeaderString()).append('\n');
-		if(msg.getType() == ICMPMessage.TIME_EXCEEDED 
-			|| msg.getType() == ICMPMessage.PARAMETER_PROBLEM 
+		if(msg.getType() == ICMPMessage.TIME_EXCEEDED_TYPE 
+			|| msg.getType() == ICMPMessage.PARAMETER_PROBLEM_TYPE 
 			|| msg.getType() == ICMPMessage.DEST_UNREACHABLE_TYPE) {
 			// Data contains the original IP header and the first 8 bytes of the original payload
 			var ipHeader = msg.dataAsIPHeader();
