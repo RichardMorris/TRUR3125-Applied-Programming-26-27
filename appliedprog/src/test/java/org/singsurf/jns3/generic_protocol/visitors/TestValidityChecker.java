@@ -323,7 +323,7 @@ class TestValidityChecker {
 		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
         assertTrue(visitor.check(packet), "Packet and DG should be valid");
         // act
-		packet.setSourceIP(new IPAddress("138.253.39.2"));
+        packet = packet.cloneWithSourceIP(new IPAddress("138.253.39.2"));
 
 		// assert
         assertTrue(visitor.check(packet, ValidityChecker.Level.NETWORK), "Packet should be valid");
@@ -341,7 +341,7 @@ class TestValidityChecker {
 		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
         assertTrue(visitor.check(packet), "Packet and DG should be valid");
         // act
-		packet.decrementTTL();
+        packet = packet.cloneWithDecTTL();
         
         // assert
         assertTrue(visitor.check(packet, ValidityChecker.Level.NETWORK), "Packet should be valid");

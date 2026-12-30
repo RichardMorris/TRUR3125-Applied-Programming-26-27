@@ -204,7 +204,6 @@ class TestYRouter {
         assertEquals(pc.getIPAddress(), receivedPacket.getDestinationAddress());
         assertEquals(myProtocol, receivedPacket.getProtocol());
         assertArrayEquals(packet.getContents(), receivedPacket.getContents());
-        System.out.println(receivedPacket.getDataAsString());
         assertTrue(Jns3Logger.isErrorFree());
 
 	}

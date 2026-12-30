@@ -143,7 +143,6 @@ class TestTheInternet {
 		System.out.println(pc3);
 		System.out.println(pc4);
 
-		Jns3Logger.clearLog();
 		Jns3Logger.startCapture();
 		pc1.getICMPProtocol().sendPingRequest(theInternet.getIPAddress(), 64);
 		GlobalWallClock.advanceBy(10);

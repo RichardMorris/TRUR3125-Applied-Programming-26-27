@@ -36,7 +36,7 @@ public class RoutingHandler implements ProtocolHandler<IPPacket> {
 		if(device.getPrefix().matches(destIP)) {
 			var privateIP = routingProtocol.getPrivateIP(destIP);
 			if(privateIP != null) {
-				packet.setDestinationIP(privateIP);
+				packet = packet.cloneWithDestIP(privateIP);
 			} else {
 				var srcMac = routingProtocol.lookup(packet.getSourceAddress());
 				var destMac = routingProtocol.lookup(destIP);

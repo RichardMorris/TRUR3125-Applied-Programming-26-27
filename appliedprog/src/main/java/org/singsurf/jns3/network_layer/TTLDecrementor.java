@@ -19,7 +19,7 @@ public class TTLDecrementor implements PacketReceiver {
 
 	@Override
 	public void receive(IPPacket packet) {
-		packet.decrementTTL();
+		packet = packet.cloneWithDecTTL();
 		if(packet.getTimeToLive() > 0) {
 			delegator.receive(packet);
 			return;

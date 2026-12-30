@@ -89,7 +89,8 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 				
 				var publicIP = rp.getPublicIP(srcIP);
 				if(publicIP != null) {
-					packet.setSourceIP(publicIP);
+					packet = packet.cloneWithSourceIP(publicIP);
+//					packet.setSourceIP(publicIP);
 				} else {
 					ipProtocol.logError("No public IP found for source IP " + srcIP + ". Cannot send packet.");
 					return;
@@ -154,7 +155,8 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 	}
 
 	private void sendPacket(IPPacket packet, MACAddress srcMac, MACAddress destMac) {
-			ipProtocol.logSend(packet.toHeaderString());
+		ipProtocol.logSend(packet.toHeaderString());
+		
 		if(!vc.check(packet, ValidityChecker.Level.NETWORK)) {
 			ipProtocol.logError("VC failed for unfragmented package");
 		}

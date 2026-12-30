@@ -31,19 +31,19 @@ import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 public class IPPacket implements ProtocolContainer {
     public static final byte IPV4_ID = 0x45;
 
-    byte version = 0x4; // 4 bits
-    byte headerLength = 0x5; // 4 bits
-    byte typeOfService = 0x00; // unused here
-    short totalLength; // calculates automatically based on header and data length
-    short identification=0x0000; // used for fragments
-    byte flags; // 3 bits for flags (e.g., DF, MF)
-    short fragmentOffset; // 13 bits for fragment offset
-    byte timeToLive;
-    byte protocol;
+    final byte version; // 4 bits
+    final byte headerLength; // 4 bits
+    final byte typeOfService; // unused here
+    final short totalLength; // calculates automatically based on header and data length
+    final short identification; // used for fragments
+    final byte flags; // 3 bits for flags (e.g., DF, MF)
+    final short fragmentOffset; // 13 bits for fragment offset
+    final byte timeToLive;
+    final byte protocol;
     short headerChecksum;
-    IPAddress sourceAddress;
-    IPAddress destinationAddress;
-    byte[] data;
+    final IPAddress sourceAddress;
+    final IPAddress destinationAddress;
+    final byte[] data;
 
     /**
      * Represents information about a fragment of a large fragment.
@@ -88,11 +88,15 @@ public class IPPacket implements ProtocolContainer {
 
     public IPPacket(byte protocol, FragmentInfo frag, byte timeToLive, 
             IPAddress sourceAddress, IPAddress destinationAddress, byte[] data) {
+    	this.version = 4;
+    	this.headerLength = 5; // 5 * 4 bytes = 20 bytes
+    	this.typeOfService = 0;
         this.data = data != null ? data.clone() : new byte[0];
         this.totalLength = (short) (20 + data.length);
-        this.flags = 0;
-        if (frag.dontFragment()) this.flags |= 0x02;
-        if (frag.moreFragments()) this.flags |= 0x04;
+        byte fl = 0;
+        if (frag.dontFragment()) fl |= 0x02;
+        if (frag.moreFragments()) fl |= 0x04;
+        this.flags = fl;
         this.fragmentOffset = frag.fragmentOffset();
         this.identification = frag.identification();    
         this.timeToLive = timeToLive;
@@ -223,13 +227,12 @@ public class IPPacket implements ProtocolContainer {
 		return timeToLive;
 	}
 
-	public String getDataAsString() {
-		return new String(data);
+	public boolean isFragment() {
+		return (!isDontFragment() && (isMoreFragments() || getFragmentOffset() > 0));
 	}
 
-	public void decrementTTL() {
-		--timeToLive;
-		recalculateHeaderChecksum();
+	public String toHeaderString() {
+		return toString();
 	}
 	
 	@Override
@@ -246,24 +249,54 @@ public class IPPacket implements ProtocolContainer {
 		headerChecksum = 0;
 		headerChecksum = this.calculateHeaderChecksum().getComplement().getValue();
 	}
-
-	public void setSourceIP(IPAddress publicIP) {
-		this.sourceAddress = publicIP;
-		recalculateHeaderChecksum();
+	
+	/**
+	 * Creates a new IPPacket with the TTL decremented by 1.
+	 * If the TTL is already 0, it will remain 0 in the new packet.
+	 * The header checksum is recalculated for the new packet.
+	 *
+	 * @return a new IPPacket instance with decremented TTL and updated checksum
+	 */
+	public IPPacket cloneWithDecTTL() {
+		var newPacket = new IPPacket(
+			getVersionAndHeaderLength(), typeOfService, totalLength, 
+			new FragmentInfo(identification, this.getFlagsAndFragmentOffset()),
+			(byte)(timeToLive - 1), protocol, headerChecksum,
+			sourceAddress, destinationAddress, data);
+		newPacket.recalculateHeaderChecksum();
+		return newPacket;
+	}
+	
+	/**
+	 * Creates a new IPPacket with the source IP address replaced by the provided srcIP.
+	 * @param srcIP
+	 * @return
+	 */
+	public IPPacket cloneWithSourceIP(IPAddress srcIP) {
+		var newPacket = new IPPacket(
+			getVersionAndHeaderLength(), typeOfService, totalLength, 
+			new FragmentInfo(identification, this.getFlagsAndFragmentOffset()),
+			timeToLive, protocol, headerChecksum,
+			srcIP, destinationAddress, data);
+		newPacket.recalculateHeaderChecksum();
+		return newPacket;
 	}
 
-	public void setDestinationIP(IPAddress privateIP) {
-		this.destinationAddress = privateIP;
-		recalculateHeaderChecksum();
+	/**
+	 * Creates a new IPPacket with the destination IP address replaced by the provided destIP.
+	 * @param destIP
+	 * @return
+	 */
+	public IPPacket cloneWithDestIP(IPAddress destIP) {
+		var newPacket = new IPPacket(
+			getVersionAndHeaderLength(), typeOfService, totalLength, 
+			new FragmentInfo(identification, this.getFlagsAndFragmentOffset()),
+			timeToLive, protocol, headerChecksum,
+			sourceAddress, destIP, data);
+		newPacket.recalculateHeaderChecksum();
+		return newPacket;
 	}
 
-	public String toHeaderString() {
-		return toString();
-	}
-
-	public boolean isFragment() {
-		return (!isDontFragment() && (isMoreFragments() || getFragmentOffset() > 0));
-	}
 
     static boolean isIPPacket(byte[] bytes) {
 		if (bytes.length < 20) {

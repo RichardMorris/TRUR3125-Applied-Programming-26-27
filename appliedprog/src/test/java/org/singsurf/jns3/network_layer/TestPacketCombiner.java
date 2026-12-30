@@ -333,9 +333,7 @@ class TestPacketCombiner {
         assertEquals(pc.getIPAddress(), receivedPacket.getDestinationAddress());
         assertEquals(34, receivedPacket.getProtocol());
         assertArrayEquals(packet.getContents(), receivedPacket.getContents());
-        System.out.println(receivedPacket.getDataAsString());
         assertTrue(Jns3Logger.isErrorFree());
-
 	}
 
 }
