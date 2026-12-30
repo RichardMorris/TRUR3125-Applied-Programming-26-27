@@ -8,7 +8,7 @@ import org.singsurf.jns3.generic_protocol.ProtocolDelegator;
  */
 public class PacketDelegator extends ProtocolDelegator<IPPacket> implements PacketReceiver {
 
-	public PacketDelegator(Protocol prot) {
+	PacketDelegator(Protocol prot) {
 		super(prot);
 	}
  

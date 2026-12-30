@@ -11,7 +11,7 @@ public class TTLDecrementor implements PacketReceiver {
 	IPProtocol protocol;
 	PacketReceiver delegator;
 
-	public TTLDecrementor(IPProtocol device, PacketReceiver delegator) {
+	TTLDecrementor(IPProtocol device, PacketReceiver delegator) {
 		this.protocol = device;
 		this.delegator = delegator;
 	}

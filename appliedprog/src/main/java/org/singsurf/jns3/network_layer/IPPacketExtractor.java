@@ -8,7 +8,8 @@ import org.singsurf.jns3.generic_protocol.ProtocolExtractor;
  */
 public class IPPacketExtractor implements ProtocolExtractor<EthernetFrame, IPPacket> {
 	public static final IPPacketExtractor INSTANCE = new IPPacketExtractor();
-	public IPPacketExtractor() {
+	
+	IPPacketExtractor() {
 	}
 
 	public static IPPacketExtractor getInstance() {

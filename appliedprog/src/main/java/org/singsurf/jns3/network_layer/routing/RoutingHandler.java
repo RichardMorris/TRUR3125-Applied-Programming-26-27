@@ -1,24 +1,24 @@
 package org.singsurf.jns3.network_layer.routing;
 
-import org.singsurf.jns3.generic_protocol.ProtocolHandler;
 import org.singsurf.jns3.hardware.RoutingDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.PacketHandler;
 import org.singsurf.jns3.network_layer.PacketSender;
 import org.singsurf.jns3.network_layer.icmp.ICMPMessage;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 
 /**
- * A handler for routing in-bound IP packets from the internet.
+ * A handler for routing in-bound IP packets to and from the internet.
  * <p>
  * Packets are modified to use the private IP address corresponding to the destination's public IP.
  * Packets with a local destination IP address are ignored.
  */
-public class RoutingHandler implements ProtocolHandler<IPPacket> {
+public class RoutingHandler implements PacketHandler {
 	RoutingProtocol routingProtocol;
 	RoutingDevice device;
-	public PacketSender packetSender;
+	PacketSender packetSender;
 	
-	public RoutingHandler(RoutingProtocol routingProtocol) {
+	RoutingHandler(RoutingProtocol routingProtocol) {
 		this.routingProtocol = routingProtocol;
 		this.device = routingProtocol.rdevice;
 	}

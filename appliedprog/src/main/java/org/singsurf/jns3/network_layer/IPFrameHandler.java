@@ -10,7 +10,7 @@ public class IPFrameHandler implements FrameHandler {
 	PacketReceiver receiver;
 	IPProtocol ipProtocol;
 
-	public IPFrameHandler(PacketReceiver receiver, IPProtocol ipProtocol) {
+	IPFrameHandler(PacketReceiver receiver, IPProtocol ipProtocol) {
 		this.receiver = receiver;
 		this.ipProtocol = ipProtocol;
 	}

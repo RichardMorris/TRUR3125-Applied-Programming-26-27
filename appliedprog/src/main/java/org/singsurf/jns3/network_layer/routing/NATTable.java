@@ -13,19 +13,18 @@ public class NATTable {
 	Map<IPAddress, IPAddress> natMap = new HashMap<>();
 	Map<IPAddress, IPAddress> reverseNatMap = new HashMap<>();
 	
-	public NATTable() {
-	}
+	NATTable() {}
 
-	public void put(IPAddress privateIP, IPAddress publicIP) {
+	void put(IPAddress privateIP, IPAddress publicIP) {
 		natMap.put(privateIP, publicIP);
 		reverseNatMap.put(publicIP, privateIP);
 	}
 	
-	public IPAddress getPublicIP(IPAddress privateIP) {
+	IPAddress getPublicIP(IPAddress privateIP) {
 		return natMap.get(privateIP);
 	}
 	
-	public IPAddress getPrivateIP(IPAddress publicIP) {
+	IPAddress getPrivateIP(IPAddress publicIP) {
 		return reverseNatMap.get(publicIP);
 	}
 }

@@ -50,7 +50,6 @@ public class IPProtocol  extends Protocol implements LowerAdapter<EthernetFrame>
 		if(isRouter) {
 			this.ttlDecrementor = new TTLDecrementor(this, delegator);
 			this.frameHandler = new IPFrameHandler(ttlDecrementor,this);
-			delegator.addHandler(new LanForwarder(this));
 		} else {
 			this.frameHandler = new IPFrameHandler(delegator,this);
 			delegator.addHandler(fragmentHandler);
@@ -143,6 +142,10 @@ Wireless LAN adapter WiFi:
 	@Override
 	public List<LowerAdapter<IPPacket>> getChildProtocols() {
 		return childProtocols;
+	}
+
+	public void setFragmentSize(int i) {
+		packetSender.setFragmentSize(i);		
 	}
 
 }

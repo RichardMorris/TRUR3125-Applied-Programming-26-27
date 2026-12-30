@@ -18,7 +18,7 @@ public class IPFragmentHandler implements PacketHandler {
 	Map<IPAddress, Map<Integer, FragmentCollector>> collectorsBySource = new HashMap<>();
 	IPProtocol protocol;
 	
-	public IPFragmentHandler(IPProtocol prot, PacketReceiver receiver) {
+	IPFragmentHandler(IPProtocol prot, PacketReceiver receiver) {
 		this.protocol = prot;
 		this.receiver = receiver;
 	}

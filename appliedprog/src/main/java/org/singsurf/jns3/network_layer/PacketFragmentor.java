@@ -8,8 +8,7 @@ import java.util.List;
  * Each set of fragments is given a unique identification number.
  */
 public class PacketFragmentor {
-	public static final int MAX_PACKET_SIZE = 576; // 576 bytes is the minimum MTU for IP packets
-
+	public static final int MIN_MTU = 576; // 576 bytes is the minimum MTU for IP packets
 
 	int maxLength; // the maximum length of of a packet
     int dataSize; // the size of the data portion of each fragment
@@ -17,14 +16,14 @@ public class PacketFragmentor {
     
     int identificationCounter = 0; // to generate unique identification for each packet
     
-    public PacketFragmentor() {
-        this.maxLength = MAX_PACKET_SIZE;
+    PacketFragmentor() {
+        this.maxLength = MIN_MTU;
         var maxData = (maxLength - 20); // assuming 20 bytes for the header
         this.offsetIncrement = maxData / 8;
         this.dataSize = this.offsetIncrement * 8; // round down to the nearest multiple of 8
     }
 
-	public void setMaxLength(int size) {
+	void setMaxLength(int size) {
         this.maxLength = size;
         var maxData = (maxLength - 20); // assuming 20 bytes for the header
         this.offsetIncrement = maxData / 8;
@@ -37,7 +36,7 @@ public class PacketFragmentor {
      * @return Either the original packet if it is small enough,
      * or a list of fragments if it is too large.
      */
-    public List<IPPacket> getFragments(IPPacket packet) {
+    List<IPPacket> getFragments(IPPacket packet) {
         List<IPPacket> fragments = new ArrayList<>();
         int packetLength = packet.getTotalLength();
         if(packetLength <= maxLength) {

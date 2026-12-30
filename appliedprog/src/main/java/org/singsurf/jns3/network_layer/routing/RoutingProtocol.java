@@ -36,6 +36,7 @@ public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> 
 	byte seqNumber = 0;
 
 	RoutingHandler routingHandler;
+	LanForwarder lanForwarder;
 		
 	public RoutingProtocol(RoutingDevice device) {
 		super(device.getName() + "-NAT", device);
@@ -46,6 +47,7 @@ public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> 
 		} else {
 			device.setPublicIP(allocatePublicIP(device.getIPAddress()));
 		}
+		lanForwarder = new LanForwarder(this);
 	}
 
 	/**
@@ -102,13 +104,14 @@ public class RoutingProtocol extends Protocol implements LowerAdapter<IPPacket> 
 
 	@Override
 	public List<ProtocolHandler<IPPacket>> getInboundHandlers() {
-		return List.of(routingHandler);
+		return List.of(lanForwarder,routingHandler);
 	}
 
 
 	@Override
 	public void setOutboundSender(ProtocolSender<IPPacket> sender) {
-		this.routingHandler.packetSender = (PacketSender) sender;
+		routingHandler.packetSender = (PacketSender) sender;
+		lanForwarder.packetSender = (PacketSender) sender;
 	}
 
 	/**
