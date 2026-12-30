@@ -1,4 +1,10 @@
-package org.singsurf.jns3.network_layer;
+package org.singsurf.jns3.network_layer.routing;
+
+import org.singsurf.jns3.generic_protocol.Protocol;
+import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.network_layer.PacketHandler;
+import org.singsurf.jns3.network_layer.PacketSender;
 
 /**
  * Forwards IP packets to devices on the LAN.
@@ -11,10 +17,11 @@ package org.singsurf.jns3.network_layer;
  */
 public class LanForwarder implements PacketHandler {
 
-	private IPProtocol protocol;
+	Protocol protocol;
+	PacketSender packetSender;
 
-	public LanForwarder(IPProtocol protocol) {
-		this.protocol = protocol;
+	LanForwarder(RoutingProtocol routingProtocol) {
+		this.protocol = routingProtocol;
 	}
 
 	@Override
@@ -26,7 +33,7 @@ public class LanForwarder implements PacketHandler {
 		}
 		if(device.getSubnetMask().matches(
 				device.getIPAddress(), destIP)) {
-			protocol.getPacketSender().send(packet);
+			packetSender.send(packet);
 			
 			if(destIP.equals(device.getMulticastAddress()) 
 					|| destIP.equals(IPProtocol.LIMITED_MULTICAST_ADDRESS)) {
