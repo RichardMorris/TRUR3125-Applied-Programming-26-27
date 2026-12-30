@@ -21,7 +21,7 @@ class TestPacketCombiner {
 	IPFragmentHandler combiner;
 
 	ProtocolDelegator<IPPacket> delegator;
-	private DefaultPacketHandler receiver;
+	private TerminalPacketLogger receiver;
 	DeviceFactory deviceFactory = new DeviceFactory();
 
 	@BeforeEach
@@ -29,7 +29,7 @@ class TestPacketCombiner {
 		fragmentor.setMaxLength(100);
 		pc = deviceFactory.createPC("TestPC");
 		
-		receiver = new DefaultPacketHandler(pc.getName());
+		receiver = new TerminalPacketLogger(pc.getName());
 		pc.getIPProtocol().addHandler(receiver);
 		delegator = pc.getIPProtocol().getDelegator();
 		combiner = pc.getIPProtocol().getFragmentHandler();

@@ -14,7 +14,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.connections.ThreadedConnection;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
-import org.singsurf.jns3.network_layer.DefaultPacketHandler;
+import org.singsurf.jns3.network_layer.TerminalPacketLogger;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.OnesComplementNumber;
 
@@ -88,19 +88,19 @@ public class TestThreadedConnection {
 		// Arrange
 		
 		PC pc = deviceFactory.createPC("Receiver PC");
-		pc.getIPProtocol().addHandler(new DefaultPacketHandler(pc.getName()));
+		pc.getIPProtocol().addHandler(new TerminalPacketLogger(pc.getName()));
 		var del = pc.getIPProtocol().getDelegator();
 		
-		DefaultPacketHandler receiver = null;
+		TerminalPacketLogger receiver = null;
 		for(var h : del.getHandlers()) {
-			if(h instanceof DefaultPacketHandler) {
-				receiver = (DefaultPacketHandler) h;
+			if(h instanceof TerminalPacketLogger) {
+				receiver = (TerminalPacketLogger) h;
 				break;
 			}
 		}
 		assertNotNull(receiver);
 		PC pc2 = deviceFactory.createPC("Sender PC");
-		pc2.getIPProtocol().addHandler(new DefaultPacketHandler(pc2.getName()));
+		pc2.getIPProtocol().addHandler(new TerminalPacketLogger(pc2.getName()));
 				
 		var leg1 = new ThreadedConnection(
 				pc2.getEndPoint(),

@@ -16,6 +16,7 @@ import org.singsurf.jns3.Jns3Logger.LogItem;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
+import org.singsurf.jns3.data_link_layer.TerminalFrameLogger;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 
 class TestSwitch {
@@ -33,8 +34,8 @@ class TestSwitch {
             deviceFactory = new DeviceFactory();
             pc1 = deviceFactory.createPC("PC1");
             pc2 = deviceFactory.createPC("PC2");
-            pc1.getEthernetProtocol().addFrameLogger();
-            pc2.getEthernetProtocol().addFrameLogger();
+            pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+            pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
 
             sw = deviceFactory.createSwitch("Switch1", 8);
 
@@ -137,9 +138,9 @@ class TestSwitch {
             pc1 = deviceFactory.createPC("PC1");
             pc2 = deviceFactory.createPC("PC2");
             pc3 = deviceFactory.createPC("PC3");
-            pc1.getEthernetProtocol().addFrameLogger();
-            pc2.getEthernetProtocol().addFrameLogger();
-            pc3.getEthernetProtocol().addFrameLogger();
+            pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+            pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
+            pc3.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc3));
 
             sw = deviceFactory.createSwitch("Switch1", 8);
 

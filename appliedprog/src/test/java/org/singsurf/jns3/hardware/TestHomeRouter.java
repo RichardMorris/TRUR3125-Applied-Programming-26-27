@@ -20,6 +20,7 @@ import org.singsurf.jns3.application_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.connections.CountingConnection;
 import org.singsurf.jns3.connections.FILOBufferedConnection;
 import org.singsurf.jns3.connections.SimpleConnection;
+import org.singsurf.jns3.network_layer.TerminalPacketLogger;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
@@ -115,7 +116,7 @@ class TestHomeRouter {
 	void can_send_packet_to_established_addresses() {
 		pc1.getArpProtocol().sendGARPRequest();
 		pc2.getArpProtocol().sendGARPRequest();
-		pc2.getIPProtocol().addDefaultHandler();
+		pc2.getIPProtocol().addHandler(new TerminalPacketLogger(pc2.getName()));
 		Jns3Logger.clearLog();
 		byte[] payload = "Hello from PC1".getBytes();
 		
@@ -137,7 +138,8 @@ class TestHomeRouter {
 		System.out.println(router);
 		System.out.println(pc1);
 		System.out.println(pc2);
-		pc2.getIPProtocol().addDefaultHandler();
+		pc2.getIPProtocol().addHandler(new TerminalPacketLogger(pc2.getName()));
+//		pc2.getIPProtocol().addDefaultHandler();
 
 		pc2.getArpProtocol().sendGARPRequest();
 		assertEquals(pc1.getMACAddress(), pc2.getArpProtocol().lookup(pc1.getIPAddress()));

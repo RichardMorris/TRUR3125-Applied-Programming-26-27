@@ -21,8 +21,8 @@ class TestFrameChecker {
         DeviceFactory deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
-        pc1.getEthernetProtocol().addFrameLogger();
-        pc2.getEthernetProtocol().addFrameLogger();
+        pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
 
         var connection = new CorruptedConnection(pc1.getEndPoint(), pc2.getEndPoint());
         assertNotNull(connection);

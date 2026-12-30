@@ -11,6 +11,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogItem;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.MACAddress;
+import org.singsurf.jns3.data_link_layer.TerminalFrameLogger;
 import org.singsurf.jns3.network_layer.IPProtocol;
 
 class TestPC {
@@ -18,7 +19,7 @@ class TestPC {
     @Test 
     public void createPC() {
         PC pc = deviceFactory.createPC("TestPC");
-        pc.getEthernetProtocol().addFrameLogger();
+        pc.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc));
         assertNotNull(pc);
         assertArrayEquals(
         	IPProtocol.ANY_ADDRESS.getBytes(), 
@@ -28,7 +29,7 @@ class TestPC {
     @Test 
     public void receiveFrame() {
         PC pc = deviceFactory.createPC("TestPC");
-        pc.getEthernetProtocol().addFrameLogger();
+        pc.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc));
 
         MACAddress destination = pc.getMACAddress();
         MACAddress source = deviceFactory.createMACAddress();
@@ -51,7 +52,7 @@ class TestPC {
     @Test 
     public void receiveFrameWithWrongDestination() {
         PC pc = deviceFactory.createPC("TestPC");
-        pc.getEthernetProtocol().addFrameLogger();
+        pc.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc));
 
         MACAddress destination = deviceFactory.createMACAddress();
         MACAddress source = pc.getMACAddress();

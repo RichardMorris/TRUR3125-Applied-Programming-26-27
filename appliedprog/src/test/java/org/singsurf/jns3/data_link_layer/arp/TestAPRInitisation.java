@@ -12,6 +12,7 @@ import org.singsurf.jns3.Jns3Logger.LogItem;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
+import org.singsurf.jns3.data_link_layer.TerminalFrameLogger;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 
@@ -27,8 +28,8 @@ class TestAPRInitisation {
         deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
-        pc1.getEthernetProtocol().addFrameLogger();
-        pc2.getEthernetProtocol().addFrameLogger();
+        pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
 
         var connection = new SimpleConnection(pc1.getEndPoint(), pc2.getEndPoint());
         assertNotNull(connection);

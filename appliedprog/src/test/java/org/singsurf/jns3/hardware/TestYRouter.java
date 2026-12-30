@@ -15,8 +15,9 @@ import org.singsurf.jns3.connections.CountingConnection;
 import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.MACAddress;
-import org.singsurf.jns3.network_layer.DefaultPacketHandler;
+import org.singsurf.jns3.data_link_layer.TerminalFrameLogger;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.TerminalPacketLogger;
 
 class TestYRouter {
 
@@ -32,9 +33,9 @@ class TestYRouter {
 		PC pc2 = deviceFactory.createPC("PC2");
 		PC pc3 = deviceFactory.createPC("PC3");
 
-        pc1.getEthernetProtocol().addFrameLogger();
-        pc2.getEthernetProtocol().addFrameLogger();
-        pc3.getEthernetProtocol().addFrameLogger();
+        pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
+        pc3.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc3));
 		
 		var router = new YRouter("YRouter", 3, 5);
 		
@@ -76,8 +77,8 @@ class TestYRouter {
 	void split_path_with_buffer_connection() {
 		PC pc1 = deviceFactory.createPC("PC1");
 		PC pc2 = deviceFactory.createPC("PC2");
-        pc1.getEthernetProtocol().addFrameLogger();
-        pc2.getEthernetProtocol().addFrameLogger();
+        pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
 
 		var router1 = new YRouter("YRouter", 3, 5);
 		var router2 = new YRouter("YRouter2", 1, 1);
@@ -137,22 +138,13 @@ class TestYRouter {
 		// Arrange
 		
 		PC pc = deviceFactory.createPC("Receiver PC");
-        pc.getEthernetProtocol().addFrameLogger();
-		pc.getIPProtocol().addDefaultHandler();
-
-		var del = pc.getIPProtocol().getDelegator();
-		DefaultPacketHandler receiver = null;
-		for(var h : del.getHandlers()) {
-			if(h instanceof DefaultPacketHandler) {
-				receiver = (DefaultPacketHandler) h;
-				break;
-			}
-		}
+        pc.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc));
+		var receiver = new TerminalPacketLogger(pc.getName());
+		pc.getIPProtocol().addHandler(receiver);
 		
 		PC pc2 = deviceFactory.createPC("Sender PC");
-		pc2.getIPProtocol().addDefaultHandler();
-        pc2.getEthernetProtocol().addFrameLogger();
-
+		pc2.getIPProtocol().addHandler(new TerminalPacketLogger(pc2.getName()));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
 		var router1 = new YRouter("YRouter", 3, 5);
 		var router2 = new YRouter("YRouter2", 3, 5);
 		

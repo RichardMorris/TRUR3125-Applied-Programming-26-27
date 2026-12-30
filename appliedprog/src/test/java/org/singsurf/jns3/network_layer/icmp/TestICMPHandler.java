@@ -10,6 +10,7 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.connections.SimpleConnection;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
+import org.singsurf.jns3.data_link_layer.TerminalFrameLogger;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 import org.singsurf.jns3.network_layer.IPPacket;
@@ -24,7 +25,7 @@ class TestICMPHandler {
 	@Test
 	void pc_can_log_an_imcp_message() {
 		PC pc = deviceFactory.createPC("PC1");
-        pc.getEthernetProtocol().addFrameLogger();
+        pc.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc));
 		
 		var senderIP = deviceFactory.createLocalIPAddress();
 		var destinationIP = pc.getIPAddress();

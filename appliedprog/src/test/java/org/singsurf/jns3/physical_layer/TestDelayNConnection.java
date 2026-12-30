@@ -12,6 +12,7 @@ import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.connections.DelayNConnection;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
 import org.singsurf.jns3.data_link_layer.EthernetProtocol;
+import org.singsurf.jns3.data_link_layer.TerminalFrameLogger;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 
@@ -26,8 +27,8 @@ class TestDelayNConnection {
         deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
-        pc1.getEthernetProtocol().addFrameLogger();
-        pc2.getEthernetProtocol().addFrameLogger();
+        pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
     }
 
 	@Test

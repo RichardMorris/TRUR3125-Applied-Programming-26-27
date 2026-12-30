@@ -10,6 +10,7 @@ import org.singsurf.jns3.GlobalWallClock;
 import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.connections.ThrottledConnection;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
+import org.singsurf.jns3.data_link_layer.TerminalFrameLogger;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
 
@@ -24,8 +25,8 @@ class TestThrottledConnection {
         DeviceFactory deviceFactory = new DeviceFactory();
         pc1 = deviceFactory.createPC("PC1");
         pc2 = deviceFactory.createPC("PC2");
-        pc1.getEthernetProtocol().addFrameLogger();
-        pc2.getEthernetProtocol().addFrameLogger();
+        pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
 
         var connection = new ThrottledConnection(pc1.getEndPoint(), pc2.getEndPoint(),
         		ThrottledConnection.CAT3);

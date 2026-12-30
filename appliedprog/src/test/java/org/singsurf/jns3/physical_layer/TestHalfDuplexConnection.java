@@ -15,6 +15,7 @@ import org.singsurf.jns3.Jns3Logger.LogLevel;
 import org.singsurf.jns3.connections.HalfDuplexConnection;
 import org.singsurf.jns3.connections.ThrottledConnection;
 import org.singsurf.jns3.data_link_layer.EthernetFrame;
+import org.singsurf.jns3.data_link_layer.TerminalFrameLogger;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
@@ -41,8 +42,8 @@ class TestHalfDuplexConnection {
     public void only_transmit_frames_in_one_direction_per_tick() {
         Jns3Logger.clearLog();
         
-        pc1.getEthernetProtocol().addFrameLogger();
-        pc2.getEthernetProtocol().addFrameLogger();
+        pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
 
 		byte[] payload = "Forward 1".getBytes();
 		short etherType = (short) payload.length;
@@ -101,8 +102,8 @@ class TestHalfDuplexConnection {
     public void two_ticks_for_arp_negotiation() {
 		deviceFactory.setLogLevel(ARPProtocol.class, LogLevel.INFO);
         Jns3Logger.clearLog();
-        pc1.getEthernetProtocol().addFrameLogger();
-        pc2.getEthernetProtocol().addFrameLogger();
+        pc1.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc1));
+        pc2.getEthernetProtocol().addHandler(new TerminalFrameLogger(pc2));
 
         pc1.getArpProtocol().sendGARPRequest();
         Jns3Logger.println();
