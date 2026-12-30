@@ -33,7 +33,7 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 	
 	Map<IPAddress, Queue<IPPacket>> packetQueue = new HashMap<>();
 		
-	public EthernetPacketSender(ProtocolDevice device, 
+	EthernetPacketSender(ProtocolDevice device, 
 			IPProtocol ipProtocol) {
 		this.device = device;
 		this.ipProtocol = ipProtocol;
@@ -181,12 +181,11 @@ public class EthernetPacketSender implements PacketSender, TickListener {
 		}
 	}
 
-	public void setFragmentSize(int size) {
-		packetFragmentor.setMaxLength(size);
-		
+	void setFragmentSize(int size) {
+		packetFragmentor.setMaxLength(size);	
 	}
 
-	public void setFrameSender(FrameSender frameSender2) {
+	void setFrameSender(FrameSender frameSender2) {
 		this.frameSender = frameSender2;		
 	}
 

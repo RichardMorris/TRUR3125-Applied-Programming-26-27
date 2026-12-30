@@ -11,7 +11,7 @@ public class ARPUpdater implements FrameHandler {
 
 	IPProtocol ipProtocol;
 
-	public ARPUpdater(IPProtocol ipProtocol) {
+	ARPUpdater(IPProtocol ipProtocol) {
 		this.ipProtocol = ipProtocol;
 	}
 
