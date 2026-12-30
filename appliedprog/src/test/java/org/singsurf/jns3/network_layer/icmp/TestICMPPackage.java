@@ -7,9 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.singsurf.jns3.OnesComplementNumber;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.network_layer.IPPacket;
-import org.singsurf.jns3.network_layer.OnesComplementNumber;
 
 class TestICMPPackage {
 	DeviceFactory deviceFactory = new DeviceFactory();

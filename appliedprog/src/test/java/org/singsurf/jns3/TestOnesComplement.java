@@ -1,4 +1,4 @@
-package org.singsurf.jns3.network_layer;
+package org.singsurf.jns3;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -61,7 +61,6 @@ class TestOnesComplement {
         var minusZero = new OnesComplementNumber(0xFFFF);
         result = minusZero.twosComplementValue();
         assertEquals((short) 0, result);
-
     }
     
     @Test

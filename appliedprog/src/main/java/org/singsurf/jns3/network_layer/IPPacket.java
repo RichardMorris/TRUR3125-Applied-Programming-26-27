@@ -2,6 +2,7 @@ package org.singsurf.jns3.network_layer;
 
 import java.util.Arrays;
 
+import org.singsurf.jns3.OnesComplementNumber;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 
 /**

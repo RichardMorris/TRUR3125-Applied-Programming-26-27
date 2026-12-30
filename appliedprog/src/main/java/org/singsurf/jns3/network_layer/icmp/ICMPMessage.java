@@ -1,10 +1,10 @@
 package org.singsurf.jns3.network_layer.icmp;
 
+import org.singsurf.jns3.OnesComplementNumber;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
-import org.singsurf.jns3.network_layer.OnesComplementNumber;
 
 /**
  * An The  Internet Control Message Protocol (ICMP) message

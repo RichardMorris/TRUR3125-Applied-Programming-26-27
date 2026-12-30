@@ -1,7 +1,5 @@
 package org.singsurf.jns3;
 
-import org.singsurf.jns3.network_layer.OnesComplementNumber;
-
 /**
  * Utility class for various operations related to JNS3.
  */

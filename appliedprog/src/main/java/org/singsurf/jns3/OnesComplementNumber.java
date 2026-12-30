@@ -1,4 +1,4 @@
-package org.singsurf.jns3.network_layer;
+package org.singsurf.jns3;
 import java.util.Iterator;
 /**
  * Class representing a number in 1's complement representation.
@@ -268,7 +268,7 @@ public class OnesComplementNumber implements Comparable<OnesComplementNumber> {
 	 * @param value the 2's complement integer value to convert
 	 * @return a new OnesComplementNumber representing the 1's complement of the given 2's complement value
 	 */
-    static OnesComplementNumber fromTwosComplement(int value) {
+    public static OnesComplementNumber fromTwosComplement(int value) {
     	if(value > 32767 || value < -32767) {
 			throw new IllegalArgumentException("Value out of range for 16-bit signed integer: " + value);
 		}
