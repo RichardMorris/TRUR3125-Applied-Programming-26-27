@@ -1,0 +1,265 @@
+classDiagram
+class IPFrameHandler { 
+~ receiver: PacketReceiver 
+~ ipProtocol: IPProtocol 
+~ IPFrameHandler(PacketReceiver,IPProtocol) IPFrameHandler 
++ handle(EthernetFrame) HandlerStatus 
+}
+
+class EthernetPacketSender { 
+~ device: ProtocolDevice 
+~ ipProtocol: IPProtocol 
+~ frameSender: FrameSender 
+~ packetFragmentor: PacketFragmentor 
+~ vc: ValidityChecker 
+~ packetQueue: Map~IPAddress,Queue~IPPacket~~ 
+~ EthernetPacketSender(ProtocolDevice,IPProtocol) EthernetPacketSender 
++ send(IPPacket) void 
++ onTick() void 
+~ setFragmentSize(int) void 
+~ setFrameSender(FrameSender) void 
+}
+
+class PacketSender { 
+<<interface>>
++ send(IPPacket) void *
+}
+
+class IPPacket { 
++ IPV4_ID: byte $
+~ version: byte 
+~ headerLength: byte 
+~ typeOfService: byte 
+~ totalLength: short 
+~ identification: short 
+~ flags: byte 
+~ fragmentOffset: short 
+~ timeToLive: byte 
+~ protocol: byte 
+~ headerChecksum: short 
+~ sourceAddress: IPAddress 
+~ destinationAddress: IPAddress 
+~ data: byte[] 
++ IPPacket(byte,FragmentInfo,byte,IPAddress,IPAddress,byte[]) IPPacket 
++ IPPacket(int,int,IPAddress,IPAddress,byte[]) IPPacket 
++ getVersion() byte 
++ getHeaderLength() byte 
++ getVersionAndHeaderLength() byte 
++ getTypeOfService() byte 
++ getTotalLength() short 
++ getIdentification() short 
++ isDontFragment() boolean 
++ isMoreFragments() boolean 
++ getFragmentOffset() short 
++ getFlagsAndFragmentOffset() short 
++ getChecksum() short 
++ getSourceAddress() IPAddress 
++ getDestinationAddress() IPAddress 
++ getContents() byte[] 
++ calculateHeaderChecksum() OnesComplementNumber 
++ isValid() boolean 
++ getBytes() byte[] 
++ createFragment(int,int,boolean,int) IPPacket 
++ getDataLength() int 
++ getProtocol() byte 
++ getTimeToLive() byte 
++ isFragment() boolean 
++ toHeaderString() String 
++ toString() String 
++ cloneWithDecTTL() IPPacket 
++ cloneWithSourceIP(IPAddress) IPPacket 
++ cloneWithDestIP(IPAddress) IPPacket 
+~ isIPPacket(byte[]) boolean $
++ fromBytes(byte[]) IPPacket $
+}
+
+class IPPacket_FragmentInfo { 
+<<record>>
++ identification: short 
++ dontFragment: boolean 
++ moreFragments: boolean 
++ fragmentOffset: short 
++ FragmentInfo() IPPacket.FragmentInfo 
++ FragmentInfo(int,boolean,boolean,int) IPPacket.FragmentInfo 
++ FragmentInfo(short,short) IPPacket.FragmentInfo 
+}
+
+class IPFragmentHandler { 
+~ receiver: PacketReceiver 
+~ collectorsBySource: Map~IPAddress,Map~Integer,FragmentCollector~~ 
+~ protocol: IPProtocol 
+~ IPFragmentHandler(IPProtocol,PacketReceiver) IPFragmentHandler 
++ handle(IPPacket) HandlerStatus 
+}
+
+class IPFragmentHandler_FragmentCollector { 
+~ identification: short 
+~ fragments: Map~Integer,IPPacket~ 
++ FragmentCollector(short) IPFragmentHandler.FragmentCollector 
+~ isComplete() boolean 
+~ matches(IPPacket) boolean 
+~ addFragment(IPPacket) boolean 
+~ combineDataSections() byte[] 
+}
+
+class PacketReceiver { 
+<<interface>>
++ receive(IPPacket) void *
+}
+
+class TTLDecrementor { 
+~ protocol: IPProtocol 
+~ delegator: PacketReceiver 
+~ TTLDecrementor(IPProtocol,PacketReceiver) TTLDecrementor 
++ receive(IPPacket) void 
+}
+
+class ARPUpdater { 
+~ ipProtocol: IPProtocol 
+~ ARPUpdater(IPProtocol) ARPUpdater 
++ handle(EthernetFrame) HandlerStatus 
+}
+
+class PacketDelegator { 
+~ PacketDelegator(Protocol) PacketDelegator 
+}
+
+class IPPacketExtractor { 
++ INSTANCE: IPPacketExtractor $
+~ IPPacketExtractor() IPPacketExtractor 
++ getInstance() IPPacketExtractor $
++ isExtractable(EthernetFrame) boolean 
++ extract(EthernetFrame) IPPacket 
+}
+
+class IPAddress { 
++ IPAddress(byte[]) IPAddress 
++ IPAddress(int[]) IPAddress 
++ IPAddress(String) IPAddress 
++ IPAddress(byte,byte,byte,byte) IPAddress 
++ getIntValue() int 
++ getHighWord() short 
++ getLowWord() short 
++ fromInt(int) IPAddress $
++ toString() String 
+}
+
+class TerminalPacketLogger { 
+~ name: String 
+~ recivedPackets: List~IPPacket~ 
++ TerminalPacketLogger(String) TerminalPacketLogger 
++ getReceivedPackets() List~IPPacket~ 
++ clear() void 
++ size() int 
++ get(int) IPPacket 
++ handle(IPPacket) HandlerStatus 
+}
+
+class IPPrefix { 
+~ mask: SubnetMask 
+~ prefix: IPAddress 
+~ prefixLength: int 
++ IPPrefix(IPAddress,int) IPPrefix 
++ IPPrefix(String) IPPrefix 
++ matches(IPAddress) boolean 
++ getSubnetMask() SubnetMask 
++ getAddress() IPAddress 
++ getPrefixLength() int 
++ toString() String 
+}
+
+class PacketFragmentor { 
++ MIN_MTU: int $
+~ maxLength: int 
+~ dataSize: int 
+~ offsetIncrement: int 
+~ identificationCounter: int 
+~ PacketFragmentor() PacketFragmentor 
+~ setMaxLength(int) void 
+~ getFragments(IPPacket) List~IPPacket~ 
+}
+
+class PacketHandler { 
+<<interface>>
+}
+
+class IPProtocol { 
++ ANY_ADDRESS: IPAddress $
++ LOOPBACK_ADDRESS: IPAddress $
++ LIMITED_MULTICAST_ADDRESS: IPAddress $
++ ETHERTYPE: short $
+~ isRouter: boolean 
+~ fragmentHandler: IPFragmentHandler 
+~ ttlDecrementor: TTLDecrementor 
+~ delegator: PacketDelegator 
+~ packetSender: EthernetPacketSender 
+~ arpUpdater: ARPUpdater 
+~ frameHandler: IPFrameHandler 
+~ childProtocols: List~LowerAdapter~IPPacket~~ 
++ IPProtocol(ProtocolDevice,boolean) IPProtocol 
++ register(LowerAdapter~IPPacket~) void 
++ getInboundHandlers() List~ProtocolHandler~EthernetFrame~~ 
++ setOutboundSender(ProtocolSender~EthernetFrame~) void 
++ addHandler(PacketHandler) void 
++ displayIPConfig() void 
++ getDelegator() ProtocolDelegator~IPPacket~ 
++ getPacketSender() PacketSender 
++ getFragmentHandler() IPFragmentHandler 
++ accept(ProtocolVisitor~R~,EthernetFrame) R 
++ getChildProtocols() List~LowerAdapter~IPPacket~~ 
++ setFragmentSize(int) void 
+}
+
+class SubnetMask { 
++ SubnetMask(String) SubnetMask 
++ SubnetMask(IPAddress) SubnetMask 
++ matches(IPAddress,IPAddress) boolean 
++ calcBroadcastAddress(IPAddress) IPAddress 
+}
+
+PacketReceiver -- IPFrameHandler
+IPProtocol -- IPFrameHandler
+PacketSender <|.. EthernetPacketSender
+IPProtocol -- EthernetPacketSender
+PacketFragmentor -- EthernetPacketSender
+IPAddress -- EthernetPacketSender
+IPPacket .. EthernetPacketSender
+IPPacket <|-- PacketSender
+IPAddress -- IPPacket
+IPPacket .. IPPacket
+IPPacket_FragmentInfo <.. IPPacket : << contains >>
+PacketHandler <|.. IPFragmentHandler
+PacketReceiver -- IPFragmentHandler
+IPAddress -- IPFragmentHandler
+IPProtocol -- IPFragmentHandler
+IPPacket .. IPFragmentHandler
+IPFragmentHandler_FragmentCollector <.. IPFragmentHandler : << contains >>
+IPPacket .. IPFragmentHandler_FragmentCollector
+IPPacket <|-- PacketReceiver
+PacketReceiver <|.. TTLDecrementor
+IPProtocol -- TTLDecrementor
+IPPacket .. TTLDecrementor
+IPProtocol -- ARPUpdater
+PacketReceiver <|.. PacketDelegator
+IPPacket <|-- PacketDelegator
+IPPacketExtractor -- IPPacketExtractor
+IPPacket .. IPPacketExtractor
+IPAddress .. IPAddress
+PacketHandler <|.. TerminalPacketLogger
+IPPacket -- TerminalPacketLogger
+SubnetMask -- IPPrefix
+IPAddress -- IPPrefix
+IPPacket .. PacketFragmentor
+IPPacket <|-- PacketHandler
+IPPacket <|.. IPProtocol
+IPAddress -- IPProtocol
+IPFragmentHandler -- IPProtocol
+TTLDecrementor -- IPProtocol
+PacketDelegator -- IPProtocol
+EthernetPacketSender -- IPProtocol
+ARPUpdater -- IPProtocol
+IPFrameHandler -- IPProtocol
+PacketHandler .. IPProtocol
+PacketSender .. IPProtocol
+IPAddress <|-- SubnetMask
+

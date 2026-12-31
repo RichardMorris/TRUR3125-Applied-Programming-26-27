@@ -1,0 +1,51 @@
+classDiagram
+class RoutingHandler { 
+~ routingProtocol: RoutingProtocol 
+~ device: RoutingDevice 
+~ packetSender: PacketSender 
+~ RoutingHandler(RoutingProtocol) RoutingHandler 
++ handle(IPPacket) HandlerStatus 
+}
+
+class NATTable { 
+~ natMap: Map~IPAddress,IPAddress~ 
+~ reverseNatMap: Map~IPAddress,IPAddress~ 
+~ NATTable() NATTable 
+~ put(IPAddress,IPAddress) void 
+~ getPublicIP(IPAddress) IPAddress 
+~ getPrivateIP(IPAddress) IPAddress 
+}
+
+class RoutingProtocol { 
+~ rdevice: RoutingDevice 
+~ natTable: NATTable 
+~ prefixMap: Map~IPPrefix,MACAddress~ 
+~ seqNumber: byte 
+~ routingHandler: RoutingHandler 
+~ lanForwarder: LanForwarder 
++ RoutingProtocol(RoutingDevice) RoutingProtocol 
++ allocatePublicIP(IPAddress) IPAddress 
++ getPublicIP(IPAddress) IPAddress 
++ getPrivateIP(IPAddress) IPAddress 
++ registerDevice(int,PrefixDevice) void 
++ registerDevice(int,ProtocolDevice,IPPrefix) void 
++ registerPrefix(ProtocolDevice,IPPrefix) void 
++ getInboundHandlers() List~ProtocolHandler~IPPacket~~ 
++ setOutboundSender(ProtocolSender~IPPacket~) void 
++ lookup(IPAddress) MACAddress 
++ allocateLocalIP() IPAddress 
++ toString() String 
+}
+
+class LanForwarder { 
+~ protocol: Protocol 
+~ packetSender: PacketSender 
+~ LanForwarder(RoutingProtocol) LanForwarder 
++ handle(IPPacket) HandlerStatus 
+}
+
+RoutingProtocol -- RoutingHandler
+NATTable -- RoutingProtocol
+RoutingHandler -- RoutingProtocol
+LanForwarder -- RoutingProtocol
+

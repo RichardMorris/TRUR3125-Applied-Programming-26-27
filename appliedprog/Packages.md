@@ -27,6 +27,7 @@ Various utility classes used across the system.
 * `Messages` reads properties from the `messages.properties` file.
 * `AbstractAddress` base class for `IPAddress` and `MACAddress`
 * `FileLoader` interface for loading files
+* `OnesComplementNumber` represents one's complement numbers used in checksum calculations.
 
 ![org.singsurf.jns3 class diagram](diagrams/week21_jns3.png)
 
@@ -173,11 +174,62 @@ The Ethernet Protocol sits at layer two in the stack, data is transmitted using 
 Models the Address Resolution Protocol which maps IP address to MAC Addresses.
 
 * `ARPProtocol` a `LowerAdapter<EthernetFrame>`
-* `ARPMessage` message format used by the protocol
+* `ARPMessage` message format used by this protocol
 * `ARPController` generates and handles ARP requests and responses.
 * `ARPForwarder` used by routers to forward ARP messages.
 
 ![org.singsurf.jns3.data_link_layer.arp class diagram](diagrams/week21_arp.png)
+
+### IP org.singsurf.jns3.network_layer
+
+Models the Internet Protocol
+
+* `IPProtocol` a `LowerAdapter<EthernetFrame>`, `UpperPort<IPPacket>`
+* `IPPacket` message format used by this protocol
+* `IPAddress` and IP address "138.253.39.2"
+* `SubnetMask` a mask "255.255.255.0"
+* `IPPrefix` an IP prefix "192.168.0.0/24"
+* `PacketReceiver` interface for receiving packets
+* `PacketDelegator` delegator for IP packets
+* `PacketHandler` interface for packet handlers
+* `PacketSender` interface for packet senders
+
+* `IPFrameHandler` handles incoming ethernet frames
+* `ARPUpdater` updates the ARP table
+* `TTLDecrementor`  decrements the TTL of a packet
+* `IPFragmentHandler` handles fragmented packet
+  * `FragmentCollector` inner class to collect fragments together
+* `EthernetPacketSender` sends packets, fragmenting if necessary
+* `PacketFragmentor` fragments out bound packets if necessary.
+* `IPPacketExtractor` extracts IP packets from ethernet frames.
+* `TerminalPacketLogger` a handler that can be used to log packets.
+
+![org.singsurf.jns3.network_layer class diagram](diagrams/week21_ip.png)
+
+### Routing org.singsurf.jns3.network_layer.routing
+
+Adds functionality for routing IP packets used by `RoutingDevice` classes.
+
+* `RoutingProtocol` protocol that handles addressing using IP prefixes
+* `RoutingHandler` forwards packets between the LAN and the WAN.
+* `LanForwarder` forward packets addressed to the Local Area Network, 
+* `NATTable` translates between public and private IP addresses.
+
+![org.singsurf.jns3.network_layer.routing class diagram](diagrams/week21_routing.png)
+
+### ICMP org.singsurf.jns3.network_layer.routing
+
+Represents the Internet Control Message Protocol, providing error reporting and ping functionality.
+
+* `ICMPProtocol` protocol for ICMP, provides the ping and traceroute commands, and factory methods for creating error messages.
+* `ICMPMessage` container for ICMP messages
+* `ICMPPacketReceiver` handles incoming IP packets and extracts the ICMP messages.
+* `ICMPMessageHandler` interface of handles of ICMP messages
+* `PingController` creates ping requests and handles replies and error messages
+* `PingRequestHandler` handles ping request
+* `ICMPMessageLogger` optional logger for ICMP messages.
+
+![org.singsurf.jns3.network_layer.icmp class diagram](diagrams/week21_icmp.png)
 
 ## Sockets: org.singsurf.jns3.transport_layer
 

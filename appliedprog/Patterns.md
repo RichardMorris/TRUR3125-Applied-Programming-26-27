@@ -10,6 +10,7 @@ in the design of this simulator.
 3. **Abstract Factory**, the `SocketFactory`
 is a generic version of the abstract factory pattern, with the UDP and TCP protocols providing concrete implementations.
 4. **Singleton** The `Jns3Logger` and `GlobalWallClock` are singletons.
+5. **Prototype** `IPPacket` has three `clone` methods that create modified copies of a packet.
 
 ## Structural patterns
 

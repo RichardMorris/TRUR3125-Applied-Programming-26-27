@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.1 Chrome/142.0.7444.265 Electron/39.8.0 Safari/537.36" version="29.6.1">
   <diagram name="Page-1" id="yS6CrJfE4--2IswWhbZ1">
-    <mxGraphModel dx="793" dy="-917" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="634" dy="-1054" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -40,10 +40,10 @@
         <mxCell id="KQyN2zoW7UUS2ehO0iIG-479" parent="KQyN2zoW7UUS2ehO0iIG-374" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="+ &lt;u&gt;odl&lt;/u&gt;(byte[]): String " vertex="1">
           <mxGeometry height="29" width="280" y="211.04347826086956" as="geometry" />
         </mxCell>
-        <mxCell id="KQyN2zoW7UUS2ehO0iIG-384" parent="KQyN2zoW7UUS2ehO0iIG-374" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="+ &lt;u&gt;bytesToASCIIorHex&lt;/u&gt;(byte): String " vertex="1">
+        <mxCell id="KQyN2zoW7UUS2ehO0iIG-384" parent="KQyN2zoW7UUS2ehO0iIG-374" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="+ &lt;u&gt;byteToASCIIorHex&lt;/u&gt;(byte): String " vertex="1">
           <mxGeometry height="29" width="280" y="240.04347826086956" as="geometry" />
         </mxCell>
-        <mxCell id="KQyN2zoW7UUS2ehO0iIG-385" parent="KQyN2zoW7UUS2ehO0iIG-374" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="+ &lt;u&gt;bytesToASCIIorDot&lt;/u&gt;(byte): String " vertex="1">
+        <mxCell id="KQyN2zoW7UUS2ehO0iIG-385" parent="KQyN2zoW7UUS2ehO0iIG-374" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="+ &lt;u&gt;byteToASCIIorDot&lt;/u&gt;(byte): String " vertex="1">
           <mxGeometry height="29" width="280" y="269.04347826086956" as="geometry" />
         </mxCell>
         <mxCell id="KQyN2zoW7UUS2ehO0iIG-386" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="&lt;&lt;abstract&gt;&gt;&#xa;AbstractAddress" vertex="1">
@@ -276,6 +276,87 @@
               <mxPoint x="340" y="2319" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-1" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26.56;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="OnesComplementNumber" vertex="1">
+          <mxGeometry height="690.56" width="378" x="1000" y="1800" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-2" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="+ &lt;u&gt;MINUS_ZERO&lt;/u&gt;: OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="26.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-3" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="+ &lt;u&gt;MIN_VALUE&lt;/u&gt;: OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="53.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-4" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;html=1;" value="+ &lt;u&gt;MAX_VALUE&lt;/u&gt;: OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="80.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-5" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ num: short" vertex="1">
+          <mxGeometry height="27" width="378" y="107.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-6" parent="NUt4VC8ixtIvcJwifl0F-1" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1">
+          <mxGeometry height="8" width="378" y="134.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-7" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ OnesComplementNumber(short)" vertex="1">
+          <mxGeometry height="27" width="378" y="142.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-8" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ OnesComplementNumber(int)" vertex="1">
+          <mxGeometry height="27" width="378" y="169.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-9" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ OnesComplementNumber(byte,byte)" vertex="1">
+          <mxGeometry height="27" width="378" y="196.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-10" parent="NUt4VC8ixtIvcJwifl0F-1" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="378" y="223.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-11" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getValue() : short" vertex="1">
+          <mxGeometry height="27" width="378" y="231.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-12" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ twosComplementValue() : short" vertex="1">
+          <mxGeometry height="27" width="378" y="258.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-13" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getComplement() : OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="285.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-14" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ abs() : short" vertex="1">
+          <mxGeometry height="27" width="378" y="312.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-15" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ isPositive() : boolean" vertex="1">
+          <mxGeometry height="27" width="378" y="339.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-16" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ add(OnesComplementNumber) : OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="366.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-17" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ add(short) : OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="393.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-18" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ add(int) : OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="420.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-19" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ add(byte,byte) : OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="447.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-20" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ add(byte[]) : OnesComplementNumber" vertex="1">
+          <mxGeometry height="27" width="378" y="474.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-21" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ toString() : String" vertex="1">
+          <mxGeometry height="27" width="378" y="501.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-22" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ equals(Object) : boolean" vertex="1">
+          <mxGeometry height="27" width="378" y="528.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-23" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ hashCode() : int" vertex="1">
+          <mxGeometry height="27" width="378" y="555.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-24" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ compareTo(OnesComplementNumber) : int" vertex="1">
+          <mxGeometry height="27" width="378" y="582.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-25" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ iterator(int,int,int) : Iterator&lt;OnesComplementNumber&gt; " vertex="1">
+          <mxGeometry height="27" width="378" y="609.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-26" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ completeIterator(int,int,int) : Iterator&lt;OnesComplementNumber&gt; " vertex="1">
+          <mxGeometry height="27" width="378" y="636.56" as="geometry" />
+        </mxCell>
+        <mxCell id="NUt4VC8ixtIvcJwifl0F-27" parent="NUt4VC8ixtIvcJwifl0F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ fromTwosComplement(int) : OnesComplementNumber " vertex="1">
+          <mxGeometry height="27" width="378" y="663.56" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

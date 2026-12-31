@@ -127,3 +127,11 @@ and `PolledSocket` is no longer generic.
 21. Drop `name` field and getter from sockets.
 22. Drop setters from sockets.
 23. Rename `DatagramSocket` to `UDPSocket`
+24. Create a `PacketDelegator` class
+25. Move `OnesComplementNumber` to `jns3` package.
+26. Replace setters for `IPPacket` with clone methods.
+27. Drop the inner class `TaggedQueue` from `EthernetPacketSender`
+28. Move factory methods for ICMP to the Protocol.
+29. ICMP error messages use the maximum amount of data.
+30. ICMP to-short and param problems factories.
+31. better handling of ICMP in `ToStringVisitor`

@@ -1,0 +1,223 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.1 Chrome/142.0.7444.265 Electron/39.8.0 Safari/537.36" version="29.6.1">
+  <diagram name="Page-1" id="Xbjl3y6_ivj99LNxfztP">
+    <mxGraphModel dx="1546" dy="1042" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-104" parent="1" style="html=1;dropTarget=0;whiteSpace=wrap;verticalAlign=top;fillColor=#F8A2A1;strokeColor=#000000;strokeWidth=1;" value="&lt;b&gt;Routing&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;&amp;nbsp;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="610" width="970" x="-460" y="-80" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-105" parent="LV50GU-SZP-Bo5rmAZrG-104" style="shape=module;jettyWidth=8;jettyHeight=4;" value="" vertex="1">
+          <mxGeometry height="20" relative="1" width="20" x="1" as="geometry">
+            <mxPoint x="-27" y="7" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-45" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="RoutingHandler" vertex="1">
+          <mxGeometry height="181" width="210" x="-40" y="-40" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-46" parent="LV50GU-SZP-Bo5rmAZrG-45" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ routingProtocol: RoutingProtocol" vertex="1">
+          <mxGeometry height="27" width="210" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-47" parent="LV50GU-SZP-Bo5rmAZrG-45" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ device: RoutingDevice" vertex="1">
+          <mxGeometry height="27" width="210" y="57" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-48" parent="LV50GU-SZP-Bo5rmAZrG-45" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ packetSender: PacketSender" vertex="1">
+          <mxGeometry height="27" width="210" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-49" parent="LV50GU-SZP-Bo5rmAZrG-45" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1">
+          <mxGeometry height="8" width="210" y="111" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-50" parent="LV50GU-SZP-Bo5rmAZrG-45" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ RoutingHandler(RoutingProtocol)" vertex="1">
+          <mxGeometry height="27" width="210" y="119" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-92" parent="LV50GU-SZP-Bo5rmAZrG-45" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="210" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-51" parent="LV50GU-SZP-Bo5rmAZrG-45" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ handle(IPPacket) : HandlerStatus" vertex="1">
+          <mxGeometry height="27" width="210" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-52" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=33.142857142857146;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="NATTable" vertex="1">
+          <mxGeometry height="211.14285714285714" width="270" x="-40" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-53" parent="LV50GU-SZP-Bo5rmAZrG-52" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ natMap: Map&lt;IPAddress,IPAddress&gt;" vertex="1">
+          <mxGeometry height="27" width="270" y="33.142857142857146" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-54" parent="LV50GU-SZP-Bo5rmAZrG-52" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ reverseNatMap: Map&lt;IPAddress,IPAddress&gt;" vertex="1">
+          <mxGeometry height="27" width="270" y="60.142857142857146" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-55" parent="LV50GU-SZP-Bo5rmAZrG-52" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1">
+          <mxGeometry height="8" width="270" y="87.14285714285714" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-56" parent="LV50GU-SZP-Bo5rmAZrG-52" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ NATTable()" vertex="1">
+          <mxGeometry height="27" width="270" y="95.14285714285714" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-94" parent="LV50GU-SZP-Bo5rmAZrG-52" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="270" y="122.14285714285714" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-57" parent="LV50GU-SZP-Bo5rmAZrG-52" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ put(IPAddress,IPAddress) : void" vertex="1">
+          <mxGeometry height="27" width="270" y="130.14285714285714" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-58" parent="LV50GU-SZP-Bo5rmAZrG-52" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ getPublicIP(IPAddress) : IPAddress" vertex="1">
+          <mxGeometry height="27" width="270" y="157.14285714285714" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-59" parent="LV50GU-SZP-Bo5rmAZrG-52" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ getPrivateIP(IPAddress) : IPAddress" vertex="1">
+          <mxGeometry height="27" width="270" y="184.14285714285714" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-60" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=27.36842105263158;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="RoutingProtocol" vertex="1">
+          <mxGeometry height="529.3684210526316" width="340" x="-420" y="-40" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-61" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ rdevice: RoutingDevice" vertex="1">
+          <mxGeometry height="27" width="340" y="27.36842105263158" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-62" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ natTable: NATTable" vertex="1">
+          <mxGeometry height="27" width="340" y="54.368421052631575" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-63" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ prefixMap: Map&lt;IPPrefix,MACAddress&gt;" vertex="1">
+          <mxGeometry height="27" width="340" y="81.36842105263158" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-64" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ seqNumber: byte" vertex="1">
+          <mxGeometry height="27" width="340" y="108.36842105263158" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-65" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ routingHandler: RoutingHandler" vertex="1">
+          <mxGeometry height="27" width="340" y="135.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-66" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ lanForwarder: LanForwarder" vertex="1">
+          <mxGeometry height="27" width="340" y="162.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-67" parent="LV50GU-SZP-Bo5rmAZrG-60" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1">
+          <mxGeometry height="8" width="340" y="189.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-68" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ RoutingProtocol(RoutingDevice)" vertex="1">
+          <mxGeometry height="27" width="340" y="197.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-93" parent="LV50GU-SZP-Bo5rmAZrG-60" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="340" y="224.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-69" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ allocatePublicIP(IPAddress) : IPAddress" vertex="1">
+          <mxGeometry height="27" width="340" y="232.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-70" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getPublicIP(IPAddress) : IPAddress" vertex="1">
+          <mxGeometry height="27" width="340" y="259.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-71" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getPrivateIP(IPAddress) : IPAddress" vertex="1">
+          <mxGeometry height="27" width="340" y="286.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-72" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ registerDevice(int,PrefixDevice) : void" vertex="1">
+          <mxGeometry height="27" width="340" y="313.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-73" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ registerDevice(int,ProtocolDevice,IPPrefix) : void" vertex="1">
+          <mxGeometry height="27" width="340" y="340.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-74" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ registerPrefix(ProtocolDevice,IPPrefix) : void" vertex="1">
+          <mxGeometry height="27" width="340" y="367.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-75" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ getInboundHandlers() : List&lt;ProtocolHandler&lt;IPPacket&gt;&gt;" vertex="1">
+          <mxGeometry height="27" width="340" y="394.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-76" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ setOutboundSender(ProtocolSender&lt;IPPacket&gt;) : void" vertex="1">
+          <mxGeometry height="27" width="340" y="421.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-77" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ lookup(IPAddress) : MACAddress" vertex="1">
+          <mxGeometry height="27" width="340" y="448.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-78" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ allocateLocalIP() : IPAddress" vertex="1">
+          <mxGeometry height="27" width="340" y="475.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-79" parent="LV50GU-SZP-Bo5rmAZrG-60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ toString() : String" vertex="1">
+          <mxGeometry height="27" width="340" y="502.36842105263156" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-80" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;" value="LanForwarder" vertex="1">
+          <mxGeometry height="154" width="210" x="250" y="-40" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-81" parent="LV50GU-SZP-Bo5rmAZrG-80" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ protocol: Protocol" vertex="1">
+          <mxGeometry height="27" width="210" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-82" parent="LV50GU-SZP-Bo5rmAZrG-80" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ packetSender: PacketSender" vertex="1">
+          <mxGeometry height="27" width="210" y="57" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-83" parent="LV50GU-SZP-Bo5rmAZrG-80" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1">
+          <mxGeometry height="8" width="210" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-84" parent="LV50GU-SZP-Bo5rmAZrG-80" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="~ LanForwarder(RoutingProtocol)" vertex="1">
+          <mxGeometry height="27" width="210" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-91" parent="LV50GU-SZP-Bo5rmAZrG-80" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="210" y="119" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-85" parent="LV50GU-SZP-Bo5rmAZrG-80" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" value="+ handle(IPPacket) : HandlerStatus" vertex="1">
+          <mxGeometry height="27" width="210" y="127" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-90" parent="1" style="html=1;whiteSpace=wrap;fillColor=#F8CECC;" value="PacketHandler" vertex="1">
+          <mxGeometry height="30" width="110" x="10" y="-160" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-95" parent="1" style="html=1;whiteSpace=wrap;fillColor=#D1FCA1;" value="Protocol" vertex="1">
+          <mxGeometry height="30" width="100" x="-230" y="-160" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-96" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;endArrow=block;endFill=0;endSize=12;" target="LV50GU-SZP-Bo5rmAZrG-95">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-180" y="-60" />
+              <mxPoint x="-180" y="-60" />
+            </Array>
+            <mxPoint x="-180" y="-40" as="sourcePoint" />
+            <mxPoint x="-90" y="-290" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-97" parent="1" style="html=1;whiteSpace=wrap;fillColor=#D1FCA1;" value="LowerAdapter&amp;lt;IPPacket&amp;gt;" vertex="1">
+          <mxGeometry height="30" width="160" x="-400" y="-160" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-98" edge="1" parent="1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;endArrow=block;endFill=0;endSize=12;edgeStyle=orthogonalEdgeStyle;" target="LV50GU-SZP-Bo5rmAZrG-97">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-300" y="-90" />
+              <mxPoint x="-300" y="-90" />
+            </Array>
+            <mxPoint x="-300" y="-40" as="sourcePoint" />
+            <mxPoint x="-180" y="-100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-99" parent="1" style="html=1;whiteSpace=wrap;fillColor=#F8CECC;" value="PacketSender" vertex="1">
+          <mxGeometry height="30" width="110" x="150" y="-160" as="geometry" />
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-100" edge="1" parent="1" source="LV50GU-SZP-Bo5rmAZrG-82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;startArrow=diamondThin;startFill=0;startSize=14;endArrow=none;endFill=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="LV50GU-SZP-Bo5rmAZrG-99">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="30" />
+            </Array>
+            <mxPoint x="481" y="-100" as="sourcePoint" />
+            <mxPoint x="440" y="-100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-101" edge="1" parent="1" source="LV50GU-SZP-Bo5rmAZrG-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;startArrow=diamondThin;startFill=0;startSize=14;endArrow=none;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="LV50GU-SZP-Bo5rmAZrG-99">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="200" y="58" />
+            </Array>
+            <mxPoint x="240" y="151" as="sourcePoint" />
+            <mxPoint x="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-102" edge="1" parent="1" source="LV50GU-SZP-Bo5rmAZrG-80" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;endArrow=block;endFill=0;endSize=12;" target="LV50GU-SZP-Bo5rmAZrG-90">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="345" y="-100" />
+              <mxPoint x="90" y="-100" />
+            </Array>
+            <mxPoint x="-110" y="30" as="sourcePoint" />
+            <mxPoint x="-110" y="-60" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LV50GU-SZP-Bo5rmAZrG-103" edge="1" parent="1" source="LV50GU-SZP-Bo5rmAZrG-45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=default;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=default;labelBackgroundColor=default;endArrow=block;endFill=0;endSize=12;" target="LV50GU-SZP-Bo5rmAZrG-90">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="-80" />
+              <mxPoint x="40" y="-80" />
+            </Array>
+            <mxPoint x="-30" y="10" as="sourcePoint" />
+            <mxPoint x="-30" y="-80" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

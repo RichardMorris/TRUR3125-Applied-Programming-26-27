@@ -76,7 +76,6 @@ class EthernetProtocol {
 + putPortMapping(int,MACAddress) void 
 + getPortsForMacAddress(MACAddress,MACAddress) List~Integer~ 
 + getChildProtocols() List~LowerAdapter~EthernetFrame~~ 
-+ addFrameLogger() void 
 }
 
 class PortMapper { 
@@ -99,8 +98,8 @@ class MultiBufferFrameSender_BufferedSender {
 ~ sender: BlockingByteSender 
 }
 
-class FrameLogger { 
-+ FrameLogger(ProtocolDevice) FrameLogger 
+class TerminalFrameLogger { 
++ TerminalFrameLogger(ProtocolDevice) TerminalFrameLogger 
 + handle(EthernetFrame) HandlerStatus 
 }
 
@@ -147,8 +146,8 @@ EthernetProtocol -- MultiBufferFrameSender
 EthernetFrame .. MultiBufferFrameSender
 MultiBufferFrameSender_BufferedSender <.. MultiBufferFrameSender : << contains >>
 EthernetFrame -- MultiBufferFrameSender_BufferedSender
-FrameHandler <|.. FrameLogger
-EthernetFrame .. FrameLogger
+FrameHandler <|.. TerminalFrameLogger
+EthernetFrame .. TerminalFrameLogger
 PortMapper <|.. MultiPortMapper
 MACAddress .. MultiPortMapper
 FrameReceiver -- MultiPortFrameReceiver

@@ -1,0 +1,165 @@
+classDiagram
+class ICMPPacketReceiver { 
+~ protocol: Protocol 
+~ delegator: ProtocolDelegator~ICMPMessage~ 
+~ ICMPPacketReceiver(Protocol) ICMPPacketReceiver 
+~ addHandler(ICMPMessageHandler) void 
++ handle(IPPacket) HandlerStatus 
+~ getHandlers() List~ProtocolHandler~ICMPMessage~~ 
+}
+
+class ICMPMessageHandler { 
+<<interface>>
+}
+
+class PingRequestHandler { 
+~ device: ProtocolDevice 
+~ sender: PacketSender 
+~ icmpProtocol: ICMPProtocol 
+~ PingRequestHandler(ICMPProtocol) PingRequestHandler 
+~ setSender(PacketSender) void 
++ handle(ICMPMessage) HandlerStatus 
+}
+
+class ICMPMessageLogger { 
+~ protocol: ICMPProtocol 
++ ICMPMessageLogger(ICMPProtocol) ICMPMessageLogger 
++ handle(ICMPMessage) HandlerStatus 
+}
+
+class PingController { 
+~ currentIdentifier: short $
+~ TRACEROUTE_OFFSET: short $
+~ identifier: short 
+~ sequenceNumber: short 
+~ pc: ProtocolDevice 
+~ packetSender: PacketSender 
+~ console: Terminal 
+~ sentPings: Map~Short,SentPing~ 
+~ completed: List~PingReplyRecord~ 
+~ warnings: List~PingReplyRecord~ 
+~ sendPingRequest(IPAddress,int) void 
+~ sendTraceroute(IPAddress) void 
++ handle(ICMPMessage) HandlerStatus 
++ setPacketSender(PacketSender) void 
+~ newInstance(ICMPProtocol,ProtocolDevice) PingController $
+~ getCompletedPings() List~PingReplyRecord~ 
+~ getWarnings() List~PingReplyRecord~ 
+}
+
+class PingController_SentPing { 
+<<record>>
++ request: ICMPMessage 
++ sentTime: int 
++ dest: IPAddress 
++ ttl: int 
+}
+
+class PingController_PingReplyRecord { 
+<<record>>
++ ip: IPAddress 
++ msg: ICMPMessage 
++ rtt: int 
+}
+
+class ICMPMessage { 
++ PING_REPLY_TYPE: byte $
++ DEST_UNREACHABLE_TYPE: byte $
++ HOST_UNREACHABLE_CODE: byte $
++ PORT_UNREACHABLE_CODE: byte $
++ PING_REQUEST_TYPE: byte $
++ TIME_EXCEEDED_TYPE: byte $
++ TTL_EXCEEDED_CODE: byte $
++ PARAMETER_PROBLEM_TYPE: byte $
++ POINTER_CODE: byte $
++ TOO_SHORT_CODE: byte $
+~ type: byte 
+~ code: byte 
+~ checksum: short 
+~ restOfHeader: int 
+~ data: byte[] 
+~ pseudoHeader: PseudoHeader 
++ ICMPMessage(byte,byte,int,byte[]) ICMPMessage 
++ ICMPMessage(byte,byte,short,short) ICMPMessage 
++ ICMPMessage(byte,byte,int) ICMPMessage 
++ calculateChecksum() OnesComplementNumber 
++ isValid() boolean 
++ getType() byte 
++ getCode() byte 
++ getChecksum() short 
++ getRestOfHeader() int 
++ getIdentifier() short 
++ getSequenceNumber() short 
++ getContents() byte[] 
++ getBytes() byte[] 
++ dataAsIPHeader() IPPacket 
++ toString() String 
++ typeDescription() String 
++ codeDescription() String 
++ toHeaderString() String 
++ isPingRequest() boolean 
++ isPingReply() boolean 
++ isTTLExpired() boolean 
++ isParemeterProblem() boolean 
++ isUnreachable() boolean 
++ isICMPMessage(IPPacket) boolean $
++ parsePacket(IPPacket) ICMPMessage $
+~ createMessage(byte,byte,int,IPPacket) ICMPMessage $
++ getPsudoHeader() PseudoHeader 
++ unsafeFromBytes(byte[]) ICMPMessage $
+}
+
+class ICMPMessage_PseudoHeader { 
+<<record>>
++ sourceIP: IPAddress 
++ destIP: IPAddress 
++ protocol: byte 
++ length: short 
++ ttl: byte 
++ PseudoHeader() ICMPMessage.PseudoHeader 
+}
+
+class ICMPProtocol { 
++ IMCP_PROTOCOL: byte $
+~ icmpPacketReceiver: ICMPPacketReceiver 
+~ pingController: PingController 
+~ pingRequestHandler: PingRequestHandler 
++ ICMPProtocol(ProtocolDevice) ICMPProtocol 
++ setOutboundSender(ProtocolSender~IPPacket~) void 
++ getInboundHandlers() List~ProtocolHandler~IPPacket~~ 
++ sendPingRequest(IPAddress,int) void 
++ sendTraceroute(IPAddress) void 
++ getCompletedPings() List~PingController.PingReplyRecord~ 
++ getWarnings() List~PingController.PingReplyRecord~ 
++ addHandler(ICMPMessageHandler) void 
++ accept(ProtocolVisitor~R~,IPPacket) R 
++ createDestUnreachable(IPPacket,byte) ICMPMessage 
++ createTTLExpired(IPPacket) ICMPMessage 
++ createTooShortError(IPPacket) ICMPMessage 
++ createParamProblem(IPPacket,int) ICMPMessage 
+}
+
+ICMPMessage -- ICMPPacketReceiver
+ICMPMessageHandler .. ICMPPacketReceiver
+ICMPMessage <|-- ICMPMessageHandler
+ICMPMessageHandler <|.. PingRequestHandler
+ICMPProtocol -- PingRequestHandler
+ICMPMessage .. PingRequestHandler
+ICMPMessageHandler <|.. ICMPMessageLogger
+ICMPProtocol -- ICMPMessageLogger
+ICMPMessage .. ICMPMessageLogger
+ICMPMessageHandler <|.. PingController
+ICMPMessage .. PingController
+PingController .. PingController
+ICMPProtocol .. PingController
+PingController_SentPing <.. PingController : << contains >>
+PingController_PingReplyRecord <.. PingController : << contains >>
+ICMPMessage .. ICMPMessage
+ICMPMessage_PseudoHeader <.. ICMPMessage : << contains >>
+ICMPPacketReceiver -- ICMPProtocol
+PingController -- ICMPProtocol
+PingRequestHandler -- ICMPProtocol
+PingController_PingReplyRecord .. ICMPProtocol
+ICMPMessageHandler .. ICMPProtocol
+ICMPMessage .. ICMPProtocol
+
