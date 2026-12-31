@@ -26,8 +26,8 @@ class TestJns3Utils {
 		var dump = Jns3Utils.odc(query.getBytes());
 		System.out.println(dump);
 		
-		var b0 = Jns3Utils.bytesToASCIIorHex((byte) (query.getId() >> 8));
-		var b1 = Jns3Utils.bytesToASCIIorHex((byte) (query.getId() & 0xFF));
+		var b0 = Jns3Utils.byteToASCIIorHex((byte) (query.getId() >> 8));
+		var b1 = Jns3Utils.byteToASCIIorHex((byte) (query.getId() & 0xFF));
 				
 		var expected = "0000: " + b0 + b1 + "01 00 00 01 00 00 00 00 00 00 02 e  n  09 \n"
 				+ "0010: w  i  k  i  p  e  d  i  a  03 o  r  g  00 00 01 \n"
@@ -58,8 +58,8 @@ class TestJns3Utils {
 		var b0 = String.format("%02X ",(byte) (query.getId() >> 8));
 		var b1 = String.format("%02X ",(byte) (query.getId() & 0xFF));
 
-		var c0 = Jns3Utils.bytesToASCIIorDot((byte) (query.getId() >> 8));
-		var c1 = Jns3Utils.bytesToASCIIorDot((byte) (query.getId() & 0xFF));
+		var c0 = Jns3Utils.byteToASCIIorDot((byte) (query.getId() >> 8));
+		var c1 = Jns3Utils.byteToASCIIorDot((byte) (query.getId() & 0xFF));
 
 		var expected = "0000: " + b0 + b1 + "01 00 00 01 00 00 00 00 00 00 02 65 6E 09  "+c0+c1+"...........en.\n"
 				+ "0010: 77 69 6B 69 70 65 64 69 61 03 6F 72 67 00 00 01  wikipedia.org...\n"

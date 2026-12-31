@@ -139,7 +139,7 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 			|| msg.getType() == ICMPMessage.PARAMETER_PROBLEM_TYPE 
 			|| msg.getType() == ICMPMessage.DEST_UNREACHABLE_TYPE) {
 			// Data contains the original IP header and the first 8 bytes of the original payload
-			if(msg.getContents().length < 20) {
+			if(msg.getContents().length < 28) {
 				var dump = Jns3Utils.odxc(msg.getContents());
 				sb.append(indent(dump)).append('\n');
 			} else {
@@ -164,7 +164,11 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 				}
 				if(innerContents.length > 0) {
 					var dump = Jns3Utils.odxc(innerContents);
-					sb.append(indent(indent(indent(dump)))).append('\n');
+					if(innerContents == contents) {
+						sb.append(indent(indent(dump))).append('\n');
+					} else {
+						sb.append(indent(indent(indent(dump)))).append('\n');
+					}
 				}				
 			}
 		} else if(msg.getContents().length > 0) {

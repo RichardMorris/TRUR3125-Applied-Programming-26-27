@@ -34,7 +34,7 @@ public class ICMPMessage implements ProtocolContainer {
 	public static final byte TTL_EXCEEDED_CODE = 0;
 
 	public static final byte PARAMETER_PROBLEM_TYPE = 12;
-	public static final byte BAD_CHECKSUM_CODE = 0;
+	public static final byte POINTER_CODE = 0;
 	public static final byte TOO_SHORT_CODE = 2;
 	
 	/**
@@ -64,7 +64,7 @@ public class ICMPMessage implements ProtocolContainer {
 		this.data = data;
 		this.checksum = 0;
 		this.checksum = calculateChecksum().getComplement().getValue();
-		this.pseudoHeader = new PseudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, ICMPProtocol.IMCP_PROTOCOL, (short) (data.length + 8), BAD_CHECKSUM_CODE);
+		this.pseudoHeader = new PseudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, ICMPProtocol.IMCP_PROTOCOL, (short) (data.length + 8), (byte) 0);
 	}
 
 	public ICMPMessage(byte type, byte code, short id, short seqNo) {
@@ -216,7 +216,7 @@ public class ICMPMessage implements ProtocolContainer {
 			}
 		case PARAMETER_PROBLEM_TYPE:
 			switch(code) {
-			case BAD_CHECKSUM_CODE: return "Bad Checksum";
+			case POINTER_CODE: return "Pointer indicates the error";
 			case TOO_SHORT_CODE: return "Too Short";
 			default: return "Unknown Code";
 			}
@@ -288,7 +288,7 @@ public class ICMPMessage implements ProtocolContainer {
 		
 		var res = new ICMPMessage(type, code, checksum, restLow, restHigh, icmpData, psudo);
 		if(!res.calculateChecksum().equals(OnesComplementNumber.MINUS_ZERO)) {
-			return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.BAD_CHECKSUM_CODE, 0, packet.getContents());
+			return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.POINTER_CODE, 0, packet.getContents());
 		}
 		return res;
 	}
@@ -306,7 +306,7 @@ public class ICMPMessage implements ProtocolContainer {
    	 * @param packet the original IP packet that caused the ICMP message to be generated
    	 * @return the generated ICMP message
 	 */
-	static ICMPMessage createMessage(byte type, byte code, IPPacket packet) {
+	static ICMPMessage createMessage(byte type, byte code, int rest, IPPacket packet) {
 		var data = packet.getBytes();
 		if (data.length < 28) {
 			byte[] errorData = new byte[28];
@@ -319,7 +319,7 @@ public class ICMPMessage implements ProtocolContainer {
 			System.arraycopy(data, 0, truncatedData, 0, maxDataLength);
 			data = truncatedData;
 		}
-		return new ICMPMessage(type, code, 0, data);
+		return new ICMPMessage(type, code, rest, data);
 	}
 
 	public PseudoHeader getPsudoHeader() {

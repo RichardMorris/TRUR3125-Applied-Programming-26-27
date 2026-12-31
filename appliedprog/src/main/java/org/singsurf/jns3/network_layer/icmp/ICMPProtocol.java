@@ -61,7 +61,11 @@ public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 	public List<PingController.PingReplyRecord> getWarnings() {
 		return pingController.getWarnings();
 	}
-	
+
+	public void addHandler(ICMPMessageHandler handler) {
+		icmpPacketReceiver.addHandler(handler);		
+	}
+
 	@Override
 	public <R> R accept(ProtocolVisitor<R> visitor, IPPacket frame) {
 		if(! ICMPMessage.isICMPMessage(frame)) return null;
@@ -70,24 +74,21 @@ public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 	}
 
 	public ICMPMessage createDestUnreachable(IPPacket packet, byte code) {
-		return ICMPMessage.createMessage(ICMPMessage.DEST_UNREACHABLE_TYPE, code, packet);
+		return ICMPMessage.createMessage(ICMPMessage.DEST_UNREACHABLE_TYPE, code, 0, packet);
 	}
 
 	public ICMPMessage createTTLExpired(IPPacket packet) {
-		return ICMPMessage.createMessage(ICMPMessage.TIME_EXCEEDED_TYPE, ICMPMessage.TTL_EXCEEDED_CODE, packet);
-	}
-
-	public ICMPMessage createBadChecksumError(IPPacket packet) {
-		return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.BAD_CHECKSUM_CODE, 0, packet.getContents());
+		return ICMPMessage.createMessage(ICMPMessage.TIME_EXCEEDED_TYPE, ICMPMessage.TTL_EXCEEDED_CODE, 0, packet);
 	}
 
 	public ICMPMessage createTooShortError(IPPacket packet) {
 		byte[] errorData = new byte[28];
 		System.arraycopy(packet.getBytes(), 0, errorData, 0, Math.min(packet.getBytes().length, 28));
-		return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.TOO_SHORT_CODE, 0, errorData);
+		return ICMPMessage.createMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.TOO_SHORT_CODE, 0, packet);
 	}
 
-	public void addHandler(ICMPMessageHandler handler) {
-		icmpPacketReceiver.addHandler(handler);		
+	public ICMPMessage createParamProblem(IPPacket packet, int octet) {
+		int rest = octet << 24;
+		return ICMPMessage.createMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.POINTER_CODE, rest, packet);
 	}
 }

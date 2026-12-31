@@ -34,7 +34,7 @@ public class Jns3Utils {
 			if(i % 16 == 0) {
 				sb.append(String.format("%04X: ", i));
 			}
-			sb.append(Jns3Utils.bytesToASCIIorHex(actualBytes[i]));
+			sb.append(Jns3Utils.byteToASCIIorHex(actualBytes[i]));
 			if(i % 16 == 15 || i == actualBytes.length - 1) {
 				sb.append('\n');
 			}
@@ -178,7 +178,7 @@ public class Jns3Utils {
 	 * @param b The byte to convert.
 	 * @return A three character string with either the ASCII character or hexadecimal value of the byte and trailing spaces.
 	 */
-	public static String bytesToASCIIorHex(byte b) {
+	public static String byteToASCIIorHex(byte b) {
 		if(b >= 32 && b <= 126) {
 			return String.format("%c  ", (char)b);
 		} else {
@@ -191,7 +191,7 @@ public class Jns3Utils {
 	 * @param b The byte to convert.
 	 * @return A string with either the ASCII character or a dot for non-printable characters.
 	 */
-	public static String bytesToASCIIorDot(byte b) {
+	public static String byteToASCIIorDot(byte b) {
 		if(b >= 32 && b <= 126) {
 			return String.format("%c", (char)b);
 		} else {
@@ -199,4 +199,16 @@ public class Jns3Utils {
 		}
 	}
 
+	public static String bytesToHex(byte bytes[]) {
+		StringBuilder sb = new StringBuilder();
+		boolean first = true;
+		for(byte b: bytes) {
+			if(!first) {
+				sb.append(" ");
+			}
+			sb.append(String.format("%02X", b));
+			first = false;
+		}
+		return sb.toString();
+	}
 }
