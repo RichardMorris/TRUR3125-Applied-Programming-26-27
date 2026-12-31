@@ -32,7 +32,6 @@ public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 		icmpPacketReceiver.addHandler(pingController);
 		pingRequestHandler = new PingRequestHandler(this);
 		icmpPacketReceiver.addHandler(pingRequestHandler);
-		icmpPacketReceiver.addHandler(new ICMPMessageLogger(this));
 	}
 
 	@Override
@@ -83,6 +82,12 @@ public class ICMPProtocol extends Protocol implements LowerAdapter<IPPacket> {
 	}
 
 	public ICMPMessage createTooShortError(IPPacket packet) {
-		return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.TOO_SHORT_CODE, 0, packet.getContents());
+		byte[] errorData = new byte[28];
+		System.arraycopy(packet.getBytes(), 0, errorData, 0, Math.min(packet.getBytes().length, 28));
+		return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.TOO_SHORT_CODE, 0, errorData);
+	}
+
+	public void addHandler(ICMPMessageHandler handler) {
+		icmpPacketReceiver.addHandler(handler);		
 	}
 }

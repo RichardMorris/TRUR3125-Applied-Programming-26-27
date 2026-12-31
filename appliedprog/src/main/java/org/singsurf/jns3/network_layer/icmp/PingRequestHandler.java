@@ -13,18 +13,12 @@ public class PingRequestHandler implements ICMPMessageHandler {
 	PacketSender sender;
 	ICMPProtocol icmpProtocol;
 	
-	public PingRequestHandler(ProtocolDevice device, PacketSender sender) {
-		this.device = device;
-		this.sender = sender;
-		this.icmpProtocol = device.getICMPProtocol();
-	}
-
-	public PingRequestHandler(ICMPProtocol prot) {
+	PingRequestHandler(ICMPProtocol prot) {
 		this.icmpProtocol = prot;
 		this.device = prot.getDevice();
 	}
 
-	public void setSender(PacketSender sender) {
+	void setSender(PacketSender sender) {
 		this.sender = sender;
 	}
 

@@ -121,8 +121,8 @@ public class PingController implements  ICMPMessageHandler {
 	}
 
 	private void handle2(ICMPMessage message, short id, short seqNum) {
-		var sourceAddress = message.psudoHeader.sourceIP();
-		var destinationAddress = message.psudoHeader.destIP();
+		var sourceAddress = message.pseudoHeader.sourceIP();
+		var destinationAddress = message.pseudoHeader.destIP();
 		if(!destinationAddress.equals(pc.getIPAddress())) {
 			icmpProtocol.logError("Received ping reply not for this host: " + message);
 			return;
@@ -150,8 +150,8 @@ public class PingController implements  ICMPMessageHandler {
 				// 64 bytes from 106.8.139.92: icmp_seq=3 ttl=47 time=294 ms
 				console.display(String.format(
 						"%d bytes from %s: icmp_seq=%d ttl=%d time=%d ticks",
-						message.psudoHeader.length(), sourceAddress,
-						message.getSequenceNumber(), message.psudoHeader.ttl(), rtt));
+						message.pseudoHeader.length(), sourceAddress,
+						message.getSequenceNumber(), message.pseudoHeader.ttl(), rtt));
 
 				completed.add(new PingReplyRecord(sourceAddress, message, rtt)); // Store the received ping reply
 		} else {
@@ -166,8 +166,8 @@ public class PingController implements  ICMPMessageHandler {
 	private void receiveTraceroute(ICMPMessage message, SentPing sentReq, long rtt) {
 		//   1   172.22.64.1  1.439ms  0.612ms  0.358ms
 		console.display(String.format("%4d\t%s\t%d ticks",
-			sentReq.ttl(), message.psudoHeader.sourceIP(), rtt));
-		if(message.psudoHeader.sourceIP().equals(sentReq.dest())) {
+			sentReq.ttl(), message.pseudoHeader.sourceIP(), rtt));
+		if(message.pseudoHeader.sourceIP().equals(sentReq.dest())) {
 			icmpProtocol.logInfo("Traceroute completed");
 			return;
 		}

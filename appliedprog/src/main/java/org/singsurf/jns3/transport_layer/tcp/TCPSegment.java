@@ -4,6 +4,7 @@ import org.singsurf.jns3.OnesComplementNumber;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
+import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
 
 public class TCPSegment implements ProtocolContainer {
@@ -45,7 +46,11 @@ public class TCPSegment implements ProtocolContainer {
 			IPAddress sourceIP, 
 			IPAddress destinationIP, 
 			byte protocol,
-			short length) { }
+			short length) {
+
+		public PseudoHeader() {
+			this(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, (byte) 0, (short) 0);
+		} }
 
 	/**
 	 * Constructs a TCP datagram with the specified parameters.
@@ -339,6 +344,21 @@ public class TCPSegment implements ProtocolContainer {
 		return new AddressQuartet(
 				psudoHeader.destinationIP, destPort,
 				psudoHeader.sourceIP, srcPort);
+	}
+
+	/**
+	 * Creates a TCPSegment from a byte array without checking the length.
+	 * If the byte array is shorter than 20 bytes, it will be padded with zeros.
+	 * @param data the byte array representing the TCP segment
+	 * @return a TCPSegment object
+	 */
+	public static TCPSegment unsafeFromBytes(byte[] data) {
+		if(data.length < 20) {
+			byte[] pseudoData = new byte[20];
+			System.arraycopy(data, 0, pseudoData, 0, data.length);
+			data = pseudoData;
+		}
+		return new TCPSegment(data, new PseudoHeader());
 	}
 
 }

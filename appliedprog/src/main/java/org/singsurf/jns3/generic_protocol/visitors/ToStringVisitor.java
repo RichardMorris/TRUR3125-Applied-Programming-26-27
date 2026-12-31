@@ -1,5 +1,6 @@
 package org.singsurf.jns3.generic_protocol.visitors;
 
+import org.singsurf.jns3.Jns3Utils;
 import org.singsurf.jns3.application_layer.dhcp.DHCPMessage;
 import org.singsurf.jns3.application_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.application_layer.dns.DNSMessage;
@@ -138,9 +139,34 @@ public class ToStringVisitor extends AbstractVisitor<String> {
 			|| msg.getType() == ICMPMessage.PARAMETER_PROBLEM_TYPE 
 			|| msg.getType() == ICMPMessage.DEST_UNREACHABLE_TYPE) {
 			// Data contains the original IP header and the first 8 bytes of the original payload
-			var ipHeader = msg.dataAsIPHeader();
-			var inner = visit(device.getIPProtocol(), ipHeader);
-			sb.append(indent(inner));
+			if(msg.getContents().length < 20) {
+				var dump = Jns3Utils.odxc(msg.getContents());
+				sb.append(indent(dump)).append('\n');
+			} else {
+				var ipHeader = msg.dataAsIPHeader();
+				var contents = ipHeader.getContents();
+				sb.append(INDENT_STR).append(ipHeader.toHeaderString()).append('\n');
+				byte[] innerContents;
+				if(ipHeader.getProtocol() == TCPProtocol.TCP_PROTOCOL) {
+					var tcpSegment = TCPSegment.unsafeFromBytes(contents);
+					sb.append(INDENT_STR).append(INDENT_STR).append(tcpSegment.toHeaderString()).append('\n');
+					innerContents = tcpSegment.getContents();
+				} else if(ipHeader.getProtocol() == UDPProtocol.UDP_PROTOCOL) {
+					var udpDatagram = UDPDatagram.unsafeFromBytes(contents, null); 
+					sb.append(INDENT_STR).append(INDENT_STR).append(udpDatagram.toHeaderString()).append('\n');
+					innerContents = udpDatagram.getContents();
+				} else if(ipHeader.getProtocol() == ICMPProtocol.IMCP_PROTOCOL) {
+					var icmpMsg = ICMPMessage.unsafeFromBytes(contents);
+					sb.append(INDENT_STR).append(INDENT_STR).append(icmpMsg.toHeaderString()).append('\n');
+					innerContents = icmpMsg.getContents();
+				} else {
+					innerContents = contents;
+				}
+				if(innerContents.length > 0) {
+					var dump = Jns3Utils.odxc(innerContents);
+					sb.append(indent(indent(indent(dump)))).append('\n');
+				}				
+			}
 		} else if(msg.getContents().length > 0) {
 			sb.append(INDENT_STR).append(new String(msg.getContents())).append('\n');
 		}

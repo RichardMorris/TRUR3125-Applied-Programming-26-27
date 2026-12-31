@@ -16,12 +16,12 @@ public class ICMPPacketReceiver implements PacketHandler {
 	
 	ProtocolDelegator<ICMPMessage> delegator;
 	
-	public ICMPPacketReceiver(Protocol prot) {
+	ICMPPacketReceiver(Protocol prot) {
 		this.protocol = prot;
 		delegator = new ProtocolDelegator<>(prot);
 	}
 	
-	public void addHandler(ICMPMessageHandler handler) {
+	void addHandler(ICMPMessageHandler handler) {
 		delegator.addHandler(handler);			
 	}
 
@@ -36,7 +36,7 @@ public class ICMPPacketReceiver implements PacketHandler {
 		return HandlerStatus.COMPLETED;
 	}
 	
-	public List<ProtocolHandler<ICMPMessage>> getHandlers() {
+	List<ProtocolHandler<ICMPMessage>> getHandlers() {
 		return delegator.getHandlers();
 	}
 }

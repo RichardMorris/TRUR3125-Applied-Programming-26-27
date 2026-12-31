@@ -256,6 +256,11 @@ public class UDPDatagram implements ProtocolContainer {
 	 * @since Week 18
 	 */
 	public static UDPDatagram unsafeFromBytes(byte[] datagram, PseudoHeader psudo) {
+		if(datagram.length < 8) {
+			byte [] errorData = new byte[8];
+			System.arraycopy(datagram, 0, errorData, 0, datagram.length);
+			datagram = errorData;
+		}
 		short sourcePort = (short) ((datagram[0] << 8) | (datagram[1] & 0xFF));
 		short destinationPort = (short) ((datagram[2] << 8) | (datagram[3] & 0xFF));
 		short origLen = (short) ((datagram[4] << 8) | (datagram[5] & 0xFF));

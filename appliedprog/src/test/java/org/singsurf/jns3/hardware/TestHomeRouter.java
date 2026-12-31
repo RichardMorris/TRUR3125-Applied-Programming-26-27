@@ -20,10 +20,11 @@ import org.singsurf.jns3.application_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.connections.CountingConnection;
 import org.singsurf.jns3.connections.FILOBufferedConnection;
 import org.singsurf.jns3.connections.SimpleConnection;
-import org.singsurf.jns3.network_layer.TerminalPacketLogger;
 import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
+import org.singsurf.jns3.network_layer.TerminalPacketLogger;
+import org.singsurf.jns3.network_layer.icmp.ICMPMessageLogger;
 import org.singsurf.jns3.network_layer.icmp.ICMPProtocol;
 import org.singsurf.jns3.transport_layer.tcp.TCPProtocol;
 
@@ -168,6 +169,7 @@ class TestHomeRouter {
 		pc2.getArpProtocol().sendGARPRequest();
 		deviceFactory.setLogLevel(IPProtocol.class, LogLevel.INFO);
 		deviceFactory.setLogLevel(ICMPProtocol.class, LogLevel.RECEIVED);
+		pc1.getICMPProtocol().addHandler(new ICMPMessageLogger(pc1.getICMPProtocol()));
 
 		Jns3Logger.clearLog();
 		byte[] payload = "Hello from PC1".getBytes();

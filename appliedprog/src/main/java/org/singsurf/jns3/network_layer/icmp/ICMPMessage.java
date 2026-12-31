@@ -42,15 +42,19 @@ public class ICMPMessage implements ProtocolContainer {
 	 * It includes the source and destination IP addresses, protocol type, 
 	 * length of the ICMP message, and time-to-live (TTL) value.
 	 */
-	public record PsudoHeader(IPAddress sourceIP, IPAddress destIP, 
-			byte protocol, short length, byte ttl) { }
+	public record PseudoHeader(IPAddress sourceIP, IPAddress destIP, 
+			byte protocol, short length, byte ttl) {
+
+		public PseudoHeader() {
+			this(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, (byte) 0, (short) 0, (byte) 0);
+		} }
 
 	byte type;
 	byte code;
 	short checksum;
 	int restOfHeader; // 4 bytes, can be used for different purposes depending on the type and code
 	byte[] data; // variable length data
-	PsudoHeader psudoHeader;
+	PseudoHeader pseudoHeader;
 	
 	public ICMPMessage(byte type, byte code, int restOfHeader, byte[] data) {
 		this.type = type;
@@ -60,20 +64,20 @@ public class ICMPMessage implements ProtocolContainer {
 		this.data = data;
 		this.checksum = 0;
 		this.checksum = calculateChecksum().getComplement().getValue();
-		this.psudoHeader = new PsudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, ICMPProtocol.IMCP_PROTOCOL, (short) (data.length + 8), BAD_CHECKSUM_CODE);
+		this.pseudoHeader = new PseudoHeader(IPProtocol.ANY_ADDRESS, IPProtocol.ANY_ADDRESS, ICMPProtocol.IMCP_PROTOCOL, (short) (data.length + 8), BAD_CHECKSUM_CODE);
 	}
 
 	public ICMPMessage(byte type, byte code, short id, short seqNo) {
 		this(type, code, ((id & 0xFFFF) << 16) | (seqNo & 0xFFFF), new byte[0]);
 	}
 
-	private ICMPMessage(byte type, byte code, short checksum, short id, short seqNo, byte[] data, PsudoHeader psudo) {
+	private ICMPMessage(byte type, byte code, short checksum, short id, short seqNo, byte[] data, PseudoHeader psudo) {
 		this.type = type;
 		this.code = code;
 		this.checksum = checksum;
 		this.restOfHeader = ((id & 0xFFFF) << 16) | (seqNo & 0xFFFF);
 		this.data = data;
-		this.psudoHeader = psudo;
+		this.pseudoHeader = psudo;
 	}
 
 	public ICMPMessage(byte type, byte code, int rest) {
@@ -180,10 +184,53 @@ public class ICMPMessage implements ProtocolContainer {
 //			dataStr = dataAsIPHeader().toHeaderString();
 		}
 
-		return String.format("ICMP[%d, %d, 0x%08X, %s]", 
-				type & 0xFF, code & 0xFF, restOfHeader, dataStr);
+		return String.format("ICMP[%d, %d, 0x%04X, 0x%08X, %s]", 
+				type & 0xFF, code & 0xFF, checksum, restOfHeader, dataStr);
 	}
 
+	public String typeDescription() {
+		switch(type) {
+		case PING_REPLY_TYPE: return "Ping Reply";
+		case DEST_UNREACHABLE_TYPE: return "Destination Unreachable";
+		case PING_REQUEST_TYPE: return "Ping Request";
+		case TIME_EXCEEDED_TYPE: return "Time Exceeded";
+		case PARAMETER_PROBLEM_TYPE: return "Parameter Problem";
+		default: return "Unknown Type";
+		}
+	}
+	
+	public String codeDescription() {
+		switch(type) {
+		case PING_REPLY_TYPE: return "Echo Reply";
+		case DEST_UNREACHABLE_TYPE: 
+			switch(code) {
+			case HOST_UNREACHABLE_CODE: return "Host Unreachable";
+			case PORT_UNREACHABLE_CODE: return "Port Unreachable";
+			default: return "Unknown Code";
+			}
+		case PING_REQUEST_TYPE: return "Echo Request";
+		case TIME_EXCEEDED_TYPE:
+			switch(code) {
+			case TTL_EXCEEDED_CODE: return "TTL Exceeded";
+			default: return "Unknown Code";
+			}
+		case PARAMETER_PROBLEM_TYPE:
+			switch(code) {
+			case BAD_CHECKSUM_CODE: return "Bad Checksum";
+			case TOO_SHORT_CODE: return "Too Short";
+			default: return "Unknown Code";
+			}
+		default: return "Unknown Code";
+		}
+	}
+	
+	@Override
+	public String toHeaderString() {
+		return String.format("ICMP[type=%d (%s), code=%d (%s), checksum=0x%04X, rest=0x%08X, len=%d]", 
+				type & 0xFF, typeDescription(),
+				code & 0xFF, codeDescription(),
+				checksum, restOfHeader, data.length);
+	}
 
 	public boolean isPingRequest() {
 		return type == PING_REQUEST_TYPE;
@@ -223,8 +270,9 @@ public class ICMPMessage implements ProtocolContainer {
 		}
 		var data = packet.getContents();
 		if(data.length < 8) {
-//			return ICMPProtocol.createTooShortError(packet);
-			return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.TOO_SHORT_CODE, 0, packet.getContents());
+			byte[] errorData = new byte[28];
+			System.arraycopy(packet.getBytes(), 0, errorData, 0, Math.min(packet.getBytes().length, 28));
+			return new ICMPMessage(ICMPMessage.PARAMETER_PROBLEM_TYPE, ICMPMessage.TOO_SHORT_CODE, 0, errorData);
 		}
 		byte type = data[0];
 		byte code = data[1];
@@ -233,7 +281,7 @@ public class ICMPMessage implements ProtocolContainer {
 		short restHigh = (short) ((data[6] & 0xFF)  << 8 | ((data[7] & 0xFF)));
 		byte[] icmpData = new byte[data.length - 8];
 		System.arraycopy(data, 8, icmpData, 0, icmpData.length);
-		var psudo = new PsudoHeader(
+		var psudo = new PseudoHeader(
 				packet.getSourceAddress(), 
 				packet.getDestinationAddress(), ICMPProtocol.IMCP_PROTOCOL, 
 				(short) packet.getTotalLength(), packet.getTimeToLive());
@@ -246,27 +294,55 @@ public class ICMPMessage implements ProtocolContainer {
 	}
 
 
+	/**
+	 * Create an ICMP message of the specified type and code, containing as much of the original IP packet as possible without exceeding 576 bytes in total length.
+	 * 
+	 * See: <a href="https://www.rfc-editor.org/info/rfc1812/#section-4.3.2.3">rfc 1812</a>
+	 * "Therefore, the ICMP
+   	 * datagram SHOULD contain as much of the original datagram as possible
+   	 * without the length of the ICMP datagram exceeding 576 bytes."
+   	 * @param type the ICMP message type
+   	 * @param code the ICMP message code
+   	 * @param packet the original IP packet that caused the ICMP message to be generated
+   	 * @return the generated ICMP message
+	 */
 	static ICMPMessage createMessage(byte type, byte code, IPPacket packet) {
-		var data = packet.getContents();
-		if (data.length < 8) {
-			throw new IllegalArgumentException("Packet data too short for ICMP message");
+		var data = packet.getBytes();
+		if (data.length < 28) {
+			byte[] errorData = new byte[28];
+			System.arraycopy(data, 0, errorData, 0, data.length);
+			data = errorData;
 		}
-		var hlen = packet.getTotalLength() - packet.getContents().length;
-		var bytes = packet.getBytes();
-		byte[] newData = new byte[hlen + 8];
-		System.arraycopy(bytes, 0, newData, 0, hlen + 8);
-		return new ICMPMessage(
-				type, code, 0, 
-				newData);
+		int maxDataLength = 576 - 8; // 576 bytes total, minus 8 bytes for the ICMP header
+		if(data.length > maxDataLength) {
+			byte[] truncatedData = new byte[maxDataLength];
+			System.arraycopy(data, 0, truncatedData, 0, maxDataLength);
+			data = truncatedData;
+		}
+		return new ICMPMessage(type, code, 0, data);
 	}
 
-	public PsudoHeader getPsudoHeader() {
-		return psudoHeader;
+	public PseudoHeader getPsudoHeader() {
+		return pseudoHeader;
 	}
 
-	@Override
-	public String toHeaderString() {
-		return toString();
+
+	public static ICMPMessage unsafeFromBytes(byte[] contents) {
+		byte[] data = contents;
+		if(contents.length < 8) {
+			byte[] errorData = new byte[8];
+			System.arraycopy(contents, 0, errorData, 0, contents.length);
+			data = errorData;
+		}
+		byte type = data[0];
+		byte code = data[1];
+		short checksum = (short) ((data[2] & 0xFF) << 8 | ((data[3] & 0xFF)) );
+		short restLow = (short) ((data[4] & 0xFF) << 8 | ((data[5] & 0xFF)));
+		short restHigh = (short) ((data[6] & 0xFF)  << 8 | ((data[7] & 0xFF)));
+		byte[] icmpData = new byte[data.length - 8];
+		System.arraycopy(data, 8, icmpData, 0, icmpData.length);
+		var res = new ICMPMessage(type, code, checksum, restLow, restHigh, icmpData, new PseudoHeader());
+		return res;
 	}
 
 }
