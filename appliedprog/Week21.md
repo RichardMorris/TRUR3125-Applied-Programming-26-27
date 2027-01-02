@@ -135,3 +135,6 @@ and `PolledSocket` is no longer generic.
 29. ICMP error messages use the maximum amount of data.
 30. ICMP to-short and param problems factories.
 31. better handling of ICMP in `ToStringVisitor`
+32. Drop setters for `TCPSegment` flags.
+33. UDP Datagram now has all fields final. Replace `toIPPacket()` with `UDPDatagram cloneWithNewIPs(srcIP, destIP)` and packet constructor, so checksum is not altered.
+34. Each `TransmissionControlBlock` has it's own window size.

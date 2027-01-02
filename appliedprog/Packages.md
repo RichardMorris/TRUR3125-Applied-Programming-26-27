@@ -247,6 +247,45 @@ or poll the socket on every clock tick.
 
 ![org.singsurf.jns3.transport_layer class diagram](diagrams/week21_transport.png)
 
+### UDP
+
+Models the User Datagram Protocol. Applications use a `UDPSocket` to send and receive messages.
+
+* `UDPProtocol` protocol for this package, a `LowerAdapter<IPPacket>`, and `UpperSocketPort<UDPSocket,UDPDatagram>`.
+* `UDPDatagram` container with two port numbers, used for transmission across the network.
+  * `PseudoHeader` hold the IP address from the enclosing packet. Not sent in transmission.
+* `UDPController` performs most of the logic for this class. Redirects inbound traffic to a socket based on port number/ip addresses.
+* `UDPSocketFactory` provided to applications, allowing them to create sockets.
+* `UDPSocket` applications and send and receive `SocketMessage` through the socket.
+
+![org.singsurf.jns3.transport_layer.udp class diagram](diagrams/week21_udp.png)
+
+### TCP
+
+Models the Transmission Control Protocol, that ensures
+reliable transmission.
+
+* `TCPProtocol` protocol for this package, a `LowerAdapter<IPPacket>`, and `UpperSocketPort<UDPSocket,UDPDatagram>`.
+* `TCPSegment` contain for sending data across the network. Has two port numbers and field for managing transmission.
+  * `PseudoHeader` contains the IP addresses from enclusing packet.
+* `TCPPacketHandler` handles incoming packets extracts the `TCPSegment`, and passes it the `SegmentReceiver`
+* `SegmentReceiver` processes the segment and send it to the 
+appropriate method in a `TransmissionControlBlock`
+* `TransmissionControlBlock` manages the handshaking for TCP.
+  * `State` state of handshaking sequence
+  * `WaitingMessage` holds details for a message awaiting transmission
+  * `SentMessage` details of last sent message, used for retransmission
+* `TCPSocket` Used by applications to sends and received messages from the `TransmissionControlBlock`
+  * `State` state of the socket.
+* `TCPSocketFactory` creates `TCPSocket`
+
+![org.singsurf.jns3.transport_layer.tcp class diagram](diagrams/week21_tcp.png)
+
+## Applications
+
+Applications use either the UDP or TCP protocols to send and receive messages through sockets.
+
+
 
 ## Visitors: org.singsurf.jns3.generic_protocol.visitors
 
