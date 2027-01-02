@@ -14,8 +14,8 @@ import org.singsurf.jns3.transport_layer.SocketMessage;
  * and bound to a port and IP address.
  */
 public class TCPSocket extends PolledSocket {
-	public TCPProtocol tcpProtocol;
-	protected State state = State.CLOSED;
+	TCPProtocol tcpProtocol;
+	State state = State.CLOSED;
 
 	enum State {CLOSED, OPEN, HANGUP}
 

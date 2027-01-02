@@ -60,7 +60,7 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 		tcb.receiveFinAck(datagram);
 	}
 
-	private void receiveFin(TCPSegment datagram, PortAddr portAddr) {
+	void receiveFin(TCPSegment datagram, PortAddr portAddr) {
 		var tcb = tcpProtocol.channels.get(portAddr);
 		if(tcb == null) {
 			tcpProtocol.logError("No transmission control block found for SYN-ACK from " + portAddr);
@@ -69,19 +69,20 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 		tcb.receiveFin(datagram);
 	}
 
-	private void receiveSyn(TCPSegment datagram, PortAddr portAddr) {		
+	void receiveSyn(TCPSegment datagram, PortAddr portAddr) {		
 		var ent = tcpProtocol.channels.get(portAddr);
 		if(ent != null) {
 			tcpProtocol.logError("Dupe SYN received for " + portAddr);
 			return;
 		}
 
-		var tcb = new TransmissionControlBlock(tcpProtocol, datagram.getFlippedAddressQuartet());
+		var tcb = new TransmissionControlBlock(tcpProtocol, 
+				datagram.getAddressQuartet().fliped());
 		tcpProtocol.channels.put(portAddr, tcb);
 		tcb.receiveSyn(datagram);
 	}
 
-	private void receiveAck(TCPSegment datagram, PortAddr portAddr) {
+	void receiveAck(TCPSegment datagram, PortAddr portAddr) {
 		var sv = tcpProtocol.channels.get(portAddr);
 		if(sv == null) {
 			tcpProtocol.logError("No transmission control block found for SYN-ACK from " + portAddr);
@@ -99,7 +100,7 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 		sv.receivePsh(datagram);
 	}
 
-	private void receiveSynAck(TCPSegment segment, PortAddr portAddr) {
+	void receiveSynAck(TCPSegment segment, PortAddr portAddr) {
 		var cv = tcpProtocol.channels.get(portAddr);
 		if(cv == null) {
 			tcpProtocol.logError("No transmission control block found for SYN-ACK from " + portAddr);

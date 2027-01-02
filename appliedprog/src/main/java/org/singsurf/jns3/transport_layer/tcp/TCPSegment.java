@@ -17,19 +17,19 @@ public class TCPSegment implements ProtocolContainer {
 	public static final byte FLAG_ECE = 0x40;
 	public static final byte FLAG_CWR = (byte) 0x80;
 	
-	short srcPort;
-	short destPort;
-	int sequenceNumber;
-	int acknowledgementNumber;
-	byte dataOffset = 0x50; // 4 bits data offset, 4 bits reserved
-	byte flags; // 8 bits flags
-	short windowSize;
-	short checksum;
-	short urgentPointer;
+	final short srcPort;
+	final short destPort;
+	final int sequenceNumber;
+	final int acknowledgementNumber;
+	final byte dataOffset = 0x50; // 4 bits data offset, 4 bits reserved
+	final byte flags; // 8 bits flags
+	final short windowSize;
+	final short checksum;
+	final short urgentPointer;
 	
-	byte[] contents;
+	final byte[] contents;
 
-	PseudoHeader psudoHeader;
+	final PseudoHeader psudoHeader;
 	
 	/**
 	 * A pseudo header contained additional information from the enclosing packet.
@@ -75,10 +75,10 @@ public class TCPSegment implements ProtocolContainer {
 		// 4 bits data offset, 4 bits reserved
 		this.flags = flags;
 		this.windowSize = window;
-		this.checksum = 0;
 		this.contents = content;
 		this.psudoHeader = psudo;
-		this.checksum = calculateHeaderChecksum().getComplement().getValue();
+		this.checksum = calculateHeaderChecksum((short) 0).getComplement().getValue();
+		this.urgentPointer = 0;
 	}
 
 	
@@ -96,6 +96,7 @@ public class TCPSegment implements ProtocolContainer {
 		this.contents = new byte[bytes.length - 20];
 		System.arraycopy(bytes, 20, this.contents, 0, this.contents.length);
 		this.psudoHeader = psudoHeader;
+		this.urgentPointer = 0;
 	}
 	
 
@@ -134,10 +135,10 @@ public class TCPSegment implements ProtocolContainer {
 
 	@Override
 	public boolean isValid() {
-		return calculateHeaderChecksum().equals(OnesComplementNumber.MINUS_ZERO);
+		return calculateHeaderChecksum(checksum).equals(OnesComplementNumber.MINUS_ZERO);
 	}
 	
-	public OnesComplementNumber calculateHeaderChecksum() {
+	public OnesComplementNumber calculateHeaderChecksum(short check) {
         var sum = new OnesComplementNumber((byte) 0, psudoHeader.protocol);
 
         sum = sum.add(psudoHeader.sourceIP.getHighWord());
@@ -154,7 +155,7 @@ public class TCPSegment implements ProtocolContainer {
         sum = sum.add(acknowledgementNumber & 0xFFFF);
         sum = sum.add(dataOffset << 8 | flags);
         sum = sum.add(windowSize);
-        sum = sum.add(checksum);
+        sum = sum.add(check);
         sum = sum.add(urgentPointer);
         sum.add(contents);
 
@@ -221,51 +222,6 @@ public class TCPSegment implements ProtocolContainer {
 		return this.psudoHeader;
 	}
 
-	public void setSYN(boolean b) {
-		if(b) {
-			flags |= FLAG_SYN;
-		} else {
-			flags &= ~FLAG_SYN;
-		}
-		recalculateHeaderChecksum();
-	}
-
-	public void setACK(boolean b) {
-		if(b) {
-			flags |= FLAG_ACK;
-		} else {
-			flags &= ~FLAG_ACK;
-		}
-		recalculateHeaderChecksum();
-	}
-
-	public void setFIN(boolean b) {
-		if(b) {
-			flags |= FLAG_FIN;
-		} else {
-			flags &= ~FLAG_FIN;
-		}
-		recalculateHeaderChecksum();
-	}
-	
-	public void setRST(boolean b) {
-		if(b) {
-			flags |= FLAG_RST;
-		} else {
-			flags &= ~FLAG_RST;
-		}
-		recalculateHeaderChecksum();
-	}
-	
-	public void setPSH(boolean b) {
-		if(b) {
-			flags |= FLAG_PSH;
-		} else {
-			flags &= ~FLAG_PSH;
-		}
-		recalculateHeaderChecksum();
-	}
-
 	public byte getFlags() {
 		return flags;
 	}
@@ -320,11 +276,6 @@ public class TCPSegment implements ProtocolContainer {
 	}
 
 
-	private void recalculateHeaderChecksum() {
-		checksum = 0;
-		checksum = calculateHeaderChecksum().getComplement().getValue();
-	}
-
 	public IPPacket toPacket() {
 		var packet  = new IPPacket(TCPProtocol.TCP_PROTOCOL, 64, 
 				psudoHeader.sourceIP, psudoHeader.destinationIP, 
@@ -340,10 +291,10 @@ public class TCPSegment implements ProtocolContainer {
 		return new TCPSegment(bytes, psudo);
 	}
 
-	public AddressQuartet getFlippedAddressQuartet() {
+	public AddressQuartet getAddressQuartet() {
 		return new AddressQuartet(
-				psudoHeader.destinationIP, destPort,
-				psudoHeader.sourceIP, srcPort);
+				psudoHeader.sourceIP, srcPort,
+				psudoHeader.destinationIP, destPort);
 	}
 
 	/**

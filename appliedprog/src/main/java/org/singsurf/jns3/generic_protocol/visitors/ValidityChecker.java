@@ -1,7 +1,5 @@
 package org.singsurf.jns3.generic_protocol.visitors;
 
-import java.util.Arrays;
-
 import org.singsurf.jns3.application_layer.dhcp.DHCPMessage;
 import org.singsurf.jns3.application_layer.dhcp.DHCPProtocol;
 import org.singsurf.jns3.application_layer.dns.DNSMessage;
@@ -132,11 +130,6 @@ public class ValidityChecker extends AbstractVisitor<Boolean> {
 
 	@Override
 	public Boolean visit(TCPProtocol protocol, TCPSegment segment) {
-		System.out.println(Arrays.toString(segment.getBytes()));
-		System.out.println(segment.toString());
-		System.out.println(segment.getPseudoHeader());
-		System.out.println(segment.calculateHeaderChecksum());
-
 		if(!segment.isValid()) {
 			return false;
 		}
