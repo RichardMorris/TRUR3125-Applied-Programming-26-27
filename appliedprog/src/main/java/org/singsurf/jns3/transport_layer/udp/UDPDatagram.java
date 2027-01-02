@@ -27,11 +27,11 @@ import org.singsurf.jns3.transport_layer.PortAddr;
  * and <a href="https://www.rfc-editor.org/info/rfc768/">RFC 768</a>.
  **/
 public class UDPDatagram implements ProtocolContainer {
-	short sourcePort;
-	short destinationPort;
-	short length;
+	final short sourcePort;
+	final short destinationPort;
+	final short length;
 	short checksum;
-	byte[] contents;
+	final byte[] contents;
 	PseudoHeader psudoHeader;
 	
 	/**
@@ -80,10 +80,9 @@ public class UDPDatagram implements ProtocolContainer {
 		this.sourcePort = srcPort;
 		this.destinationPort = destPort;
 		this.length = (short) (contents.length+ 8); // 8 bytes for the UDP header
-		this.checksum = 0;
 		this.contents = contents;
 		this.psudoHeader = psudoHeader;
-		this.checksum = calculateHeaderChecksum().getComplement().getValue();
+		this.checksum = calculateHeaderChecksum((short) 0).getComplement().getValue();
 	}
 
 	/**
@@ -95,7 +94,7 @@ public class UDPDatagram implements ProtocolContainer {
 	 * @param contents payload
 	 * @param psudoHeader used for calculating the checksum, not transmitted
 	 */
-	public UDPDatagram(short srcPort, short destPort, 
+	UDPDatagram(short srcPort, short destPort, 
 			short check, short origLen, 
 			byte[] contents, PseudoHeader psudoHeader) {
 		this.sourcePort = srcPort;
@@ -127,7 +126,7 @@ public class UDPDatagram implements ProtocolContainer {
 	
 
 
-	public OnesComplementNumber calculateHeaderChecksum() {
+	public OnesComplementNumber calculateHeaderChecksum(short check) {
         var sum = new OnesComplementNumber((byte) 0, psudoHeader.protocol);
 
         sum = sum.add(psudoHeader.sourceIP.getHighWord());
@@ -139,7 +138,7 @@ public class UDPDatagram implements ProtocolContainer {
         sum = sum.add(sourcePort);
         sum = sum.add(destinationPort);
         sum = sum.add(length); 
-        sum = sum.add(checksum);
+        sum = sum.add(check);
         sum.add(contents);
 
         return sum;
@@ -147,7 +146,7 @@ public class UDPDatagram implements ProtocolContainer {
 
 	@Override
 	public boolean isValid() {
-		return calculateHeaderChecksum().equals(OnesComplementNumber.MINUS_ZERO);
+		return calculateHeaderChecksum(checksum).equals(OnesComplementNumber.MINUS_ZERO);
 	}
 
 
@@ -164,15 +163,6 @@ public class UDPDatagram implements ProtocolContainer {
 		+ ", destPort=" + Short.toUnsignedInt(destinationPort)
 		+ ", len=" + length
 		+ ", check=" + String.format("0x%04X", checksum) + "]";
-	}
-
-	public String toExtenedHeaderString() {
-		return "UDPDatagram[srcPort=" + Short.toUnsignedInt(sourcePort)
-		+ ", destPort=" + Short.toUnsignedInt(destinationPort)
-		+ ", len=" + length
-		+ ", check=" + String.format("0x%04X", checksum)
-		+ ", psudoHeader=" + psudoHeader.toString() +
-		"]";
 	}
 
 	// Getters
@@ -206,6 +196,9 @@ public class UDPDatagram implements ProtocolContainer {
 		return this.psudoHeader;
 	}
 
+	private UDPDatagram cloneWithChecksum(short checksum) {
+		return new UDPDatagram(sourcePort, destinationPort, checksum, length, contents, psudoHeader);
+	}
 	/**
 	 * Converts this UDP datagram into an IP packet with the given source and destination IP addresses and TTL.
 	 * The psudo header is updated with the provided source and destination IP addresses
@@ -218,11 +211,17 @@ public class UDPDatagram implements ProtocolContainer {
 	 */
 	public IPPacket toIPPacket(IPAddress srcIP, IPAddress destIP, int ttl) {
 		this.psudoHeader = new PseudoHeader(srcIP, destIP, UDPProtocol.UDP_PROTOCOL, length);
-		this.checksum = 0;
-		this.checksum = calculateHeaderChecksum().getComplement().getValue();
+//		this.checksum = 0;
+		this.checksum = calculateHeaderChecksum((short) 0).getComplement().getValue();
 		return new IPPacket(UDPProtocol.UDP_PROTOCOL, ttl, srcIP, destIP, this.getBytes());
 	}
 	
+	public IPPacket toIPPacket2(IPAddress srcIP, IPAddress destIP, int ttl) {
+//		this.psudoHeader = new PseudoHeader(srcIP, destIP, UDPProtocol.UDP_PROTOCOL, length);
+//		var checksum = calculateHeaderChecksum((short) 0).getComplement().getValue();
+//		var datagramWithChecksum = cloneWithChecksum(checksum);
+		return new IPPacket(UDPProtocol.UDP_PROTOCOL, ttl, srcIP, destIP, getBytes());
+	}
 
 	/**
 	 * Creates a UDPDatagram from the given byte array and pseudo header.

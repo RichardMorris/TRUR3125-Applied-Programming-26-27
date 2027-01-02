@@ -15,7 +15,6 @@ import org.singsurf.jns3.generic_protocol.visitors.ProtocolVisitor;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.PacketSender;
-import org.singsurf.jns3.transport_layer.ProtocolSocket;
 import org.singsurf.jns3.transport_layer.udp.UDPDatagram.PseudoHeader;
 
 /**
@@ -72,6 +71,11 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		return childProtocols;
 	}
 
+	/**
+	 * Returns a new private port number that can be used by applications
+	 * for creating new sockets. Private ports are in the range 49152-65535.
+	 * @return a new private port number, or -1 if no ports are available.
+	 */
 	public short getNewPrivatePort() {
 		for(short port = (short) 49152; port <= 65535; port++) {
 			if(!usedPrivatePorts.contains(port)) {
@@ -81,14 +85,6 @@ public class UDPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		}
 		logError("No available private ports for device " + name);
 		return -1;
-	}
-
-	public void connect(ProtocolSocket socket) {
-		udpController.connect(socket);
-	}
-
-	public void bind(ProtocolSocket socket) {
-		udpController.bind(socket);
 	}
 
 	public Map<Short, Set<UDPSocket>> getBindings() {

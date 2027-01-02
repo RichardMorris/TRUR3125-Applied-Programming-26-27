@@ -24,7 +24,7 @@ public class UDPSocket extends PolledSocket {
 		this.udpController = ((UDPProtocol)protocol).udpController;
 	}
 
-	public UDPSocket(UDPProtocol protocol, 
+	UDPSocket(UDPProtocol protocol, 
 			ProtocolReceiver<SocketMessage> receiver) {
 		super(protocol, receiver);
 		this.protocol = protocol;
@@ -56,7 +56,7 @@ public class UDPSocket extends PolledSocket {
 	public void bind(IPAddress localIP, short localPort) {
 		this.localPort = localPort;
 		localAddress = localIP;
-		protocol.bind(this);
+		udpController.bind(this);
 		protocol.logInfo("Socket bound " + this);
 	}
 
@@ -76,7 +76,7 @@ public class UDPSocket extends PolledSocket {
 		localAddress = localAddress == null ? protocol.getDevice().getIPAddress() : localAddress;
 		this.remotePort = remotePort;
 		this.remoteAddress = remoteAddress;
-		protocol.connect(this);
+		udpController.connect(this);
 		protocol.logInfo("Socket connected " + this);
 	}
 

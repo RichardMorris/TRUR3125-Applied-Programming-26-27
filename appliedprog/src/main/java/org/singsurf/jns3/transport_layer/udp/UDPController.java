@@ -48,7 +48,7 @@ public class UDPController implements PacketHandler {
 		var socket = lookup(quartet.fliped());
 		if(socket == null) {
 			if(packet.getDestinationAddress().equals(IPProtocol.LIMITED_MULTICAST_ADDRESS)) {
-				protocol.logInfo("Dopped: "+datagram.toExtenedHeaderString());
+				protocol.logInfo("Dopped: "+datagram.toHeaderString());
 				return;
 			}
 			var errorMsg = device.getICMPProtocol().createDestUnreachable(
@@ -110,7 +110,7 @@ public class UDPController implements PacketHandler {
 //				device.getIPAddress(), remIP, 64);
 		IPPacket packet = datagram.toIPPacket(
 				locIP, remIP, 64);
-		var check = datagram.calculateHeaderChecksum();
+		var check = datagram.calculateHeaderChecksum(datagram.checksum);
 		if(!check.equals(OnesComplementNumber.MINUS_ZERO)) {
 			protocol.logError("Sending UDP datagram with invalid checksum from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
 			return;
@@ -122,13 +122,45 @@ public class UDPController implements PacketHandler {
 		packetSender.send(packet);		  
 	}
 
-	public void bind(ProtocolSocket socket) {
+	void sendDatagram2(SocketMessage msg, UDPSocket socket) {
+		var quartet = socket.getAddressQuartet();
+
+		var locIP = quartet.localIP().equals(IPProtocol.ANY_ADDRESS) 
+				? device.getIPAddress() 
+				: msg.getSrcIP();
+		var remIP = quartet.remoteIP() != null 
+				? quartet.remoteIP() 
+				: msg.getDestIP();
+		
+		var pseudo = new UDPDatagram.PseudoHeader(locIP, remIP, 
+				UDPProtocol.UDP_PROTOCOL , (short) (msg.getContents().length+ 8));
+		UDPDatagram datagram = new UDPDatagram(msg.getSrcPort(), msg.getDestPort(), 
+				msg.getContents(), pseudo);
+		
+//		var remIP = quartet.remoteIP() != null ? quartet.remoteIP() : pseudo.destinationIP();
+//		var locIP = quartet.localIP().equals(IPProtocol.ANY_ADDRESS) ? device.getIPAddress() : quartet.localIP();
+		IPPacket packet = datagram.toIPPacket(
+				locIP, remIP, 64);
+//		var check = datagram.calculateHeaderChecksum(datagram.checksum);
+//		if(!check.equals(OnesComplementNumber.MINUS_ZERO)) {
+		if(!datagram.isValid()) {
+			protocol.logError("Sending UDP datagram with invalid checksum from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
+			return;
+		}
+		ValidityChecker vc = new ValidityChecker(device);
+		if(!vc.check(packet)) {
+			protocol.logError("VC failed");
+		}
+		packetSender.send(packet);		  
+	}
+
+	void bind(ProtocolSocket socket) {
 		var table = bindings.computeIfAbsent(socket.getLocalPort(), 
 				k -> new HashSet<>());
 		table.add((UDPSocket) socket);
 	}
 
-	public void connect(ProtocolSocket socket) {
+	void connect(ProtocolSocket socket) {
 		var table = bindings.computeIfAbsent(socket.getLocalPort(), 
 				k -> new HashSet<>());
 		table.add((UDPSocket) socket);		
