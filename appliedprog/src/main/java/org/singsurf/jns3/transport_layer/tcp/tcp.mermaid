@@ -1,0 +1,251 @@
+classDiagram
+class TCPSocket { 
+~ tcpProtocol: TCPProtocol 
+~ state: State 
+~ TCPSocket(TCPProtocol) TCPSocket 
+~ TCPSocket(String,TCPProtocol,ProtocolReceiver~SocketMessage~) TCPSocket 
++ toString() String 
++ send(SocketMessage) void 
++ send(String) void 
++ send(byte[]) void 
++ pollString() String 
++ pollBytes() byte[] 
++ close() void 
++ hangup() void 
++ listen() void 
++ accept(IPAddress,short) TCPSocket 
++ bind(IPAddress,short) void 
++ connect(IPAddress,short) void 
++ isClosed() boolean 
++ isHangup() boolean 
++ getState() State 
++ setState(State) void 
+}
+
+class TCPSocket_State { 
+<<enum>>
++ CLOSED: $
++ OPEN: $
++ HANGUP: $
+}
+
+class SegmentReceiver { 
+~ tcpProtocol: TCPProtocol 
+~ random: Random 
+~ SegmentReceiver(TCPProtocol) SegmentReceiver 
++ receive(TCPSegment) void 
+~ receiveFin(TCPSegment,PortAddr) void 
+~ receiveSyn(TCPSegment,PortAddr) void 
+~ receiveAck(TCPSegment,PortAddr) void 
+~ receivePsh(TCPSegment,PortAddr) void 
+~ receiveSynAck(TCPSegment,PortAddr) void 
+}
+
+class TCPProtocol { 
++ TCP_PROTOCOL: byte $
+~ defaultWindowSize: short 
+~ resendingTimeout: int 
++ socketFactory: TCPSocketFactory 
+~ childProtocols: List~LowerSocketAdapter~TCPSocket,SocketMessage~~ 
+~ sender: PacketSender 
+~ bindings: Map~PortAddr,TCPSocket~ 
+~ listeners: Map~PortAddr,TCPSocket~ 
+~ packetHandler: TCPPacketHandler 
+~ channels: Map~PortAddr,TransmissionControlBlock~ 
+~ random: Random 
+~ usedPrivatePorts: List~Short~ 
++ TCPProtocol(ProtocolDevice) TCPProtocol 
++ connect(ProtocolSocket) void 
++ accept(TCPSocket) void 
++ bind(ProtocolSocket) void 
++ listen(ProtocolSocket) void 
+~ send(SocketMessage) void 
+~ receive(SocketMessage) void 
+~ close(TCPSocket) void 
+~ unlink(AddressQuartet) void 
+~ closing(AddressQuartet) void 
+~ closeChannel(AddressQuartet) void 
++ finished(AddressQuartet) void 
+~ findSocket(AddressQuartet) TCPSocket 
++ getInboundHandlers() List~ProtocolHandler~IPPacket~~ 
++ setOutboundSender(ProtocolSender~IPPacket~) void 
++ register(LowerSocketAdapter~TCPSocket,SocketMessage~) void 
++ getChildProtocols() List~LowerSocketAdapter~TCPSocket,SocketMessage~~ 
++ accept(ProtocolVisitor~R~,IPPacket) R 
++ setDefaultWindowSize(short) void 
++ getNewPrivatePort() short 
++ getChannels() Map~PortAddr,TransmissionControlBlock~ 
+}
+
+class TCPPacketHandler { 
+~ segmentReceiver: SegmentReceiver 
++ TCPPacketHandler(TCPProtocol) TCPPacketHandler 
++ handle(IPPacket) HandlerStatus 
+}
+
+class TCPSegment { 
++ FLAG_FIN: byte $
++ FLAG_SYN: byte $
++ FLAG_RST: byte $
++ FLAG_PSH: byte $
++ FLAG_ACK: byte $
++ FLAG_URG: byte $
++ FLAG_ECE: byte $
++ FLAG_CWR: byte $
+~ srcPort: short 
+~ destPort: short 
+~ sequenceNumber: int 
+~ acknowledgementNumber: int 
+~ dataOffset: byte 
+~ flags: byte 
+~ windowSize: short 
+~ checksum: short 
+~ urgentPointer: short 
+~ contents: byte[] 
+~ psudoHeader: PseudoHeader 
++ TCPSegment(short,short,int,int,byte,short,byte[],PseudoHeader) TCPSegment 
++ getBytes() byte[] 
++ getContents() byte[] 
++ isValid() boolean 
++ calculateHeaderChecksum(short) OnesComplementNumber 
++ flagsToString() String 
++ toString() String 
++ toHeaderString() String 
++ getSourcePort() short 
++ getDestinationPort() short 
++ getSequenceNumber() int 
++ getAcknowledgementNumber() int 
++ getChecksum() short 
++ getPseudoHeader() PseudoHeader 
++ getFlags() byte 
++ isSYN() boolean 
++ isACK() boolean 
++ isFIN() boolean 
++ isRST() boolean 
++ isPSH() boolean 
++ getSrcPort() short 
++ getDestPort() short 
++ getDataOffset() byte 
++ getWindowSize() short 
++ getUrgentPointer() short 
++ toPacket() IPPacket 
++ fromPacket(IPPacket) TCPSegment $
++ getAddressQuartet() AddressQuartet 
++ unsafeFromBytes(byte[]) TCPSegment $
+}
+
+class TCPSegment_PseudoHeader { 
+<<record>>
++ sourceIP: IPAddress 
++ destinationIP: IPAddress 
++ protocol: byte 
++ length: short 
++ PseudoHeader() TCPSegment.PseudoHeader 
+}
+
+class TCPSocketFactory { 
+~ tcpProtocol: TCPProtocol 
+~ TCPSocketFactory(TCPProtocol) TCPSocketFactory 
++ createSocket(String) TCPSocket 
++ createSocket(String,ProtocolReceiver~SocketMessage~) TCPSocket 
+}
+
+class TransmissionControlBlock { 
+~ quartet: AddressQuartet 
+~ tcpProtocol: TCPProtocol 
+~ initialSeqNum: int 
+~ relSeqNum: int 
+~ nextSeqNum: int 
+~ remoteInitialSeqNum: int 
+~ remoteRelSeqNum: int 
+~ windowSize: short 
+~ state: State 
+~ messageQueue: Deque~WaitingMessage~ 
+~ lastSentMessage: SentMessage 
+~ random: Random 
+~ TransmissionControlBlock(TCPProtocol,AddressQuartet) TransmissionControlBlock 
+~ sendSyn() void 
+~ receiveSyn(TCPSegment) void 
+~ sendSynAck() void 
+~ receiveSynAck(TCPSegment) void 
+~ sendAck() void 
+~ receiveAck(TCPSegment) void 
+~ sendPsh(byte[]) void 
+~ receivePsh(TCPSegment) void 
+~ sendFin() void 
+~ receiveFin(TCPSegment) void 
+~ sendFinAck() void 
+~ receiveFinAck(TCPSegment) void 
+~ queue(SocketMessage) void 
++ close() void 
++ onTick() void 
+~ processWaitingMessage(WaitingMessage) void 
+~ setInitialSeqNum(int) void 
++ getInitialSeqNum() int 
++ getCurrentSeqNum() int 
+~ getCurrentRelSeqNum() int 
+~ setRelSeqNum(int) void 
+~ getRelSeqNum(int) int 
+~ setCurrentSeqNum(int) void 
+~ setRemoteInitialSeqNum(int) void 
++ getRemoteInitialSeqNum() int 
++ getRemoteSeqNum() int 
+~ setCurrentRemoteSeqNum(int) void 
+~ setRemoteRelSeqNum(int) void 
+~ addCurrentRemoteSeqNum(int) void 
++ getRemoteIP() IPAddress 
++ getRemotePort() short 
++ getLocalIP() IPAddress 
++ getLocalPort() short 
++ toString() String 
++ setWindowSize(short) void 
+}
+
+class TransmissionControlBlock_State { 
+<<enum>>
++ CLOSED: $
++ ESTABLISHED: $
++ SYN_SENT: $
++ FIN_WAIT1: $
++ FIN_WAIT2: $
++ TIME_WAIT: $
++ SYN_RECEIVED: $
++ CLOSE_WAIT: $
++ LAST_ACK: $
+}
+
+class TransmissionControlBlock_WaitingMessage { 
+<<record>>
++ synNum: int 
++ content: byte[] 
++ isCloseing: boolean 
+~ WaitingMessage(int,byte[]) TransmissionControlBlock.WaitingMessage 
+}
+
+class TransmissionControlBlock_SentMessage { 
+<<record>>
++ content: byte[] 
++ tickCount: int 
++ synNum: int 
+~ unsigneSynNum() long 
+}
+
+TCPProtocol -- TCPSocket
+TCPSocket .. TCPSocket
+TCPSocket_State <.. TCPSocket : << contains >>
+TCPSegment <|.. SegmentReceiver
+TCPProtocol -- SegmentReceiver
+TCPSocket <|.. TCPProtocol
+TCPSocketFactory -- TCPProtocol
+TCPPacketHandler -- TCPProtocol
+SegmentReceiver -- TCPPacketHandler
+TCPSegment .. TCPSegment
+TCPSegment_PseudoHeader <.. TCPSegment : << contains >>
+TCPSocket <|.. TCPSocketFactory
+TCPProtocol -- TCPSocketFactory
+TCPProtocol -- TransmissionControlBlock
+TCPSegment .. TransmissionControlBlock
+TransmissionControlBlock_State <.. TransmissionControlBlock : << contains >>
+TransmissionControlBlock_WaitingMessage <.. TransmissionControlBlock : << contains >>
+TransmissionControlBlock_SentMessage <.. TransmissionControlBlock : << contains >>
+

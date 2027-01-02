@@ -1,0 +1,101 @@
+classDiagram
+class UDPSocket { 
+~ udpController: UDPController 
+~ protocol: UDPProtocol 
+~ UDPSocket(UDPProtocol) UDPSocket 
+~ UDPSocket(UDPProtocol,ProtocolReceiver~SocketMessage~) UDPSocket 
++ send(SocketMessage) void 
++ close() void 
++ bind(IPAddress,short) void 
++ connect(IPAddress,short) void 
++ toString() String 
+}
+
+class UDPDatagram { 
+~ sourcePort: short 
+~ destinationPort: short 
+~ length: short 
+~ checksum: short 
+~ contents: byte[] 
+~ psudoHeader: PseudoHeader 
++ UDPDatagram(short,short,byte[]) UDPDatagram 
++ UDPDatagram(short,short,byte[],PseudoHeader) UDPDatagram 
+~ UDPDatagram(short,short,short,short,byte[],PseudoHeader) UDPDatagram 
++ getContents() byte[] 
++ getBytes() byte[] 
++ calculateHeaderChecksum(short) OnesComplementNumber 
++ isValid() boolean 
++ toString() String 
++ toHeaderString() String 
++ getSourcePort() short 
++ getDestinationPort() short 
++ getAddressQuartet() AddressQuartet 
++ getSourcePortAddr() PortAddr 
++ getLength() short 
++ getChecksum() short 
++ getPsudoHeader() PseudoHeader 
++ cloneWithNewIPs(IPAddress,IPAddress) UDPDatagram 
++ fromBytes(byte[],PseudoHeader) UDPDatagram $
++ unsafeFromBytes(byte[],PseudoHeader) UDPDatagram $
++ isExtractable(byte[]) boolean $
+}
+
+class UDPDatagram_PseudoHeader { 
+<<record>>
++ sourceIP: IPAddress 
++ destinationIP: IPAddress 
++ protocol: byte 
++ length: short 
+}
+
+class UDPSocketFactory { 
+~ udpController: UDPController 
+~ udpProtocol: UDPProtocol 
+~ UDPSocketFactory(UDPProtocol) UDPSocketFactory 
++ createSocket(String) UDPSocket 
++ createSocket(String,ProtocolReceiver~SocketMessage~) UDPSocket 
+}
+
+class UDPController { 
+~ protocol: UDPProtocol 
+~ device: ProtocolDevice 
+~ packetSender: PacketSender 
+~ bindings: Map~Short,Set~UDPSocket~~ 
+~ UDPController(UDPProtocol) UDPController 
+~ setPacketSender(PacketSender) void 
+~ sendDatagram(SocketMessage,UDPSocket) void 
+~ bind(ProtocolSocket) void 
+~ connect(ProtocolSocket) void 
+~ unbind(ProtocolSocket) void 
++ handle(IPPacket) HandlerStatus 
+}
+
+class UDPProtocol { 
++ UDP_PROTOCOL: byte $
+~ udpController: UDPController 
+~ socketFactory: UDPSocketFactory 
+~ childProtocols: List~LowerSocketAdapter~UDPSocket,UDPDatagram~~ 
+~ usedPrivatePorts: List~Short~ 
++ UDPProtocol(ProtocolDevice) UDPProtocol 
++ getInboundHandlers() List~ProtocolHandler~IPPacket~~ 
++ setOutboundSender(ProtocolSender~IPPacket~) void 
++ register(LowerSocketAdapter~UDPSocket,UDPDatagram~) void 
++ accept(ProtocolVisitor~R~,IPPacket) R 
++ getChildProtocols() List~LowerSocketAdapter~UDPSocket,UDPDatagram~~ 
++ getNewPrivatePort() short 
++ getBindings() Map~Short,Set~UDPSocket~~ 
+}
+
+UDPController -- UDPSocket
+UDPProtocol -- UDPSocket
+UDPDatagram .. UDPDatagram
+UDPDatagram_PseudoHeader <.. UDPDatagram : << contains >>
+UDPSocket <|.. UDPSocketFactory
+UDPController -- UDPSocketFactory
+UDPProtocol -- UDPSocketFactory
+UDPProtocol -- UDPController
+UDPSocket .. UDPController
+UDPSocket <|.. UDPProtocol
+UDPController -- UDPProtocol
+UDPSocketFactory -- UDPProtocol
+

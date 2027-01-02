@@ -6,13 +6,13 @@ class ProtocolSocket {
 + bind(IPAddress,short) void *
 + connect(IPAddress,short) void *
 + close() void *
-+ getName() String *
-+ getLocalPort() short *
 + getLocalAddress() IPAddress *
++ getLocalPort() short *
 + getRemoteAddress() IPAddress *
 + getRemotePort() short *
-+ getRemotePortAddr() PortAddr *
 + getLocalPortAddr() PortAddr *
++ getRemotePortAddr() PortAddr *
++ getAddressQuartet() AddressQuartet *
 }
 
 class AddressQuartet { 
@@ -51,7 +51,7 @@ class SocketMessage {
 
 class PolledSocket { 
 <<abstract>>
-~ protocol: Protocol 
+# protocol: Protocol 
 # queue: Queue~SocketMessage~ 
 # receiver: ProtocolReceiver~SocketMessage~ 
 # localAddress: IPAddress 
@@ -59,7 +59,7 @@ class PolledSocket {
 # remoteAddress: IPAddress 
 # remotePort: short 
 # PolledSocket(Protocol) PolledSocket 
-+ PolledSocket(Protocol,ProtocolReceiver~SocketMessage~) PolledSocket 
+# PolledSocket(Protocol,ProtocolReceiver~SocketMessage~) PolledSocket 
 + send(SocketMessage) void *
 + receive(SocketMessage) void 
 + poll() SocketMessage 
@@ -72,7 +72,6 @@ class PolledSocket {
 + getRemotePortAddr() PortAddr 
 + getLocalPortAddr() PortAddr 
 + getAddressQuartet() AddressQuartet 
-+ getName() String 
 }
 
 class SocketFactory { 
@@ -89,6 +88,7 @@ class PortAddr {
 
 SocketMessage .. ProtocolSocket
 PortAddr .. ProtocolSocket
+AddressQuartet .. ProtocolSocket
 PortAddr .. AddressQuartet
 AddressQuartet .. AddressQuartet
 AddressQuartet .. SocketMessage
