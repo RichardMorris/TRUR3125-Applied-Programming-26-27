@@ -13,7 +13,7 @@ public class SegmentReceiver implements ProtocolReceiver<TCPSegment> {
 	TCPProtocol tcpProtocol;
 	Random random = new Random();
 
-	public SegmentReceiver(TCPProtocol tcpProtocol) {
+	SegmentReceiver(TCPProtocol tcpProtocol) {
 		this.tcpProtocol = tcpProtocol;
 	}
 

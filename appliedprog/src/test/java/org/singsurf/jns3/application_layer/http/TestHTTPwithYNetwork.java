@@ -37,11 +37,11 @@ class TestHTTPwithYNetwork {
 		pc2 = DeviceFactory.getInstance().createPC("PC2");
 		
 		tcp1 = pc1.getTCPProtocol();
-		tcp1.setWindowSize(windowSize);
+		tcp1.setDefaultWindowSize(windowSize);
 		http1 = new HTTPClient(pc1);
 		
 		tcp2 = pc2.getTCPProtocol();
-		tcp2.setWindowSize(windowSize);
+		tcp2.setDefaultWindowSize(windowSize);
 		var pl = new FileLoader() {
 			@Override
 			public InputStream loadFile(String path) {
@@ -153,8 +153,8 @@ class TestHTTPwithYNetwork {
 	@Test
 	void received_large_page() {
 		pc1.getTerminal().quite = true;
-		tcp1.setWindowSize((short) 1024);
-		tcp2.setWindowSize((short) 1024);
+		tcp1.setDefaultWindowSize((short) 1024);
+		tcp2.setDefaultWindowSize((short) 1024);
 		Jns3Logger.clearLog();
 		http1.requestPage(pc2.getIPAddress(), "/table.html");
 		Jns3Logger.println();
@@ -210,8 +210,8 @@ class TestHTTPwithYNetwork {
 	@Test
 	void received_large_page_in_fragments() {
 		pc1.getTerminal().quite = true;
-		tcp1.setWindowSize((short) 2048);
-		tcp2.setWindowSize((short) 2048);
+		tcp1.setDefaultWindowSize((short) 2048);
+		tcp2.setDefaultWindowSize((short) 2048);
 
 		
 		Jns3Logger.clearLog();
@@ -267,8 +267,8 @@ class TestHTTPwithYNetwork {
 	@Test
 	void received_large_page_with_large_window() throws IOException {
 		pc1.getTerminal().quite = true;
-		tcp1.setWindowSize((short) 8296);
-		tcp2.setWindowSize((short) 8296);
+		tcp1.setDefaultWindowSize((short) 8296);
+		tcp2.setDefaultWindowSize((short) 8296);
 
 		
 		Jns3Logger.clearLog();

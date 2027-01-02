@@ -34,11 +34,11 @@ class TestHandshakeWithSimpleNetwork {
 		pc2 = DeviceFactory.getInstance().createPC("PC2");
 		
 		tcp1 = pc1.getTCPProtocol();
-		tcp1.setWindowSize(windowSize);
+		tcp1.setDefaultWindowSize(windowSize);
 		http1 = new HTTPClient(pc1);
 		
 		tcp2 = pc2.getTCPProtocol();
-		tcp2.setWindowSize(windowSize);
+		tcp2.setDefaultWindowSize(windowSize);
 		var pl =helper.getPageLoader();
 		http2 = new HTTPServer(pc2,pl);
 		

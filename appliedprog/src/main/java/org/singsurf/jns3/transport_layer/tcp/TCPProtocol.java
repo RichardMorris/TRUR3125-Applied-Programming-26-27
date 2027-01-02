@@ -26,7 +26,7 @@ import org.singsurf.jns3.transport_layer.tcp.TransmissionControlBlock.State;
 public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, UpperSocketPort<TCPSocket,SocketMessage> {
 	public static final byte TCP_PROTOCOL = 0x06;
 
-	short windowSize = 2048;
+	short defaultWindowSize = 2048;
 	int resendingTimeout = 10;
 
 	public TCPSocketFactory socketFactory;
@@ -263,8 +263,16 @@ public class TCPProtocol extends Protocol implements LowerAdapter<IPPacket>, Upp
 		return visitor.visit(this, tcpSegment);
 	}
 
-	public void setWindowSize(short windowSize) {
-		this.windowSize = windowSize;
+	/**
+	 * Sets the default window size for new connections and overrides 
+	 * the window size for existing connections.
+	 * @param windowSize
+	 */
+	public void setDefaultWindowSize(short windowSize) {
+		this.defaultWindowSize = windowSize;
+		for(var tcb : channels.values()) {
+			tcb.setWindowSize(windowSize);
+		}
 	}
 
 	public short getNewPrivatePort() {

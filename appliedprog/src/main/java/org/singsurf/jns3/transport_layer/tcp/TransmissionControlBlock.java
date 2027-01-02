@@ -47,6 +47,7 @@ public class TransmissionControlBlock implements TickListener {
 	 */
 	int remoteRelSeqNum=0;
 	
+	short windowSize;
 
 	State state = State.CLOSED;
 	
@@ -81,6 +82,7 @@ public class TransmissionControlBlock implements TickListener {
 		this.nextSeqNum = initialSeqNum+1;
 		this.quartet = quartet;		
 		this.state = State.CLOSED;
+		this.windowSize = tcpProtocol.defaultWindowSize;
 		GlobalWallClock.getInstance().addTickListener(GlobalWallClock.TCP, this);
 	}
 
@@ -93,7 +95,7 @@ public class TransmissionControlBlock implements TickListener {
 				getLocalPort(), getRemotePort(),
 				initialSeqNum, remoteInitialSeqNum, 
 				TCPSegment.FLAG_SYN, 
-				tcpProtocol.windowSize,
+				windowSize,
 				new byte[0],
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
@@ -116,7 +118,7 @@ public class TransmissionControlBlock implements TickListener {
 				getLocalPort(), getRemotePort(),
 				initialSeqNum, getRemoteSeqNum(), 
 				(byte) (TCPSegment.FLAG_SYN | TCPSegment.FLAG_ACK),
-				tcpProtocol.windowSize,
+				windowSize,
 				new byte[0], 
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
@@ -145,7 +147,7 @@ public class TransmissionControlBlock implements TickListener {
 				getLocalPort(), getRemotePort(),
 				getCurrentSeqNum(), getRemoteSeqNum(), 
 				TCPSegment.FLAG_ACK, 
-				tcpProtocol.windowSize,
+				windowSize,
 				new byte[0], 
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
@@ -185,7 +187,7 @@ public class TransmissionControlBlock implements TickListener {
 				getLocalPort(), getRemotePort(),
 				getCurrentSeqNum(), getRemoteSeqNum(), 
 				(byte) (TCPSegment.FLAG_ACK | TCPSegment.FLAG_PSH), 
-				tcpProtocol.windowSize,
+				windowSize,
 				contents, 
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
@@ -222,7 +224,7 @@ public class TransmissionControlBlock implements TickListener {
 				getLocalPort(), getRemotePort(),
 				getCurrentSeqNum(), getRemoteSeqNum(), 
 				TCPSegment.FLAG_FIN, 
-				tcpProtocol.windowSize,
+				windowSize,
 				new byte[0], 
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
@@ -253,7 +255,7 @@ public class TransmissionControlBlock implements TickListener {
 				getLocalPort(), getRemotePort(),
 				getCurrentSeqNum(), getRemoteSeqNum(), 
 				(byte) (TCPSegment.FLAG_FIN | TCPSegment.FLAG_ACK),
-				tcpProtocol.windowSize,
+				windowSize,
 				new byte[0], 
 				pseudoHeader);
 		var packet = snycDatagram.toPacket();
@@ -372,13 +374,13 @@ public class TransmissionControlBlock implements TickListener {
 				tcpProtocol.logError("Failed to requeue message");
 			}
 		} else {
-			if(length > tcpProtocol.windowSize) {
-				byte[] head = new byte[tcpProtocol.windowSize];
-				byte[] tail = new byte[length-tcpProtocol.windowSize];
-				System.arraycopy(content, 0, head, 0, tcpProtocol.windowSize);
-				System.arraycopy(content, tcpProtocol.windowSize, tail, 0, length-tcpProtocol.windowSize);
+			if(length > windowSize) {
+				byte[] head = new byte[windowSize];
+				byte[] tail = new byte[length-windowSize];
+				System.arraycopy(content, 0, head, 0, windowSize);
+				System.arraycopy(content, windowSize, tail, 0, length-windowSize);
 				content = head;
-				var tailMsg = new WaitingMessage(item.synNum()+tcpProtocol.windowSize, tail);
+				var tailMsg = new WaitingMessage(item.synNum()+windowSize, tail);
 				messageQueue.offerFirst(tailMsg);
 			}			
 			if(item.isCloseing()) {
@@ -469,6 +471,10 @@ public class TransmissionControlBlock implements TickListener {
 		return "TCPChannel [remoteIP=" + getRemoteIP() + ", "
 				+ "remotePort=" + getRemotePort() + ", localIP=" + getLocalIP()
 				+ ", localPort=" + getLocalPort() + ", state=" + state + "]";
+	}
+
+	public void setWindowSize(short winSize) {
+		windowSize = winSize;		
 	}
 
 }
