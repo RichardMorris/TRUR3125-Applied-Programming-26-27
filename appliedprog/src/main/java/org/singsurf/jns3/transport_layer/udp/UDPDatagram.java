@@ -4,7 +4,6 @@ import org.singsurf.jns3.Jns3Logger;
 import org.singsurf.jns3.OnesComplementNumber;
 import org.singsurf.jns3.generic_protocol.ProtocolContainer;
 import org.singsurf.jns3.network_layer.IPAddress;
-import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.transport_layer.AddressQuartet;
 import org.singsurf.jns3.transport_layer.PortAddr;
@@ -30,7 +29,7 @@ public class UDPDatagram implements ProtocolContainer {
 	final short sourcePort;
 	final short destinationPort;
 	final short length;
-	short checksum;
+	final short checksum;
 	final byte[] contents;
 	PseudoHeader psudoHeader;
 	
@@ -196,33 +195,21 @@ public class UDPDatagram implements ProtocolContainer {
 		return this.psudoHeader;
 	}
 
-	private UDPDatagram cloneWithChecksum(short checksum) {
-		return new UDPDatagram(sourcePort, destinationPort, checksum, length, contents, psudoHeader);
-	}
 	/**
-	 * Converts this UDP datagram into an IP packet with the given source and destination IP addresses and TTL.
-	 * The psudo header is updated with the provided source and destination IP addresses
-	 * and the checksum computed.
-	 *
-	 * @param srcIP the source IP address
-	 * @param destIP the destination IP address
-	 * @param ttl the time-to-live value for the IP packet
-	 * @return an IPPacket containing this UDP datagram
+	 * Creates a copy of this datagram
+	 * with a pseudo header with specified source and destination ports and contents
+	 * and recalculated checksum.
+	 * @param srcIP
+	 * @param destIP
+	 * @return a new UDPDatagram
 	 */
-	public IPPacket toIPPacket(IPAddress srcIP, IPAddress destIP, int ttl) {
+	public UDPDatagram cloneWithNewIPs(IPAddress srcIP, IPAddress destIP) {
 		this.psudoHeader = new PseudoHeader(srcIP, destIP, UDPProtocol.UDP_PROTOCOL, length);
-//		this.checksum = 0;
-		this.checksum = calculateHeaderChecksum((short) 0).getComplement().getValue();
-		return new IPPacket(UDPProtocol.UDP_PROTOCOL, ttl, srcIP, destIP, this.getBytes());
+		var check = calculateHeaderChecksum((short) 0).getComplement().getValue();
+		var cloned = new UDPDatagram(sourcePort, destinationPort, check, length, contents, psudoHeader);
+		return cloned;
 	}
 	
-	public IPPacket toIPPacket2(IPAddress srcIP, IPAddress destIP, int ttl) {
-//		this.psudoHeader = new PseudoHeader(srcIP, destIP, UDPProtocol.UDP_PROTOCOL, length);
-//		var checksum = calculateHeaderChecksum((short) 0).getComplement().getValue();
-//		var datagramWithChecksum = cloneWithChecksum(checksum);
-		return new IPPacket(UDPProtocol.UDP_PROTOCOL, ttl, srcIP, destIP, getBytes());
-	}
-
 	/**
 	 * Creates a UDPDatagram from the given byte array and pseudo header.
 	 * Checksum and length are calculated from the datagram and pseudo header.
@@ -249,24 +236,24 @@ public class UDPDatagram implements ProtocolContainer {
 	 * Checksum and length are taken from the datagram, not recalculated,
 	 * so may produce an invalid UDPDatagram if the checksum is incorrect, 
 	 * and the length field may not match the length of the datagram
-	 * @param datagram the byte array containing the UDP datagram
+	 * @param bytes the byte array containing the UDP datagram
 	 * @param psudo the pseudo header used for checksum calculation
 	 * @return a new UDPDatagram instance
 	 * @since Week 18
 	 */
-	public static UDPDatagram unsafeFromBytes(byte[] datagram, PseudoHeader psudo) {
-		if(datagram.length < 8) {
+	public static UDPDatagram unsafeFromBytes(byte[] bytes, PseudoHeader psudo) {
+		if(bytes.length < 8) {
 			byte [] errorData = new byte[8];
-			System.arraycopy(datagram, 0, errorData, 0, datagram.length);
-			datagram = errorData;
+			System.arraycopy(bytes, 0, errorData, 0, bytes.length);
+			bytes = errorData;
 		}
-		short sourcePort = (short) ((datagram[0] << 8) | (datagram[1] & 0xFF));
-		short destinationPort = (short) ((datagram[2] << 8) | (datagram[3] & 0xFF));
-		short origLen = (short) ((datagram[4] << 8) | (datagram[5] & 0xFF));
-		short checksum = (short) ((datagram[6] << 8) | (datagram[7] & 0xFF));
-		short length = (short) (datagram.length);
+		short sourcePort = (short) ((bytes[0] << 8) | (bytes[1] & 0xFF));
+		short destinationPort = (short) ((bytes[2] << 8) | (bytes[3] & 0xFF));
+		short origLen = (short) ((bytes[4] << 8) | (bytes[5] & 0xFF));
+		short checksum = (short) ((bytes[6] << 8) | (bytes[7] & 0xFF));
+		short length = (short) (bytes.length);
 		byte[] contents = new byte[length - 8];
-		System.arraycopy(datagram, 8, contents, 0, contents.length);
+		System.arraycopy(bytes, 8, contents, 0, contents.length);
 		return new UDPDatagram(sourcePort, destinationPort, checksum, origLen, contents, psudo);
 	}
 

@@ -21,6 +21,7 @@ import org.singsurf.jns3.data_link_layer.arp.ARPMessage;
 import org.singsurf.jns3.data_link_layer.arp.ARPProtocol;
 import org.singsurf.jns3.hardware.DeviceFactory;
 import org.singsurf.jns3.hardware.PC;
+import org.singsurf.jns3.network_layer.IPAddress;
 import org.singsurf.jns3.network_layer.IPPacket;
 import org.singsurf.jns3.network_layer.IPProtocol;
 import org.singsurf.jns3.network_layer.IPVisibilityHelper;
@@ -359,13 +360,17 @@ class TestToStringVisitor {
 		String content = "Hello UDP";
         byte[] data = content.getBytes();
 		var datagram = new UDPDatagram(srcPort, destPort, data);
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var cloned = datagram.cloneWithNewIPs(srcIP, destIP);
+        IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 
+        		64, srcIP, destIP, cloned.getBytes());
 
 		String result = visitor.toString(packet);
 		System.out.println(result);
 		String expected = 
 				packet.toHeaderString() + "\n"
-				+ "  " + datagram.toHeaderString() + "\n"
+				+ "  " + cloned.toHeaderString() + "\n"
 				+ "    " + content + "\n";
 		assertEquals(expected, result);
 	}
@@ -377,7 +382,11 @@ class TestToStringVisitor {
 		String content = "Hello UDP";
         byte[] data = content.getBytes();
 		var udpDatagram = new UDPDatagram(srcPort, destPort, data);
-        IPPacket packet = udpDatagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var cloned = udpDatagram.cloneWithNewIPs(srcIP, destIP);
+        IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 
+        		64, srcIP, destIP, cloned.getBytes());
         		
         EthernetFrame frame = new EthernetFrame(
         		pc2.getMACAddress(), pc1.getMACAddress(),
@@ -388,7 +397,7 @@ class TestToStringVisitor {
 		String expected = 
 				frame.toHeaderString() + "\n"
 				+ "  " + packet.toHeaderString() + "\n"
-				+ "    " + udpDatagram.toHeaderString() + "\n"
+				+ "    " + cloned.toHeaderString() + "\n"
 				+ "      " + content + "\n";
 		assertEquals(expected, result);
 	}
@@ -431,13 +440,17 @@ class TestToStringVisitor {
 		var datagram = new UDPDatagram(DHCPProtocol.DHCP_CLIENT_PORT, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				dhcpDiscover.getBytes());
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var cloned = datagram.cloneWithNewIPs(srcIP, destIP);
+		IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 
+				64, srcIP, destIP, cloned.getBytes());
 		
 		String result = visitor.toString(packet);
 		System.out.println(result);
 		StringBuilder expected = new StringBuilder();
 		expected.append(packet.toHeaderString()).append("\n");
-		expected.append("  ").append(datagram.toHeaderString()).append("\n");
+		expected.append("  ").append(cloned.toHeaderString()).append("\n");
 		expected.append("    ").append(dhcpDiscover.toHeaderString() + "\n");
 		var options = dhcpDiscover.getOptions();
 		expected.append("      ").append(options.get(0)).append("\n");
@@ -452,7 +465,11 @@ class TestToStringVisitor {
 		var datagram = new UDPDatagram(DHCPProtocol.DHCP_CLIENT_PORT, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				dhcpDiscover.getBytes());
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var cloned = datagram.cloneWithNewIPs(srcIP, destIP);
+        IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 
+        		64, srcIP, destIP, cloned.getBytes());
         EthernetFrame frame = new EthernetFrame(
         		pc2.getMACAddress(), pc1.getMACAddress(),
         		IPProtocol.ETHERTYPE, packet.getBytes());
@@ -462,7 +479,7 @@ class TestToStringVisitor {
 		StringBuilder expected = new StringBuilder();
 		expected.append(frame.toHeaderString()).append("\n");
 		expected.append("  ").append(packet.toHeaderString()).append("\n");
-		expected.append("    ").append(datagram.toHeaderString()).append("\n");
+		expected.append("    ").append(cloned.toHeaderString()).append("\n");
 		expected.append("      ").append(dhcpDiscover.toHeaderString() + "\n");
 		var options = dhcpDiscover.getOptions();
 		expected.append("        ").append(options.get(0)).append("\n");
@@ -601,14 +618,18 @@ class TestToStringVisitor {
 		var datagram = new UDPDatagram((short) 1234, 
 				DNSProtocol.DNS_PORT, 
 				msg.getBytes());
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var cloned = datagram.cloneWithNewIPs(srcIP, destIP);
+        IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 
+        		64, srcIP, destIP, cloned.getBytes());
 
 		String result = visitor.toString(packet);
 		System.out.println(result);
 		
 		StringBuilder expected = new StringBuilder();
 		expected.append(packet.toHeaderString()).append("\n");
-		expected.append("  ").append(datagram.toHeaderString()).append("\n");
+		expected.append("  ").append(cloned.toHeaderString()).append("\n");
 		expected.append("    ").append(msg.toHeaderString()).append("\n");
 		expected.append("      ").append(msg.getQuestion(0).toString()).append("\n");
 

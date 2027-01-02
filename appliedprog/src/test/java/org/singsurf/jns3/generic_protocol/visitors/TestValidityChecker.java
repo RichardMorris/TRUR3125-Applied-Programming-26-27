@@ -242,7 +242,11 @@ class TestValidityChecker {
 		String content = "Hello UDP";
         byte[] data = content.getBytes();
 		var datagram = new UDPDatagram(srcPort, destPort, data);
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = datagram.cloneWithNewIPs(srcIP, destIP);
+		IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
 
         // act
         boolean result = visitor.check(packet);
@@ -258,7 +262,11 @@ class TestValidityChecker {
 		String content = "Hello UDP";
         byte[] data = content.getBytes();
 		var udpDatagram = new UDPDatagram(srcPort, destPort, data);
-        IPPacket packet = udpDatagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = udpDatagram.cloneWithNewIPs(srcIP, destIP);
+        IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
         		
         EthernetFrame frame = new EthernetFrame(
         		pc2.getMACAddress(), pc1.getMACAddress(),
@@ -305,7 +313,11 @@ class TestValidityChecker {
 		var datagram = new UDPDatagram(DHCPProtocol.DHCP_CLIENT_PORT, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				dhcpDiscover.getBytes());
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = datagram.cloneWithNewIPs(srcIP, destIP);
+		IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
 		
         // act
         boolean result = visitor.check(packet);
@@ -321,7 +333,11 @@ class TestValidityChecker {
 		var datagram = new UDPDatagram(DHCPProtocol.DHCP_CLIENT_PORT, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				dhcpDiscover.getBytes());
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = datagram.cloneWithNewIPs(srcIP, destIP);
+		IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
         assertTrue(visitor.check(packet), "Packet and DG should be valid");
         // act
         packet = packet.cloneWithSourceIP(new IPAddress("138.253.39.2"));
@@ -339,7 +355,11 @@ class TestValidityChecker {
 		var datagram = new UDPDatagram(DHCPProtocol.DHCP_CLIENT_PORT, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				dhcpDiscover.getBytes());
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = datagram.cloneWithNewIPs(srcIP, destIP);
+		IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
         assertTrue(visitor.check(packet), "Packet and DG should be valid");
         // act
         packet = packet.cloneWithDecTTL();
@@ -357,7 +377,11 @@ class TestValidityChecker {
 		var datagram = new UDPDatagram(DHCPProtocol.DHCP_CLIENT_PORT, 
 				DHCPProtocol.DHCP_SERVER_PORT, 
 				dhcpDiscover.getBytes());
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = datagram.cloneWithNewIPs(srcIP, destIP);
+		IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
         EthernetFrame frame = new EthernetFrame(
         		pc2.getMACAddress(), pc1.getMACAddress(),
         		IPProtocol.ETHERTYPE, packet.getBytes());
@@ -391,7 +415,11 @@ class TestValidityChecker {
         		UDPProtocol.UDP_PROTOCOL, (short) (largeMessage.length() + 8));
 		var datagram = new UDPDatagram(ChatApplication.PRIVATE_PORT, 
 				ChatApplication.PUBLIC_PORT, largeMessage.getBytes(), psuedo);
-		var packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = datagram.cloneWithNewIPs(srcIP, destIP);
+		var packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
         // act
         boolean result = visitor.check(packet);
         
@@ -406,7 +434,11 @@ class TestValidityChecker {
         		UDPProtocol.UDP_PROTOCOL, (short) (largeMessage.length() + 8));
 		var datagram = new UDPDatagram(ChatApplication.PRIVATE_PORT, 
 				ChatApplication.PUBLIC_PORT, largeMessage.getBytes(), psuedo);
-		var packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = datagram.cloneWithNewIPs(srcIP, destIP);
+		var packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
 
         // act
 		var fragments = iphelper.getFragments(pc1,packet);
@@ -502,7 +534,11 @@ class TestValidityChecker {
 		var datagram = new UDPDatagram((short) 1234, 
 				DNSProtocol.DNS_PORT, 
 				msg.getBytes());
-		IPPacket packet = datagram.toIPPacket(pc1.getIPAddress(), pc2.getIPAddress(), 64);
+		IPAddress srcIP = pc1.getIPAddress();
+		IPAddress destIP = pc2.getIPAddress();
+		var datagramWithChecksum = datagram.cloneWithNewIPs(srcIP, destIP);
+		IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, srcIP, destIP, 
+		datagramWithChecksum.getBytes());
 
 		assertTrue(visitor.check(packet));
 	}

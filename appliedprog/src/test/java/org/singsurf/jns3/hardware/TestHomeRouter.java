@@ -34,7 +34,7 @@ class TestHomeRouter {
 	PC pc3;
 	PC pc4;
 	HomeRouter router;
-	private DeviceFactory deviceFactory;
+	DeviceFactory deviceFactory;
 	
 	@BeforeEach
 	void setUp() throws Exception {
@@ -512,7 +512,7 @@ class TestHomeRouter {
 
 	@Test
 	void ipconfig_after_discover() throws IOException {
-		DeviceFactory.getInstance().resetSequentialLocalIPAddress();
+		deviceFactory.resetSequentialLocalIPAddress();
 		Jns3Logger.clearLog();
 		pc1.getDHCPProtocol().startDiscovery();
 		GlobalWallClock.advanceBy(2);

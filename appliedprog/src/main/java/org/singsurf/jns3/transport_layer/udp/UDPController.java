@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import org.singsurf.jns3.OnesComplementNumber;
 import org.singsurf.jns3.generic_protocol.visitors.ValidityChecker;
 import org.singsurf.jns3.hardware.ProtocolDevice;
 import org.singsurf.jns3.network_layer.IPPacket;
@@ -94,55 +93,25 @@ public class UDPController implements PacketHandler {
 		protocol.logError("No sockets found for " + quartet);
 		return null;
 	}
-	
 
 	void sendDatagram(SocketMessage msg, UDPSocket socket) {
-		var quartet = socket.getAddressQuartet();
-		
-		var pseudo = new UDPDatagram.PseudoHeader(msg.getSrcIP(), msg.getDestIP(), 
-				UDPProtocol.UDP_PROTOCOL , (short) 0);
-		UDPDatagram datagram = new UDPDatagram(msg.getSrcPort(), msg.getDestPort(), 
-				msg.getContents(), pseudo);
-		
-		var remIP = quartet.remoteIP() != null ? quartet.remoteIP() : pseudo.destinationIP();
-		var locIP = quartet.localIP().equals(IPProtocol.ANY_ADDRESS) ? device.getIPAddress() : quartet.localIP();
-//		IPPacket packet = datagram.toIPPacket(
-//				device.getIPAddress(), remIP, 64);
-		IPPacket packet = datagram.toIPPacket(
-				locIP, remIP, 64);
-		var check = datagram.calculateHeaderChecksum(datagram.checksum);
-		if(!check.equals(OnesComplementNumber.MINUS_ZERO)) {
-			protocol.logError("Sending UDP datagram with invalid checksum from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
-			return;
-		}
-		ValidityChecker vc = new ValidityChecker(device);
-		if(!vc.check(packet)) {
-			protocol.logError("VC failed");
-		}
-		packetSender.send(packet);		  
-	}
-
-	void sendDatagram2(SocketMessage msg, UDPSocket socket) {
 		var quartet = socket.getAddressQuartet();
 
 		var locIP = quartet.localIP().equals(IPProtocol.ANY_ADDRESS) 
 				? device.getIPAddress() 
-				: msg.getSrcIP();
+				: quartet.localIP();
 		var remIP = quartet.remoteIP() != null 
 				? quartet.remoteIP() 
 				: msg.getDestIP();
 		
 		var pseudo = new UDPDatagram.PseudoHeader(locIP, remIP, 
-				UDPProtocol.UDP_PROTOCOL , (short) (msg.getContents().length+ 8));
+				UDPProtocol.UDP_PROTOCOL , (short) (msg.getContents().length+8));
 		UDPDatagram datagram = new UDPDatagram(msg.getSrcPort(), msg.getDestPort(), 
 				msg.getContents(), pseudo);
 		
-//		var remIP = quartet.remoteIP() != null ? quartet.remoteIP() : pseudo.destinationIP();
-//		var locIP = quartet.localIP().equals(IPProtocol.ANY_ADDRESS) ? device.getIPAddress() : quartet.localIP();
-		IPPacket packet = datagram.toIPPacket(
-				locIP, remIP, 64);
-//		var check = datagram.calculateHeaderChecksum(datagram.checksum);
-//		if(!check.equals(OnesComplementNumber.MINUS_ZERO)) {
+		IPPacket packet = new IPPacket(UDPProtocol.UDP_PROTOCOL, 64, locIP, remIP, 
+				datagram.getBytes());
+
 		if(!datagram.isValid()) {
 			protocol.logError("Sending UDP datagram with invalid checksum from " + packet.getSourceAddress() + " on port " + datagram.getDestinationPort());
 			return;
